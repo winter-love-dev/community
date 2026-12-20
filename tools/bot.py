@@ -1,0 +1,404 @@
+"""The list bot (EXT-CATALOG-01 C14, C21, C23-C25). Run by .github/workflows/scan.yml; no person approves anything.
+
+  python3 tools/bot.py scan --out out/        # read-only job: find, check, re-check, hand off; writes out/list.json
+                                              # and out/comments.json, never touches the network with write rights
+
+The publish job only validates out/list.json and commits it, and posts out/comments.json on this repository's
+takeover issues. Authors' build commands run in the scan job, which has no write token."""
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+import shutil
+import subprocess
+
+ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+
+TOPIC = "aop-extension"
+DAY = 86400
+UNFIT_DAYS = 30
+HANDOFF_WAIT_DAYS = 30
+FIELD = re.compile(r"^\s*(entry|fork|upstream)\s*:\s*(\S+)\s*$", re.M)
+
+
+class GitHub:
+    """Read-only GitHub REST access; the token only raises the rate limit."""
+
+    def __init__(self, token=None):
+        self.token = token
+
+    def get(self, path, raw=False):
+        url = path if path.startswith("https://") else "https://api.github.com/" + path
+        headers = {"User-Agent": "aop-extension-list-bot", "Accept": "application/vnd.github+json"}
+        if self.token:
+            headers["Authorization"] = "Bearer " + self.token
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+                body = response.read()
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            raise
+        return body if raw else json.loads(body)
+
+    def topic_repos(self):
+        found, page = [], 1
+        while True:
+            result = self.get("search/repositories?q=topic:%s+is:public&per_page=100&page=%d" % (TOPIC, page))
+            found += [item["full_name"] for item in result["items"]]
+            if len(result["items"]) < 100:
+                return found
+            page += 1
+
+    def repo(self, full):
+        return self.get("repos/" + full)
+
+    def meta(self, full):
+        raw = self.get("https://raw.githubusercontent.com/%s/HEAD/aop-extension.json" % full, raw=True)
+        return json.loads(raw) if raw else None
+
+    def releases(self, full):
+        rows = self.get("repos/%s/releases?per_page=100" % full) or []
+        return [{"tag": r["tag_name"], "published": iso(r["published_at"]),
+                 "assets": {a["name"]: a["browser_download_url"] for a in r["assets"]},
+                 "downloads": {a["browser_download_url"]: a["download_count"] for a in r["assets"]}}
+                for r in rows if not r["draft"] and not r["prerelease"]]
+
+    def reactions(self, full, number):
+        issue = self.get("repos/%s/issues/%s" % (full, number)) or {}
+        counts = issue.get("reactions", {})
+        return counts.get("+1", 0), counts.get("-1", 0)
+
+    def download(self, url, dest):
+        request = urllib.request.Request(url, headers={"User-Agent": "aop-extension-list-bot"})
+        with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as out:
+            shutil.copyfileobj(response, out)
+
+    def source(self, full):
+        return full
+
+    def issue(self, full, number):
+        issue = self.get("repos/%s/issues/%s" % (full, number))
+        if not issue:
+            return None
+        comments = self.get("repos/%s/issues/%s/comments?per_page=100" % (full, number)) or []
+        return {"created": iso(issue["created_at"]), "author": issue["user"]["login"],
+                "comments": [{"author": c["user"]["login"], "body": c["body"]} for c in comments]}
+
+    def takeover_issues(self, full):
+        rows = self.get("repos/%s/issues?labels=takeover&state=open&per_page=100&sort=created&direction=asc" % full)
+        return [{"number": r["number"], "body": r["body"] or ""} for r in rows or []]
+
+
+def iso(text):
+    return int(time.mktime(time.strptime(text, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)
+
+
+def vtuple(text):
+    return tuple(int(x) for x in SEMVER.match(text).groups())
+
+
+def fits(release, aop):
+    end = release.get("broken_from") or release["aop_below"]
+    return vtuple(release["aop_min"]) <= vtuple(aop) < vtuple(end)
+
+
+class Bot:
+    def __init__(self, api, root, aop_latest, now, official_owners, refused_agents, aop_bin=None, ci=True):
+        self.api, self.root, self.now, self.ci, self.aop_bin = api, root, now, ci, aop_bin
+        self.list = load(os.path.join(root, "list.json"), {"entries": [], "removed": [], "official_owners": [],
+                                                            "aop_latest": "0.0.0"})
+        self.state = load(os.path.join(root, "state.json"), {"checked": {}, "unfit_since": {}, "handoffs": {}})
+        self.list["official_owners"] = official_owners
+        self.refused_agents = refused_agents
+        self.aop_latest = aop_latest
+        self.comments = []
+        self.new_issues = []
+
+    def entry(self, ident):
+        return next((e for e in self.list["entries"] if e["id"] == ident), None)
+
+    def check_release(self, full, meta, release, url=None, takeover=False, recheck=False):
+        """Download the release asset and run aop's own checker (EXT-CATALOG-01 C20) with strict; returns (report, url)."""
+        if release is not None:
+            name = os.path.basename(meta["output"]).format(id=meta["id"], version=release["tag"].rsplit("v", 1)[-1])
+            url = release["assets"].get(name)
+            if not url:
+                return {"ok": False, "stages": [{"stage": "manifest", "result": "asset_missing", "detail": name}]}, None
+        entry = self.entry(meta["id"])
+        if entry and entry["repo"] != full and not takeover:
+            return {"ok": False, "stages": [{"stage": "manifest", "result": "id_taken", "detail": entry["repo"]}]}, url
+        if meta.get("agent") in self.refused_agents:
+            return {"ok": False, "stages": [{"stage": "manifest", "result": "agent_refused", "detail": meta["agent"]}]}, url
+        with tempfile.TemporaryDirectory() as work:
+            dest = os.path.join(work, os.path.basename(url))
+            self.api.download(url, dest)
+            command = [self.aop_bin or "aop", "extension", "check", dest, "--json"] + ([] if recheck else ["--strict"])
+            if not recheck:
+                command += ["--source", self.api.source(full), "--tag", release["tag"]] if release else []
+            proc = subprocess.run(command, capture_output=True, text=True, timeout=3600)
+            unknown = self.pack_unknown(dest) if meta.get("kind") == "pack" else []
+        try:
+            report = json.loads(proc.stdout)
+        except ValueError:
+            report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+        if unknown and report.get("ok"):
+            report["ok"] = report["complete"] = False
+            report["stages"].append({"stage": "pack", "result": "pack_unknown_item", "detail": ",".join(unknown)})
+        if recheck and report.get("ok"):
+            report["complete"] = all(s["result"] == "pass" for s in report["stages"]
+                                     if s["stage"] not in ("rebuild", "vulnerabilities"))
+        return report, url
+
+    def pack_unknown(self, path):
+        """C29: every item of a pack must be a listed, not removed id, and a pinned version must be listed."""
+        try:
+            with open(path, encoding="utf-8") as handle:
+                items = json.loads(json.load(handle)["files"]["pack.json"])["items"]
+        except (OSError, ValueError, KeyError, TypeError):
+            return ["unreadable"]
+        unknown = []
+        for item in items:
+            entry = self.entry(item.get("id", ""))
+            versions = {r["version"] for r in entry["releases"]} if entry else set()
+            if not entry or (item.get("version") and item["version"] not in versions):
+                unknown.append(item.get("id", "?"))
+        return unknown
+
+    def scan(self):
+        removed = {r["id"] for r in self.list["removed"]}
+        for full in self.api.topic_repos():
+            meta = self.api.meta(full)
+            if not meta or meta.get("id") in removed:
+                continue
+            seen = self.state["checked"].setdefault(full, {})
+            for release in self.api.releases(full):
+                if release["tag"] in seen:
+                    continue
+                report, url = self.check_release(full, meta, release)
+                seen[release["tag"]] = {"ok": report["ok"], "stages": report["stages"][-1:]}
+                self.record(full, meta, report, url, release.get("published", self.now))
+
+    def record(self, full, meta, report, url, published=None):
+        entry = self.entry(meta["id"])
+        if not report["ok"] or not report.get("complete"):
+            last = report["stages"][-1]
+            if entry and entry["repo"] == full:
+                entry["last_failed"] = "%s: %s %s" % (report.get("version"), last["stage"], last["result"])
+            return
+        if entry is None:
+            owner = full.split("/")[0]
+            entry = {"id": meta["id"], "name": meta.get("name", meta["id"]), "description": meta.get("description", ""),
+                     "author": owner, "repo": full, "kind": meta["kind"], "tier": self.tier(full), "surfaces": meta.get("surfaces", []),
+                     "releases": [], "last_failed": None, "maintainers": [], "downloads": 0, "likes": 0,
+                     "dislikes": 0, "feedback": None, "updated_at": 0}
+            self.list["entries"].append(entry)
+        if entry["repo"] != full:
+            return
+        entry["releases"] = [r for r in entry["releases"] if r["version"] != report["version"]]
+        entry["releases"].append({"version": report["version"], "aop_min": report["aop_min"],
+                                  "aop_below": report["aop_below"], "broken_from": None, "url": url,
+                                  "sha256": report["sha256"], "size": report["size"],
+                                  "permissions": report["permissions"], "signature": None,
+                                  "checked_with": [self.aop_latest], "published": published or self.now})
+        entry["releases"].sort(key=lambda r: vtuple(r["version"]))
+        if entry["last_failed"] and entry["last_failed"].split(":")[0] <= report["version"]:
+            entry["last_failed"] = None
+
+    def popularity(self, list_repo):
+        """C26: downloads from GitHub's own counts, 👍/👎 from the entry's feedback issue; nothing else is read."""
+        for entry in self.list["entries"]:
+            counts = {}
+            for release in self.api.releases(entry["repo"]) if self.api.repo(entry["repo"]) else []:
+                counts.update(release.get("downloads", {}))
+            entry["downloads"] = sum(counts.get(r["url"], 0) for r in entry["releases"])
+            entry["updated_at"] = max([r.get("published", 0) for r in entry["releases"]] or [0])
+            if entry.get("feedback"):
+                number = entry["feedback"].rstrip("/").rsplit("/", 1)[-1]
+                entry["likes"], entry["dislikes"] = self.api.reactions(list_repo, number)
+            else:
+                self.new_issues.append({"id": entry["id"], "title": "Feedback: " + entry["id"],
+                                        "body": "React with 👍 or 👎 to rate `%s` by %s (%s). The counts show in aop's "
+                                                "Extensions screen; they never decide whether it is listed."
+                                                % (entry["id"], entry["author"], entry["repo"])})
+
+    def suites(self):
+        """C28: keep only recommended ids that are listed and not removed, at most 20."""
+        listed = {e["id"] for e in self.list["entries"]}
+        for entry in self.list["entries"]:
+            meta = self.api.meta(entry["repo"]) or {}
+            entry["recommends"] = [i for i in meta.get("recommends", []) if i in listed and i != entry["id"]][:20]
+
+    def tier(self, full):
+        return "official" if full.split("/")[0] in self.list["official_owners"] else "community"
+
+    def recheck(self):
+        """C23: run the sandbox stage of every release whose range holds a newer aop."""
+        if vtuple(self.aop_latest) <= vtuple(self.list["aop_latest"]):
+            return
+        for entry in self.list["entries"]:
+            meta = {"id": entry["id"], "kind": entry["kind"], "build": "-", "output": "-", "license": "-"}
+            for release in entry["releases"]:
+                if not fits(release, self.aop_latest) or self.aop_latest in release["checked_with"]:
+                    continue
+                report, _ = self.check_release(entry["repo"], meta, None, url=release["url"], recheck=True)
+                if report["ok"] and report.get("complete"):
+                    release["checked_with"].append(self.aop_latest)
+                else:
+                    release["broken_from"] = self.aop_latest
+        self.list["aop_latest"] = self.aop_latest
+
+    def apply_removed(self):
+        """C25: the makers edit removed.json on a report; the bot copies it and drops the entries."""
+        removed = load(os.path.join(self.root, "removed.json"), [])
+        self.list["removed"] = removed
+        gone = {r["id"] for r in removed}
+        self.list["entries"] = [e for e in self.list["entries"] if e["id"] not in gone]
+
+    def track_unfit(self):
+        for entry in self.list["entries"]:
+            if any(fits(r, self.aop_latest) for r in entry["releases"]):
+                self.state["unfit_since"].pop(entry["id"], None)
+            else:
+                self.state["unfit_since"].setdefault(entry["id"], self.now)
+
+    def eligible(self, entry):
+        repo = self.api.repo(entry["repo"])
+        if repo is None or repo.get("archived"):
+            return True
+        since = self.state["unfit_since"].get(entry["id"])
+        return since is not None and self.now - since >= UNFIT_DAYS * DAY
+
+    def handoffs(self, list_repo):
+        """C24. The person who asks opens the issue in the current repository and links it; the bot only reads."""
+        busy = set()
+        for issue in self.api.takeover_issues(list_repo):
+            fields = dict(FIELD.findall(issue["body"]))
+            key = str(issue["number"])
+            entry = self.entry(fields.get("entry", ""))
+            say = lambda text: self.comments.append({"issue": issue["number"], "body": text})  # noqa: E731
+            if not entry or not fields.get("fork") or not fields.get("upstream"):
+                if key not in self.state["handoffs"]:
+                    say("Needs three lines: `entry: <id>`, `fork: <owner>/<repo>`, `upstream: <issue url in the current repository>`.")
+                    self.state["handoffs"][key] = {"status": "invalid"}
+                continue
+            if entry["id"] in busy:
+                continue
+            busy.add(entry["id"])
+            record = self.state["handoffs"].setdefault(key, {"status": "waiting", "entry": entry["id"],
+                                                             "fork": fields["fork"],
+                                                             "releases_at_start": len(entry["releases"])})
+            if record["status"] != "waiting":
+                continue
+            match = re.match(r"https://github.com/([^/]+/[^/]+)/issues/(\d+)", fields["upstream"])
+            upstream = self.api.issue(match.group(1), match.group(2)) if match and match.group(1) == entry["repo"] else None
+            if upstream is None:
+                say("The upstream issue must be an issue in %s." % entry["repo"])
+                record["status"] = "invalid"
+                continue
+            owner = entry["repo"].split("/")[0]
+            answers = [c for c in upstream["comments"] if c["author"] == owner]
+            if any(re.search(r"\b(yes|approve|agreed?)\b", c["body"], re.I) for c in answers):
+                self.hand_over(entry, fields["fork"], say, record)
+            elif answers or len(entry["releases"]) > record["releases_at_start"]:
+                say("Stopped: the author answered or published a new release.")
+                record["status"] = "stopped"
+            elif not self.eligible(entry):
+                if not record.get("told_not_eligible"):
+                    say("Waiting: the entry can be taken over once it has had no release for aop %s for %d days, "
+                        "or its repository is archived or gone." % (self.aop_latest, UNFIT_DAYS))
+                    record["told_not_eligible"] = True
+            elif self.now - upstream["created"] >= HANDOFF_WAIT_DAYS * DAY:
+                self.hand_over(entry, fields["fork"], say, record)
+
+    def hand_over(self, entry, fork, say, record):
+        meta = self.api.meta(fork)
+        passing = []
+        if meta and meta.get("id") == entry["id"]:
+            for release in self.api.releases(fork):
+                report, url = self.check_release(fork, meta, release, takeover=True)
+                if report["ok"] and report.get("complete"):
+                    passing.append((report, url))
+        if not passing:
+            say("Waiting: %s has no release that passes the checker." % fork)
+            return
+        entry["maintainers"].append(entry["repo"])
+        entry["repo"], entry["author"], entry["releases"] = fork, fork.split("/")[0], []
+        entry["tier"] = self.tier(fork)
+        for report, url in passing:
+            self.record(fork, meta, report, url)
+        record["status"] = "handed_over"
+        say("Handed over to %s. People who installed it agree again before the next update." % fork)
+
+    def save(self, out):
+        os.makedirs(out, exist_ok=True)
+        self.list["entries"].sort(key=lambda e: e["id"])
+        dump(os.path.join(out, "list.json"), self.list)
+        dump(os.path.join(out, "state.json"), self.state)
+        dump(os.path.join(out, "comments.json"), self.comments)
+        dump(os.path.join(out, "new_issues.json"), self.new_issues)
+
+
+def load(path, default):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except FileNotFoundError:
+        return default
+
+
+def dump(path, value):
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(value, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def validate(path):
+    """Publish job: shape check only, no author code runs here."""
+    data = load(path, None)
+    assert isinstance(data, dict) and set(data) == {"entries", "removed", "official_owners", "aop_latest"}
+    for entry in data["entries"]:
+        assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
+        assert re.match(r"^[\w.-]+/[\w.-]+$", entry["repo"])
+        for release in entry["releases"]:
+            assert release["url"].startswith("https://github.com/" + entry["repo"] + "/releases/download/")
+            assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
+            for field in ("version", "aop_min", "aop_below"):
+                assert SEMVER.match(release[field])
+    print("list.json ok: %d entries, %d removed" % (len(data["entries"]), len(data["removed"])))
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="bot")
+    parser.add_argument("command", choices=["scan", "validate"])
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--out", default="out")
+    parser.add_argument("--aop-latest", default="0.0.0")
+    parser.add_argument("--aop", help="aop binary of --aop-latest")
+    parser.add_argument("--list-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
+    args = parser.parse_args(argv)
+    if args.command == "validate":
+        return validate(os.path.join(args.out, "list.json"))
+    config = load(os.path.join(args.root, "config.json"), {"official_owners": [], "refused_agents": []})
+    bot = Bot(GitHub(os.environ.get("GITHUB_TOKEN")), args.root, args.aop_latest, int(time.time()),
+              config["official_owners"], config["refused_agents"], aop_bin=args.aop)
+    bot.apply_removed()
+    bot.scan()
+    bot.recheck()
+    bot.track_unfit()
+    bot.handoffs(args.list_repo)
+    bot.popularity(args.list_repo)
+    bot.suites()
+    bot.save(args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

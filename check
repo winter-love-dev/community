@@ -1,0 +1,4 @@
+#!/bin/sh
+# The checker is part of aop (EXT-CATALOG-01 C20); the list bot runs the same command with --strict --json.
+# aop must be running (aop run daemon, or ./aopw sandbox up in aoper-wip).
+exec aop extension check "$@"
