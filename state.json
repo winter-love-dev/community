@@ -31,6 +31,16 @@
      }
     ]
    },
+   "operator-triage-v1.0.1": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
    "operator-v1.0.0": {
     "ok": true,
     "stages": [

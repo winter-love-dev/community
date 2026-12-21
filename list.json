@@ -168,6 +168,29 @@
      "size": 813,
      "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-triage-v1.0.0/operator-triage-1.0.0.aopx",
      "version": "1.0.0"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Clarify the example issue, the expected inbox link and when no reply is required. No permission changes."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797841850,
+     "sha256": "5e4fc3ebaa0b9fb70e2979c7425daa156977c9f7ee95b05a6c2f9cf91a9dde6b",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECVk2nqTljO+FCFj7jHst4YebGN0VbwgldZqaodJlzv4w43/5GQum\nQkOTnmCvgSUJd7QP6UTgZC+MYl8F6KvtAF\n-----END SSH SIGNATURE-----\n",
+     "size": 910,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-triage-v1.0.1/operator-triage-1.0.1.aopx",
+     "version": "1.0.1"
     }
    ],
    "repo": "winter-love-dev/aoper-automation",
