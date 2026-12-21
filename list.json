@@ -287,6 +287,18 @@
      "size": 60539,
      "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
      "version": "2.4.0"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "439a5e9729cb258bc160d56dd676d955bf71d582b6fcbade33d9c3c0c688f715",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA97zCuuy6cd7ECR/43SgdIBTWWeZvZOv7DRIqYqnHXTuRL+0Ge9E\nhyjqYUzz1d/t3g8eYnLEjgV9CAfFLAgXwB\n-----END SSH SIGNATURE-----\n",
+     "size": 60841,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.5.0/runner-claude-2.5.0.aopx",
+     "version": "2.5.0"
     }
    ],
    "repo": "winter-love-dev/aoper-extensions",
@@ -319,6 +331,18 @@
      "size": 59255,
      "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
      "version": "0.7.0"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "f668986b30175c65190cdb322f955abf9d8de3e0e74b64872dcc9ea3eec0c499",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAa1IozC8Dm4U4nfyB4qYhxAgpxRpyxe+7zpCRErUs5LqvppFqbCy\nYgjaIkGeguvpl1vlsh0bgByCwm5Mjm/1oC\n-----END SSH SIGNATURE-----\n",
+     "size": 59471,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.8.0/runner-codex-0.8.0.aopx",
+     "version": "0.8.0"
     }
    ],
    "repo": "winter-love-dev/aoper-extensions",
