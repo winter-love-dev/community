@@ -1,9 +1,12 @@
 name: scan
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 concurrency: scan
 jobs:
   scan:
+    if: vars.AOP_REPO != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -31,7 +34,19 @@ jobs:
       - name: Scan, check, re-check, hand off
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tools/bot.py scan --out out --aop-latest "$AOP_LATEST" --aop /tmp/aop/aop  # the checker is aop itself
+        run: |
+          export AOP_RUN_DIR="$RUNNER_TEMP/run" AOP_DATA_DIR="$RUNNER_TEMP/data"
+          export PATH="$(rustc --print sysroot)/bin:$PATH"
+          env -u GITHUB_TOKEN /tmp/aop/aop daemon --sandbox &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..60}; do
+            /tmp/aop/aop extension list && break
+            sleep 1
+          done
+          /tmp/aop/aop extension list
+          python3 tools/bot.py scan --out out --aop-latest "$AOP_LATEST" --aop /tmp/aop/aop
+          python3 tools/bot.py validate --out out
       - uses: actions/upload-artifact@v4
         with:
           name: out
@@ -48,6 +63,7 @@ jobs:
         with:
           name: out
           path: out
+      - run: python3 tools/bot.py validate --out out
       - name: Feedback issues for new entries (C26)
         env:
           GH_TOKEN: ${{ github.token }}

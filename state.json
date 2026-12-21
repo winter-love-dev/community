@@ -1,1 +1,108 @@
-{"checked": {}, "handoffs": {}, "unfit_since": {}}
+{
+ "checked": {
+  "winter-love-dev/aoper-automation": {
+   "operator-brief-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "operator-checks-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "operator-triage-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "operator-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-github-activity-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-github-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-google-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-linear-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-slack-history-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   },
+   "source-slack-v1.0.0": {
+    "ok": true,
+    "stages": [
+     {
+      "detail": "",
+      "result": "pass",
+      "stage": "sandbox"
+     }
+    ]
+   }
+  }
+ },
+ "handoffs": {},
+ "unfit_since": {}
+}

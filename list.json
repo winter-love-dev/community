@@ -1,133 +1,563 @@
 {
  "aop_latest": "0.0.0",
+ "author_keys": {
+  "winter-love-dev": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILfxdfA0UzPD3Yiz4ewnngAYcetV3s9K+LAqhiqszVFE"
+ },
  "entries": [
   {
-   "id": "runner-claude",
-   "name": "claude 러너",
-   "description": "claude를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
    "author": "winter-love-dev",
-   "repo": "winter-love-dev/aoper-extensions",
-   "kind": "runner_adapter",
-   "surfaces": [],
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "operator",
+   "kind": "automation_runtime",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "operator",
    "releases": [
     {
-     "version": "2.4.0",
-     "aop_min": "0.0.0",
      "aop_below": "0.1.0",
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
-     "sha256": "193417c90619cd3139f47191861b8fb5b256d3939644326bf5acab843901c44b",
-     "size": 60539,
-     "permissions": [],
-     "signature": null,
+     "aop_min": "0.0.2",
      "broken_from": null,
-     "checked_with": []
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Run project rules on demand or on schedule, with a local panel and explicit permissions."
+     ],
+     "permissions": [
+      "project_read",
+      "private_state"
+     ],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839655,
+     "sha256": "3ec6041b6390afd70f743f73aeb17d3bc1db546212fcceaa1ac4d244daec1dfb",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB7R8yIV+XclcyKZQ60LPGg980MiuV9g2C1X8zsXg2dCQ+sMV+zu2\n5p1FOqhse3lA2/YtGF8G5WdCOprxwWE44L\n-----END SSH SIGNATURE-----\n",
+     "size": 1209,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-v1.0.0/operator-1.0.0.aopx",
+     "version": "1.0.0"
     }
    ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
    "tier": "official",
-   "last_failed": null,
-   "maintainers": [],
-   "downloads": 0,
-   "likes": 0,
-   "dislikes": 0,
-   "feedback": null,
-   "updated_at": 0,
-   "recommends": []
+   "updated_at": 0
   },
   {
-   "id": "runner-codex",
-   "name": "codex 러너",
-   "description": "codex를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
    "author": "winter-love-dev",
-   "repo": "winter-love-dev/aoper-extensions",
-   "kind": "runner_adapter",
-   "surfaces": [],
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "operator-brief",
+   "kind": "operator_template",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "operator-brief",
    "releases": [
     {
-     "version": "0.7.0",
-     "aop_min": "0.0.0",
      "aop_below": "0.1.0",
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
-     "sha256": "05cbc66af4f38ebdab2164ddddf58d19188af083cb3bf13a80bbf726bec567fa",
-     "size": 59255,
-     "permissions": [],
-     "signature": null,
+     "aop_min": "0.0.2",
      "broken_from": null,
-     "checked_with": []
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Start with a disabled briefing rule."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839634,
+     "sha256": "9cdebf1386b86b27fb0a7d99cb8270377ee802f066a5c20543727750493ee085",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEACKh1sY0WQSVdW5PHQyngh5B3w5/oA+iXsj7FYWb+rpjaxGzrmgp\n7dIrxUkzJ1cY488rffrFwVwPIPUmAJ2UYJ\n-----END SSH SIGNATURE-----\n",
+     "size": 823,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-brief-v1.0.0/operator-brief-1.0.0.aopx",
+     "version": "1.0.0"
     }
    ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
    "tier": "official",
-   "last_failed": null,
-   "maintainers": [],
-   "downloads": 0,
-   "likes": 0,
-   "dislikes": 0,
-   "feedback": null,
-   "updated_at": 0,
-   "recommends": []
+   "updated_at": 0
   },
   {
-   "id": "preset-awc",
-   "name": "엄격 작업 방식 (AWC)",
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "operator-checks",
+   "kind": "operator_template",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "operator-checks",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Start with a disabled check monitoring rule."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839640,
+     "sha256": "a49517ac614cdcaf31431c28604ecfa8369d6d8a09e2adf63d69313224035253",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEC6TrLRvZ35FcAF8SZqEHd3Tjh20kQZDjxJyla0cSLPJsMbXKPHe+\n9TNPLQy07EtRATFNacpTzp+8ZW4tjNfxAD\n-----END SSH SIGNATURE-----\n",
+     "size": 811,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-checks-v1.0.0/operator-checks-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "operator-triage",
+   "kind": "operator_template",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "operator-triage",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Start with a disabled project issue triage rule."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839646,
+     "sha256": "933ef17a6a817b7d4c27a9ed41a6a773fd30cf491517c2332f22ec7fcb658809",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECfQejWn7bFQ+jVBtGbZrkguHbK6MQbjpzY7uFoDl2IQ7dzq5WbJ4\nKhvBMo2eYmVimPUcDNIF6TxISXP3050REP\n-----END SSH SIGNATURE-----\n",
+     "size": 813,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-triage-v1.0.0/operator-triage-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
    "description": "계약 먼저·검사 통과해야 병합하는 작업 방식.",
-   "author": "winter-love-dev",
-   "repo": "winter-love-dev/aoper-extensions",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "preset-awc",
    "kind": "workflow_preset",
-   "surfaces": [],
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "엄격 작업 방식 (AWC)",
+   "recommends": [],
    "releases": [
     {
-     "version": "1.0.0",
-     "aop_min": "0.0.0",
      "aop_below": "0.1.0",
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
-     "sha256": "2f038890cd237f29bc239c2411668498694eccdec19099185e852861f7c439dc",
-     "size": 1012,
-     "permissions": [],
-     "signature": null,
+     "aop_min": "0.0.0",
      "broken_from": null,
-     "checked_with": []
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "2f038890cd237f29bc239c2411668498694eccdec19099185e852861f7c439dc",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBqB8RA6Iw+oyBLGFRU3XaO8H1BwV7fExZp/T7HdvFHQYSANiSjHx\nlRZfcV3Q4lDHipCMZe9wRG7bpffxCPa8sG\n-----END SSH SIGNATURE-----\n",
+     "size": 1012,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
+     "version": "1.0.0"
     }
    ],
+   "repo": "winter-love-dev/aoper-extensions",
+   "surfaces": [],
    "tier": "official",
-   "last_failed": null,
-   "maintainers": [],
-   "downloads": 0,
-   "likes": 0,
-   "dislikes": 0,
-   "feedback": null,
-   "updated_at": 0,
-   "recommends": []
+   "updated_at": 0
   },
   {
-   "id": "recipes-rust",
-   "name": "Rust 고침 레시피",
-   "description": "fmt·clippy·생성물 실패를 고치는 레시피.",
    "author": "winter-love-dev",
-   "repo": "winter-love-dev/aoper-extensions",
+   "description": "fmt·clippy·생성물 실패를 고치는 레시피.",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "recipes-rust",
    "kind": "resolver_map",
-   "surfaces": [],
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "Rust 고침 레시피",
+   "recommends": [],
    "releases": [
     {
-     "version": "0.1.0",
-     "aop_min": "0.0.0",
      "aop_below": "0.1.0",
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
-     "sha256": "6b4f375914e5a74b4e6e4ac11e364a2a66269b1deef1f83763039de70117cdcf",
-     "size": 3885,
-     "permissions": [],
-     "signature": null,
+     "aop_min": "0.0.0",
      "broken_from": null,
-     "checked_with": []
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "6b4f375914e5a74b4e6e4ac11e364a2a66269b1deef1f83763039de70117cdcf",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDuV0OcnT/FABE/s31EN593Wmlvm/ZSPwanE3Ym7q1nw5ucxnm/pf\na0erRMzhnlMaA5hBKbwMEPbXd3VW0ztKUE\n-----END SSH SIGNATURE-----\n",
+     "size": 3885,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
+     "version": "0.1.0"
     }
    ],
+   "repo": "winter-love-dev/aoper-extensions",
+   "surfaces": [],
    "tier": "official",
-   "last_failed": null,
-   "maintainers": [],
-   "downloads": 0,
-   "likes": 0,
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "claude를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
    "dislikes": 0,
+   "downloads": 0,
    "feedback": null,
-   "updated_at": 0,
-   "recommends": []
+   "id": "runner-claude",
+   "kind": "runner_adapter",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "claude 러너",
+   "recommends": [],
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "193417c90619cd3139f47191861b8fb5b256d3939644326bf5acab843901c44b",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECB6447/GbZjVnurStDArFCEIgst858bgOWB46LdWrqajrGCQ2nG+\nVprTYk1Ozw200nKFSyjvGIK8zm4EWCbVcB\n-----END SSH SIGNATURE-----\n",
+     "size": 60539,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
+     "version": "2.4.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-extensions",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "codex를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "runner-codex",
+   "kind": "runner_adapter",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "codex 러너",
+   "recommends": [],
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "permissions": [],
+     "sha256": "05cbc66af4f38ebdab2164ddddf58d19188af083cb3bf13a80bbf726bec567fa",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECO5P1jSEAev1xzTk4ji88xat9SHD5KsqKdW+0OwWPkoSzZQwjgX/\nR11Hy4NLl/AgbuKWNfNUhZWPU3slGCJXYF\n-----END SSH SIGNATURE-----\n",
+     "size": 59255,
+     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
+     "version": "0.7.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-extensions",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-github",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-github",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Read a selected issue and subsequent issue revisions."
+     ],
+     "permissions": [
+      "issues_read"
+     ],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839667,
+     "sha256": "caac635051f6aaed1b6eb514df24a051a4aa730e1074879ee82229ea43cb8309",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAfue99cakcIYR9b1hpLRzCESroLJoiTdTZGPyjcZks0eHKerGLRD\nJcB42qwTPEv05O4HmyBYO2GAwyZmgT9MoL\n-----END SSH SIGNATURE-----\n",
+     "size": 518,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-github-v1.0.0/source-github-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-github-activity",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-github-activity",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Read selected GitHub activity using an approved connection."
+     ],
+     "permissions": [
+      "pulls_checks_read"
+     ],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1797839662,
+     "sha256": "4cb27febe512cd6dcb10faa0e397defd7bba63cc65be48c9713d782892e54043",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECBg6DD7bAKCW+0zDWue6ACF4NpA5HpWsnxpgVVF+5HaJlJTskxg5\nWW08eNquMhqh7k5tu2FlL777oLx6owyLoH\n-----END SSH SIGNATURE-----\n",
+     "size": 599,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-github-activity-v1.0.0/source-github-activity-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-google",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-google",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Read selected Google items on macOS."
+     ],
+     "permissions": [
+      "mail_calendar_read"
+     ],
+     "platforms": [
+      "macos"
+     ],
+     "published": 1797839674,
+     "sha256": "bbcc57dd8888ce58d920fb1c2930c106dab9c5cd1b9b4f29d2e724f25b84c58d",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAED/XdUd8HYVqE8IvHr5QhcNoe3pqcXkXZlqy0lL1WcpJOHhPS9ego\n5Pwaxf3Aoqoe1elVnX8PfE3vCrha+1hLAF\n-----END SSH SIGNATURE-----\n",
+     "size": 544,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-google-v1.0.0/source-google-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-linear",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-linear",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Read selected Linear items on macOS."
+     ],
+     "permissions": [
+      "linear_issues_read"
+     ],
+     "platforms": [
+      "macos"
+     ],
+     "published": 1797839679,
+     "sha256": "dddbca9837d6fa3b475e884adfd0a1e98ee145434fa08220673ead756bd71b06",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBmQbpNInJKpa5IjYUTAyCuWo67FzDFy+IRySH4RqlKbjcz1R7tT8\n0Wlvt29+OSQuDrmXqLwTGx5SN3/RWDsJUH\n-----END SSH SIGNATURE-----\n",
+     "size": 519,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-linear-v1.0.0/source-linear-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-slack",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-slack",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Receive message metadata for an approved channel on macOS."
+     ],
+     "permissions": [
+      "socket_read"
+     ],
+     "platforms": [
+      "macos"
+     ],
+     "published": 1797839693,
+     "sha256": "b2f247f76dbf78744c9f2febae59af1cf80397d47bcd60dab40d5441729229ce",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAq6rA8QV2OwmD1oStw58cPWmO9m9m+2kWTdi2VO7NrQz00jUOlL/\n2fgQHBawRlBTadcw0XEiPca1gbBFMmYSkA\n-----END SSH SIGNATURE-----\n",
+     "size": 511,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-slack-v1.0.0/source-slack-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "source-slack-history",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-slack-history",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.2",
+     "broken_from": null,
+     "checked_with": [
+      "0.0.2"
+     ],
+     "notes": [
+      "Read approved Slack channel history on macOS."
+     ],
+     "permissions": [
+      "channel_history_read"
+     ],
+     "platforms": [
+      "macos"
+     ],
+     "published": 1797839687,
+     "sha256": "d11144287a39e1218184ce11b353b2532f64a86e08e594c502c8f5f27cfc5cb3",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBfrNx3RGmH/S8W5iCPgPH0wsw8OWG+WJ7usIrcVT9xQ4p/UN3yw+\nKLuqa0+GRTtAmf8itaRZCfBwvjPvNSux8M\n-----END SSH SIGNATURE-----\n",
+     "size": 557,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-slack-history-v1.0.0/source-slack-history-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
   }
  ],
  "official_owners": [

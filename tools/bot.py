@@ -6,6 +6,9 @@
 The publish job only validates out/list.json and commits it, and posts out/comments.json on this repository's
 takeover issues. Authors' build commands run in the scan job, which has no write token."""
 import argparse
+import hashlib
+from pathlib import Path
+import trust
 import json
 import os
 import re
@@ -66,7 +69,7 @@ class GitHub:
 
     def releases(self, full):
         rows = self.get("repos/%s/releases?per_page=100" % full) or []
-        return [{"tag": r["tag_name"], "published": iso(r["published_at"]),
+        return [{"tag": r["tag_name"], "body": r.get("body") or "", "published": iso(r["published_at"]),
                  "assets": {a["name"]: a["browser_download_url"] for a in r["assets"]},
                  "downloads": {a["browser_download_url"]: a["download_count"] for a in r["assets"]}}
                 for r in rows if not r["draft"] and not r["prerelease"]]
@@ -115,6 +118,9 @@ class Bot:
         self.api, self.root, self.now, self.ci, self.aop_bin = api, root, now, ci, aop_bin
         self.list = load(os.path.join(root, "list.json"), {"entries": [], "removed": [], "official_owners": [],
                                                             "aop_latest": "0.0.0"})
+        pins = load(os.path.join(root, "publishers.json"), None)
+        if pins:
+            self.list = trust.migrate(self.list, pins)
         self.state = load(os.path.join(root, "state.json"), {"checked": {}, "unfit_since": {}, "handoffs": {}})
         self.list["official_owners"] = official_owners
         self.refused_agents = refused_agents
@@ -140,15 +146,46 @@ class Bot:
         with tempfile.TemporaryDirectory() as work:
             dest = os.path.join(work, os.path.basename(url))
             self.api.download(url, dest)
-            command = [self.aop_bin or "aop", "extension", "check", dest, "--json"] + ([] if recheck else ["--strict"])
+            digest = hashlib.sha256(Path(dest).read_bytes()).hexdigest()
+            signature = None
+            if release and "author_keys" in self.list:
+                manifest = json.loads(Path(dest).read_bytes())["manifest"]
+                owner = full.split("/")[0]
+                if (manifest["repo"] != full or manifest["author"] != owner or manifest["id"] != meta["id"]
+                        or manifest["kind"] != meta["kind"] or meta.get("version", manifest["version"]) != manifest["version"]):
+                    raise ValueError("identity_mismatch")
+                signature_file = Path(work) / "publisher.sig"
+                self.api.download(release["assets"][name + ".sig"], signature_file)
+                signature = signature_file.read_text()
+                trust.verify(self.list["author_keys"], manifest, dict(manifest, sha256=digest,
+                             size=os.stat(dest).st_size, signature=signature))
+            command = [self.aop_bin or "aop", "extension", "check", dest, "--json", "--sha256", digest] + ([] if recheck else ["--strict"])
             if not recheck:
-                command += ["--source", self.api.source(full), "--tag", release["tag"]] if release else []
+                source = self.api.source(full)
+                if source == full:
+                    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", full) or not SEMVER.fullmatch(release["tag"].rsplit("v",1)[-1]):
+                        raise ValueError("invalid_source")
+                    source = os.path.join(work, "source")
+                    subprocess.run(["git","clone","--depth","1","--branch",release["tag"],"--single-branch",
+                                    "https://github.com/" + full + ".git",source], check=True, timeout=120,
+                                   env={"PATH":os.environ["PATH"],"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"})
+                    subprocess.run(["git","-C",source,"rev-parse","--verify","refs/tags/"+release["tag"]],check=True)
+                command += ["--source", source, "--tag", release["tag"]]
             proc = subprocess.run(command, capture_output=True, text=True, timeout=3600)
             unknown = self.pack_unknown(dest) if meta.get("kind") == "pack" else []
         try:
             report = json.loads(proc.stdout)
         except ValueError:
             report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+        if signature:
+            if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
+                    or any(report.get(k) != manifest[k] for k in ("id","version","permissions","aop_min","aop_below"))
+                    or [s["stage"] for s in report["stages"]] !=
+                    ["manifest","kind_rules","hash","rebuild","malware","vulnerabilities","sandbox"]
+                    or any(s["result"] != "pass" for s in report["stages"])):
+                report["ok"] = report["complete"] = False
+            report.update(signature=signature, platforms=manifest.get("platforms", []),
+                          notes=[line[:200] for line in release.get("body", "").splitlines() if line.strip()][:10])
         if unknown and report.get("ok"):
             report["ok"] = report["complete"] = False
             report["stages"].append({"stage": "pack", "result": "pack_unknown_item", "detail": ",".join(unknown)})
@@ -172,18 +209,32 @@ class Bot:
                 unknown.append(item.get("id", "?"))
         return unknown
 
+    def metadata(self, full):
+        value = self.api.meta(full)
+        return [m for m in (value if isinstance(value, list) else [value])
+                if isinstance(m, dict) and isinstance(m.get("id"), str) and ID.fullmatch(m["id"])
+                and m.get("repo", full) == full and m.get("author", full.split("/")[0]) == full.split("/")[0]
+                and not {"homepage", "link"}.intersection(m)]
+
     def scan(self):
         removed = {r["id"] for r in self.list["removed"]}
         for full in self.api.topic_repos():
-            meta = self.api.meta(full)
-            if not meta or meta.get("id") in removed:
-                continue
+            metas = self.metadata(full)
             seen = self.state["checked"].setdefault(full, {})
             for release in self.api.releases(full):
-                if release["tag"] in seen:
+                tag = release["tag"]
+                matches = [m for m in metas if m["id"] not in removed and
+                           (tag.startswith(m["id"] + "-v") or (len(metas) == 1 and tag.startswith("v")))]
+                if len(matches) != 1 or seen.get(tag, {}).get("ok"):
                     continue
-                report, url = self.check_release(full, meta, release)
-                seen[release["tag"]] = {"ok": report["ok"], "stages": report["stages"][-1:]}
+                meta = matches[0]
+                try:
+                    report, url = self.check_release(full, meta, release)
+                except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError):
+                    report = {"ok": False, "stages": [{"stage": "release", "result": "check_failed"}]}
+                    url = None
+                report.setdefault("version", tag.rsplit("v", 1)[-1])
+                seen[tag] = {"ok": bool(report["ok"] and report.get("complete")), "stages": report["stages"][-1:]}
                 self.record(full, meta, report, url, release.get("published", self.now))
 
     def record(self, full, meta, report, url, published=None):
@@ -206,7 +257,8 @@ class Bot:
         entry["releases"].append({"version": report["version"], "aop_min": report["aop_min"],
                                   "aop_below": report["aop_below"], "broken_from": None, "url": url,
                                   "sha256": report["sha256"], "size": report["size"],
-                                  "permissions": report["permissions"], "signature": None,
+                                  "permissions": report["permissions"], "signature": report.get("signature"),
+                                  "platforms": report.get("platforms", []), "notes": report.get("notes", []),
                                   "checked_with": [self.aop_latest], "published": published or self.now})
         entry["releases"].sort(key=lambda r: vtuple(r["version"]))
         if entry["last_failed"] and entry["last_failed"].split(":")[0] <= report["version"]:
@@ -233,7 +285,7 @@ class Bot:
         """C28: keep only recommended ids that are listed and not removed, at most 20."""
         listed = {e["id"] for e in self.list["entries"]}
         for entry in self.list["entries"]:
-            meta = self.api.meta(entry["repo"]) or {}
+            meta = next((m for m in self.metadata(entry["repo"]) if m["id"] == entry["id"]), {})
             entry["recommends"] = [i for i in meta.get("recommends", []) if i in listed and i != entry["id"]][:20]
 
     def tier(self, full):
@@ -241,14 +293,21 @@ class Bot:
 
     def recheck(self):
         """C23: run the sandbox stage of every release whose range holds a newer aop."""
-        if vtuple(self.aop_latest) <= vtuple(self.list["aop_latest"]):
+        if vtuple(self.aop_latest) < vtuple(self.list["aop_latest"]):
             return
         for entry in self.list["entries"]:
             meta = {"id": entry["id"], "kind": entry["kind"], "build": "-", "output": "-", "license": "-"}
             for release in entry["releases"]:
                 if not fits(release, self.aop_latest) or self.aop_latest in release["checked_with"]:
                     continue
-                report, _ = self.check_release(entry["repo"], meta, None, url=release["url"], recheck=True)
+                try:
+                    report, _ = self.check_release(entry["repo"], meta, None, url=release["url"], recheck=True)
+                except (OSError, subprocess.SubprocessError):
+                    entry["last_failed"] = release["version"] + ": recheck unavailable"
+                    continue
+                if report.get("sha256") != release["sha256"]:
+                    entry["last_failed"] = release["version"] + ": recheck hash mismatch"
+                    continue
                 if report["ok"] and report.get("complete"):
                     release["checked_with"].append(self.aop_latest)
                 else:
@@ -319,7 +378,7 @@ class Bot:
                 self.hand_over(entry, fields["fork"], say, record)
 
     def hand_over(self, entry, fork, say, record):
-        meta = self.api.meta(fork)
+        meta = next((m for m in self.metadata(fork) if m["id"] == entry["id"]), None)
         passing = []
         if meta and meta.get("id") == entry["id"]:
             for release in self.api.releases(fork):
@@ -359,10 +418,14 @@ def dump(path, value):
         handle.write(json.dumps(value, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
 
 
-def validate(path):
+def validate(path, root="."):
     """Publish job: shape check only, no author code runs here."""
     data = load(path, None)
-    assert isinstance(data, dict) and set(data) == {"entries", "removed", "official_owners", "aop_latest"}
+    assert isinstance(data, dict) and set(data) - {"author_keys"} == {"entries", "removed", "official_owners", "aop_latest"}
+    pins = load(os.path.join(root, "publishers.json"), None)
+    if pins:
+        if data.get("author_keys") != pins["author_keys"] or trust.migrate(data, pins) != data:
+            raise ValueError("incomplete signature transition")
     for entry in data["entries"]:
         assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
         assert re.match(r"^[\w.-]+/[\w.-]+$", entry["repo"])
@@ -385,7 +448,7 @@ def main(argv=None):
     parser.add_argument("--list-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     args = parser.parse_args(argv)
     if args.command == "validate":
-        return validate(os.path.join(args.out, "list.json"))
+        return validate(os.path.join(args.out, "list.json"), args.root)
     config = load(os.path.join(args.root, "config.json"), {"official_owners": [], "refused_agents": []})
     bot = Bot(GitHub(os.environ.get("GITHUB_TOKEN")), args.root, args.aop_latest, int(time.time()),
               config["official_owners"], config["refused_agents"], aop_bin=args.aop)
