@@ -282,6 +282,11 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
      "sha256": "193417c90619cd3139f47191861b8fb5b256d3939644326bf5acab843901c44b",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECB6447/GbZjVnurStDArFCEIgst858bgOWB46LdWrqajrGCQ2nG+\nVprTYk1Ozw200nKFSyjvGIK8zm4EWCbVcB\n-----END SSH SIGNATURE-----\n",
      "size": 60539,
@@ -294,6 +299,11 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
      "sha256": "439a5e9729cb258bc160d56dd676d955bf71d582b6fcbade33d9c3c0c688f715",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA97zCuuy6cd7ECR/43SgdIBTWWeZvZOv7DRIqYqnHXTuRL+0Ge9E\nhyjqYUzz1d/t3g8eYnLEjgV9CAfFLAgXwB\n-----END SSH SIGNATURE-----\n",
      "size": 60841,
@@ -326,6 +336,11 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
      "sha256": "05cbc66af4f38ebdab2164ddddf58d19188af083cb3bf13a80bbf726bec567fa",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECO5P1jSEAev1xzTk4ji88xat9SHD5KsqKdW+0OwWPkoSzZQwjgX/\nR11Hy4NLl/AgbuKWNfNUhZWPU3slGCJXYF\n-----END SSH SIGNATURE-----\n",
      "size": 59255,
@@ -338,6 +353,11 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
      "sha256": "f668986b30175c65190cdb322f955abf9d8de3e0e74b64872dcc9ea3eec0c499",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAa1IozC8Dm4U4nfyB4qYhxAgpxRpyxe+7zpCRErUs5LqvppFqbCy\nYgjaIkGeguvpl1vlsh0bgByCwm5Mjm/1oC\n-----END SSH SIGNATURE-----\n",
      "size": 59471,
