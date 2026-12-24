@@ -560,6 +560,48 @@
    "dislikes": 0,
    "downloads": 0,
    "feedback": null,
+   "id": "source-jira",
+   "kind": "source_connector",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "source-jira",
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Bring the issues of a selected Jira project once, through the signed-in Atlassian command line."
+     ],
+     "permissions": [
+      "issues_read"
+     ],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798116618,
+     "sha256": "192bb39ed02ab9ee4947368e78718f161e5f772f0c6adb68a73ef1039ef3f55e",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBwEYS6wT5jmU4e5Zet9embBkfpt5U1nBzXLQT3UXEC8ReqzOaSQp\nRVfQvqJZwWQhqbjn6WbdbH92tHsrMX7aYK\n-----END SSH SIGNATURE-----\n",
+     "size": 506,
+     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-jira-v1.0.0/source-jira-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-automation",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
+   "description": "",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
    "id": "source-linear",
    "kind": "source_connector",
    "last_failed": null,
