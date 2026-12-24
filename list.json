@@ -352,6 +352,80 @@
   },
   {
    "author": "winter-love-dev",
+   "description": "빨간 비단과 흰 털, 전나무 초록 테두리에 전구와 눈이 어우러진 겨울 테마",
+   "dislikes": 0,
+   "downloads": 0,
+   "feedback": null,
+   "id": "santa",
+   "kind": "theme",
+   "last_failed": null,
+   "likes": 0,
+   "maintainers": [],
+   "name": "산타",
+   "recommends": [],
+   "releases": [
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "images": [
+      {
+       "alt": "산타 테마 라이트",
+       "height": 1000,
+       "sha256": "791f3d26df621d0c7f6d28d5cad83a4cd365e4109d241df8a0ebaeafbd71400e",
+       "size": 185787,
+       "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-light.jpg",
+       "width": 1600
+      },
+      {
+       "alt": "산타 테마 다크",
+       "height": 1000,
+       "sha256": "74d6820d4d7892b50ec44a16ae5cae5bec5c46854099e747bf8df0f1eb77689c",
+       "size": 181732,
+       "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-dark.jpg",
+       "width": 1600
+      }
+     ],
+     "look": {
+      "licence": "Apache-2.0",
+      "limits": [
+       "동작 줄이기를 켜면 전구와 눈이 멈춤"
+      ],
+      "modes": [
+       "light",
+       "dark"
+      ],
+      "resources": [
+       "빨간 비단과 흰 털",
+       "전구",
+       "눈 내리는 숲"
+      ],
+      "scenes": [
+       "라이트 #981432 #fffdf6 #28251d",
+       "다크 #981432 #171d1b #f5ecd6"
+      ]
+     },
+     "notes": [
+      "첫 공개"
+     ],
+     "permissions": [],
+     "platforms": [],
+     "published": 1798114461,
+     "sha256": "38188d7264810aa562abbe3a579f7de3fba31fe2ed2de955e35112c5221d76b8",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDgY2K0d6CkHujf62Z4tnkId3YrgphmNfvrdYRiNzS1fUqmrqcwbr\n36fZzGfbGWTJdd9D5vntvPtvn00ErnCWcM\n-----END SSH SIGNATURE-----\n",
+     "size": 44177,
+     "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-1.0.0.aopx",
+     "version": "1.0.0"
+    }
+   ],
+   "repo": "winter-love-dev/aoper-themes",
+   "surfaces": [],
+   "tier": "official",
+   "updated_at": 0
+  },
+  {
+   "author": "winter-love-dev",
    "description": "",
    "dislikes": 0,
    "downloads": 0,
