@@ -1,6 +1,6 @@
 """Run automations of Aoper with a real runner on a scratch aop, and judge what they leave behind.
 
-usage: python3 real_auto.py <aoper-wip root> <aoper-extensions root> <runner> [case ...]
+usage: python3 real_auto.py <aoper-wip root> <extensions root> <runner> [case ...]
 cases: words (a named Operator answers), check (a script that changed asks again), hang (the runner is frozen: told once,
 then failed, and its process is gone), awake (macOS: held awake only while a run works), schedule (a due schedule ends merged), hold (stops before the merge, the person merges), crash (aop is killed
 while the worker runs), thread (a run that answers in words). Main is the fake runner, so only the work costs tokens.

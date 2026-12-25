@@ -9,7 +9,7 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 OWNER = "winter-love-dev"
-REPO = OWNER + "/aoper-extensions"
+REPO = OWNER + "/community"
 RELEASES = json.loads((HERE.parent / "aop-extension.json").read_text())
 
 

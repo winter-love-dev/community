@@ -1,0 +1,16 @@
+{
+  "id": "transport-ssh",
+  "kind": "transport_adapter",
+  "version": "1.0.0",
+  "aop_min": "0.0.0",
+  "aop_below": "0.1.0",
+  "permissions": [
+    "network.ssh"
+  ],
+  "slots": [],
+  "settings": [],
+  "author": "winter-love-dev",
+  "repo": "winter-love-dev/community",
+  "text": "SSH transport",
+  "about": "Connect a registered OpenSSH alias to an existing Aoper Core over standard I/O."
+}

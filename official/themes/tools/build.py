@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "winter-love-dev/aoper-themes"
+REPO = "winter-love-dev/community"
 MEMBERS = ("manifest.json", "theme.json", "styles.json")
 
 

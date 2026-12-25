@@ -1,0 +1,22 @@
+{
+  "protocol": 1,
+  "driver": "openssh",
+  "options": [
+    "-T",
+    "-oBatchMode=yes",
+    "-oStrictHostKeyChecking=yes",
+    "-oForwardAgent=no",
+    "-oClearAllForwardings=yes",
+    "-oConnectTimeout=8",
+    "-oServerAliveInterval=15",
+    "-oServerAliveCountMax=2"
+  ],
+  "lanes": [
+    "ordinary",
+    "critical"
+  ],
+  "receiver": [
+    "aop",
+    "bridge"
+  ]
+}

@@ -1,4 +1,4 @@
-# aoper-themes
+# Official themes
 
 Themes for Aoper. Install them in the app from Community.
 

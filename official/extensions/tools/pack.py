@@ -10,7 +10,7 @@ import os
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-GROUPS = [os.path.join(ROOT, "extensions", g) for g in ("runners", "presets", "recipes")]
+GROUPS = [os.path.join(ROOT, "extensions", g) for g in ("runners", "presets", "recipes", "transports")]
 DIST = os.path.join(ROOT, "dist")
 
 
@@ -19,7 +19,7 @@ def pack(folder):
     rid = meta["id"]
     files = {}
     for name in sorted(os.listdir(folder)):
-        if (name.startswith("v") and name.endswith(".md")) or name in ("harness.json", "preset.json", "recipes.json"):
+        if (name.startswith("v") and name.endswith(".md")) or name in ("harness.json", "preset.json", "recipes.json", "transport.json"):
             files[name] = open(os.path.join(folder, name), encoding="utf-8").read()
     files["i18n/en.ftl"] = rid + ".name = " + meta["text"] + "\n" + (
         rid + ".about = " + meta["about"] + "\n" if "about" in meta else "") + (

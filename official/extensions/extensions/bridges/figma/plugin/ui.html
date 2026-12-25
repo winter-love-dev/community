@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px; font: 12px/18px Inter, sans-serif; color: var(--figma-color-text); background: var(--figma-color-bg); }
+  h1 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+  p { margin: 0 0 12px; color: var(--figma-color-text-secondary); }
+  button { width: 100%; height: 32px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; color: var(--figma-color-text-onbrand); background: var(--figma-color-bg-brand); }
+  button:focus-visible { outline: 2px solid var(--figma-color-border-selected); outline-offset: 2px; }
+  button:disabled { opacity: .5; }
+  fieldset { margin: 0 0 12px; padding: 0; border: 0; }
+  label { display: flex; align-items: center; gap: 8px; height: 28px; }
+  input { margin: 0; accent-color: var(--figma-color-bg-brand); }
+  #told { margin-top: 12px; }
+  ul { max-height: 96px; margin: 4px 0 0; padding-left: 16px; overflow: auto; }
+</style>
+<h1 id="title"></h1>
+<p id="about"></p>
+<fieldset id="scopes"></fieldset>
+<button id="save"></button>
+<div id="told" role="status"></div>
+<script>
+  const WORDS = {
+    ko: {
+      title: "내 PC에 파일로 내보내기", about: "저장한 파일은 Aoper의 캔버스에서 파일 가져오기로 엽니다.", save: "파일로 저장",
+      page: "이 페이지", selection: (n) => `선택한 것 ${n}개`, file: "파일 전체", variables: "변수와 글자 스타일만",
+      step: (at, of) => `화면 ${of}개 중 ${at}번째를 읽는 중입니다.`,
+      design: (f, c, p, v) => `화면 ${f}개, 컴포넌트 ${c}개, 그림 ${p}개, 변수 ${v}개를 파일에 담았습니다.`, empty: "내보낼 화면이 없습니다.",
+      lost: (n) => `그대로 옮기지 못한 모양 ${n}개`,
+      none: "이 파일에 변수와 글자 스타일이 없습니다.", done: (n, c, t) => `변수 ${n}개, 묶음 ${c}개, 글자 스타일 ${t}개를 파일에 담았습니다.`,
+      left: (n) => `옮기지 못한 항목 ${n}개`, failed: "저장하지 못했습니다.", too_large: "그림이 240MB를 넘습니다. 페이지나 선택한 것만 나눠 저장해 주세요.",
+    },
+    en: {
+      title: "Export to a file on your computer", about: "Open the saved file with Import file on a canvas in Aoper.", save: "Save as a file",
+      page: "This page", selection: (n) => `${n} selected`, file: "Whole file", variables: "Variables and text styles only",
+      step: (at, of) => `Reading frame ${at} of ${of}.`,
+      design: (f, c, p, v) => `${f} frames, ${c} components, ${p} pictures and ${v} variables, in one file.`, empty: "There is no frame to export.",
+      lost: (n) => `${n} looks that could not be kept as they are`,
+      none: "This file has no variables or text styles.", done: (n, c, t) => `${n} variables in ${c} collections and ${t} text styles, in one file.`,
+      left: (n) => `${n} left out`, failed: "Could not save the file.", too_large: "The pictures are over 240 MB. Save a page or a selection at a time.",
+    },
+  };
+  const words = WORDS[navigator.language.startsWith("ko") ? "ko" : "en"];
+  const at = (id) => document.getElementById(id);
+  for (const id of ["title", "about", "save"]) at(id).textContent = words[id];
+  const line = (tag, text, home) => {
+    const own = document.createElement(tag);
+    own.textContent = text;
+    home.append(own);
+    return own;
+  };
+  const scopes = {};
+  for (const id of ["page", "selection", "file", "variables"]) {
+    const label = line("label", "", at("scopes"));
+    const input = document.createElement("input");
+    Object.assign(input, { type: "radio", name: "scope", value: id, checked: id === "page" });
+    label.append(input);
+    scopes[id] = { input, words: line("span", id === "selection" ? words.selection(0) : words[id], label) };
+  }
+  const send = (type) => parent.postMessage({ pluginMessage: { type } }, "*");
+  const save = (data, type, name) => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([data], { type }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  at("save").onclick = () => {
+    at("save").disabled = true;
+    at("told").replaceChildren();
+    send(document.querySelector("input:checked").value);
+  };
+  onmessage = ({ data: { pluginMessage: got } }) => {
+    if (!got) return;
+    if (got.type === "picked") {
+      const { input, words: told } = scopes.selection;
+      told.textContent = words.selection(got.count);
+      input.disabled = got.count === 0;
+      if (got.count === 0 && input.checked) scopes.page.input.checked = true;
+      return;
+    }
+    at("told").replaceChildren();
+    if (got.type === "step") {
+      line("div", words.step(got.at, got.of), at("told"));
+      return;
+    }
+    at("save").disabled = false;
+    if (got.type === "failed") {
+      line("div", words.failed, at("told"));
+      line("div", words[got.reason] || got.reason, at("told"));
+      return;
+    }
+    const name = got.name.replace(/[\\/:*?"<>|]/g, "-");
+    if (got.type === "design") {
+      if (got.bytes) save(got.bytes, "application/zip", name + ".zip");
+      line("div", got.bytes ? words.design(got.frames, got.components, got.pictures, got.count) : words.empty, at("told"));
+      if (got.lost > 0) line("div", words.lost(got.lost), at("told"));
+      return;
+    }
+    const any = got.count + got.texts > 0;
+    if (any) save(got.text, "application/json", name + ".tokens.json");
+    line("div", any ? words.done(got.count, got.collections, got.texts) : words.none, at("told"));
+    if (got.left.length > 0) {
+      line("div", words.left(got.left.length), at("told"));
+      const list = line("ul", "", at("told"));
+      for (const own of got.left) line("li", own, list);
+    }
+  };
+  send("ready");
+</script>
