@@ -1,0 +1,17 @@
+{
+  "id": "santa",
+  "kind": "theme",
+  "version": "1.0.0",
+  "aop_min": "0.0.0",
+  "aop_below": "0.1.0",
+  "name": "산타",
+  "text": "Santa",
+  "description": "빨간 비단과 흰 털, 전나무 초록 테두리에 전구와 눈이 어우러진 겨울 테마",
+  "look": {
+    "modes": ["light", "dark"],
+    "licence": "Apache-2.0",
+    "resources": ["빨간 비단과 흰 털", "전구", "눈 내리는 숲"],
+    "limits": ["동작 줄이기를 켜면 전구와 눈이 멈춤"],
+    "scenes": ["라이트 #981432 #fffdf6 #28251d", "다크 #981432 #171d1b #f5ecd6"]
+  }
+}

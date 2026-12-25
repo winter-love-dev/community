@@ -1,0 +1,21 @@
+[
+  {
+    "id": "santa",
+    "kind": "theme",
+    "name": "산타",
+    "description": "빨간 비단과 흰 털, 전나무 초록 테두리에 전구와 눈이 어우러진 겨울 테마",
+    "build": "python3 tools/build.py",
+    "output": "dist/santa-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "images": [
+      {
+        "file": "santa-light.jpg",
+        "alt": "산타 테마 라이트"
+      },
+      {
+        "file": "santa-dark.jpg",
+        "alt": "산타 테마 다크"
+      }
+    ]
+  }
+]

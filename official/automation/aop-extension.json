@@ -1,0 +1,112 @@
+[
+  {
+    "id": "operator",
+    "kind": "automation_runtime",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/operator-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Run project rules on demand or on schedule, with a local panel and explicit permissions.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-github",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-github-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Read a selected issue and subsequent issue revisions.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-slack",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-slack-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Receive message metadata for an approved channel on macOS.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "operator-triage",
+    "kind": "operator_template",
+    "version": "1.0.1",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/operator-triage-1.0.1.aopx",
+    "license": "Apache-2.0",
+    "notes": "Clarify the example issue, the expected inbox link and when no reply is required. No permission changes.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "operator-checks",
+    "kind": "operator_template",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/operator-checks-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Start with a disabled check monitoring rule.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "operator-brief",
+    "kind": "operator_template",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/operator-brief-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Start with a disabled briefing rule.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-github-activity",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-github-activity-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Read selected GitHub activity using an approved connection.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-linear",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-linear-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Read selected Linear items on macOS.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-google",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-google-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Read selected Google items on macOS.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  },
+  {
+    "id": "source-slack-history",
+    "kind": "source_connector",
+    "version": "1.0.0",
+    "build": "python3 operator/build.py dist",
+    "output": "dist/source-slack-history-1.0.0.aopx",
+    "license": "Apache-2.0",
+    "notes": "Read approved Slack channel history on macOS.",
+    "repo": "winter-love-dev/aoper-automation",
+    "aop_min": "0.0.2"
+  }
+]

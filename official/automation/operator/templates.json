@@ -1,0 +1,65 @@
+[
+  {
+    "id": "operator-triage",
+    "en": "Issue triage",
+    "ko": "이슈 분류",
+    "template": {
+      "api": 1,
+      "requires": {
+        "id": "operator",
+        "min": "1.0.0",
+        "below": "2.0.0"
+      },
+      "job": "issue",
+      "purpose": "Flag new issues that need a person. Show the source and reason.",
+      "schedule": "weekdays 09:00",
+      "enabled": false,
+      "scope": "project_read",
+      "destination": "inbox",
+      "example": "Two new issues arrive. Only the first asks for a release decision.",
+      "expected": "The inbox shows a link to the first issue under Needs you. The second needs no reply."
+    }
+  },
+  {
+    "id": "operator-checks",
+    "en": "Failed checks",
+    "ko": "검사 실패 요약",
+    "template": {
+      "api": 1,
+      "requires": {
+        "id": "operator",
+        "min": "1.0.0",
+        "below": "2.0.0"
+      },
+      "job": "check",
+      "purpose": "Group failed checks by issue and include the source link.",
+      "schedule": "event",
+      "enabled": false,
+      "scope": "project_read",
+      "destination": "inbox",
+      "example": "One failed check and one passing check",
+      "expected": "Only the failed check"
+    }
+  },
+  {
+    "id": "operator-brief",
+    "en": "Daily brief",
+    "ko": "일일 브리핑",
+    "template": {
+      "api": 1,
+      "requires": {
+        "id": "operator",
+        "min": "1.0.0",
+        "below": "2.0.0"
+      },
+      "job": "inbox",
+      "purpose": "Summarize open decisions, failures, waiting and completed items in order.",
+      "schedule": "daily 09:00",
+      "enabled": false,
+      "scope": "project_read",
+      "destination": "inbox",
+      "example": "A held request and a completion",
+      "expected": "The held request comes first"
+    }
+  }
+]

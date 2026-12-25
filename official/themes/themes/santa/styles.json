@@ -1,0 +1,463 @@
+{
+  "format": 1,
+  "light": {
+    "format": 1,
+    "slots": [
+      {
+        "name": "local",
+        "scope": "app"
+      }
+    ],
+    "rules": [
+      {
+        "slot": "local",
+        "part": "window",
+        "values": {
+          "material": "opaque",
+          "background": "#f7eee8",
+          "foreground": "#28251d",
+          "backdrop": null,
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 0,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "workspace",
+        "values": {
+          "background": "#eff4ef",
+          "foreground": "#28251d",
+          "border": "#d7c7a4",
+          "forest": 100,
+          "snowfall": 65,
+          "snow_speed": 22,
+          "snow_drift": 6
+        }
+      },
+      {
+        "slot": "local",
+        "part": "frame",
+        "values": {
+          "bulbs": {
+            "location": "both",
+            "white": "#fff4ce",
+            "gold": "#ffc055",
+            "count": 6,
+            "size": 6,
+            "halo": 20,
+            "intensity": 0.87,
+            "pulse": true,
+            "travel": false,
+            "seed": 371,
+            "amount": 0.42,
+            "distance": 8,
+            "beat": 16,
+            "period": 19
+          },
+          "lighting": {
+            "work": [
+              "keep",
+              "keep",
+              "keep",
+              "keep",
+              "keep"
+            ],
+            "photo": [
+              "off",
+              "off",
+              "off",
+              "dim",
+              "dim"
+            ],
+            "manual": true
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "frame",
+        "state": "selected",
+        "values": {
+          "border": "#238d59",
+          "fabric": {
+            "color": "#086039",
+            "pine": "#4cce80",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 0,
+            "line": 4,
+            "grain": 1,
+            "shade": 0.7
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "header",
+        "values": {
+          "background": "#981432",
+          "foreground": "#ffffff",
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 6,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "rail",
+        "values": {
+          "foreground": "#ffffff"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "tab",
+        "values": {
+          "background": "#fffdf6",
+          "foreground": "#28251d"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "icon",
+        "values": {
+          "foreground": "#ffffff"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "status_bar",
+        "values": {
+          "background": "#981432",
+          "foreground": "#ffffff",
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.48,
+            "fur": 0,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          },
+          "border": "#981432"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "focus",
+        "state": "focused",
+        "values": {
+          "depth": {
+            "mode": "glow",
+            "rise": 3,
+            "layers": [
+              {
+                "id": 1,
+                "light": true,
+                "across": true,
+                "x": 0,
+                "y": 4,
+                "blur": 32,
+                "spread": 1,
+                "strength": 60,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#ffb729bb"
+                  },
+                  {
+                    "at": 50,
+                    "color": "#fff177cc"
+                  },
+                  {
+                    "at": 100,
+                    "color": "#ffc541cc"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "light": true,
+                "across": true,
+                "x": 0,
+                "y": 1,
+                "blur": 11,
+                "spread": 0,
+                "strength": 64,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#ffda54cf"
+                  },
+                  {
+                    "at": 50,
+                    "color": "#fff7a3e0"
+                  },
+                  {
+                    "at": 100,
+                    "color": "#ffdf5ccf"
+                  }
+                ]
+              }
+            ]
+          },
+          "border": "#258453"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "focus",
+        "state": "selected",
+        "values": {
+          "border": "#258453"
+        }
+      }
+    ]
+  },
+  "dark": {
+    "format": 1,
+    "slots": [
+      {
+        "name": "local",
+        "scope": "app"
+      }
+    ],
+    "rules": [
+      {
+        "slot": "local",
+        "part": "window",
+        "values": {
+          "material": "opaque",
+          "background": "#2a0c19",
+          "foreground": "#f5ecd6",
+          "backdrop": null,
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 0,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "workspace",
+        "values": {
+          "background": "#171d1b",
+          "foreground": "#f5ecd6",
+          "border": "#63553d",
+          "forest": 100,
+          "snowfall": 65,
+          "snow_speed": 22,
+          "snow_drift": 6
+        }
+      },
+      {
+        "slot": "local",
+        "part": "frame",
+        "values": {
+          "bulbs": {
+            "location": "both",
+            "white": "#fff4ce",
+            "gold": "#ffc055",
+            "count": 6,
+            "size": 6,
+            "halo": 20,
+            "intensity": 0.87,
+            "pulse": true,
+            "travel": false,
+            "seed": 371,
+            "amount": 0.42,
+            "distance": 8,
+            "beat": 16,
+            "period": 19
+          },
+          "lighting": {
+            "work": [
+              "keep",
+              "keep",
+              "keep",
+              "keep",
+              "keep"
+            ],
+            "photo": [
+              "off",
+              "off",
+              "off",
+              "dim",
+              "dim"
+            ],
+            "manual": true
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "frame",
+        "state": "selected",
+        "values": {
+          "border": "#238d59",
+          "fabric": {
+            "color": "#086039",
+            "pine": "#4cce80",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 0,
+            "line": 4,
+            "grain": 1,
+            "shade": 0.7
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "header",
+        "values": {
+          "background": "#981432",
+          "foreground": "#ffffff",
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.7,
+            "fur": 6,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          }
+        }
+      },
+      {
+        "slot": "local",
+        "part": "rail",
+        "values": {
+          "foreground": "#ffffff"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "tab",
+        "values": {
+          "background": "#302d26",
+          "foreground": "#f5ecd6"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "icon",
+        "values": {
+          "foreground": "#ffffff"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "status_bar",
+        "values": {
+          "background": "#981432",
+          "foreground": "#ffffff",
+          "fabric": {
+            "color": "#981432",
+            "pine": "#32805b",
+            "fibres": 7,
+            "folds": 0.48,
+            "fur": 0,
+            "line": 2.4,
+            "grain": 0.75,
+            "shade": 0.5
+          },
+          "border": "#981432"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "focus",
+        "state": "focused",
+        "values": {
+          "depth": {
+            "mode": "glow",
+            "rise": 3,
+            "layers": [
+              {
+                "id": 1,
+                "light": true,
+                "across": true,
+                "x": 0,
+                "y": 4,
+                "blur": 32,
+                "spread": 1,
+                "strength": 60,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#ffb729bb"
+                  },
+                  {
+                    "at": 50,
+                    "color": "#fff177cc"
+                  },
+                  {
+                    "at": 100,
+                    "color": "#ffc541cc"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "light": true,
+                "across": true,
+                "x": 0,
+                "y": 1,
+                "blur": 11,
+                "spread": 0,
+                "strength": 64,
+                "stops": [
+                  {
+                    "at": 0,
+                    "color": "#ffda54cf"
+                  },
+                  {
+                    "at": 50,
+                    "color": "#fff7a3e0"
+                  },
+                  {
+                    "at": 100,
+                    "color": "#ffdf5ccf"
+                  }
+                ]
+              }
+            ]
+          },
+          "border": "#2ca366"
+        }
+      },
+      {
+        "slot": "local",
+        "part": "focus",
+        "state": "selected",
+        "values": {
+          "border": "#2ca366"
+        }
+      }
+    ]
+  }
+}

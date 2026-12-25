@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "santa",
+  "name": "Santa",
+  "author": "Aoper",
+  "licence": "Apache-2.0",
+  "minimum": 1,
+  "resources": [
+    "styles.json",
+    "theme.json"
+  ]
+}
