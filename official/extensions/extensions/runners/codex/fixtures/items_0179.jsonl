@@ -1,0 +1,8 @@
+{"timestamp": "2026-12-22T10:00:00.000Z", "type": "world_state", "payload": {"full": true}}
+{"timestamp": "2026-12-22T10:00:00.000Z", "type": "event_msg", "payload": {"type": "thread_settings_applied"}}
+{"timestamp": "2026-12-22T10:00:00.000Z", "type": "response_item", "payload": {"type": "configuration_update", "reasoning": {"effort": "medium"}}}
+{"timestamp": "2026-12-22T10:00:01.000Z", "type": "event_msg", "payload": {"type": "item_completed", "turn_id": "t1", "item": {"type": "UserMessage", "id": "i1", "content": [{"type": "text", "text": "What is 17 times 3?"}]}}}
+{"timestamp": "2026-12-22T10:00:02.000Z", "type": "event_msg", "payload": {"type": "item_completed", "turn_id": "t1", "item": {"type": "McpToolCall", "id": "i2", "server": "aop", "tool": "client_ui_tree", "status": "completed"}}}
+{"timestamp": "2026-12-22T10:00:03.000Z", "type": "event_msg", "payload": {"type": "item_completed", "turn_id": "t1", "item": {"type": "AgentMessage", "id": "i3", "content": [{"type": "Text", "text": "51"}], "phase": "final_answer"}}}
+{"timestamp": "2026-12-22T10:00:03.000Z", "type": "token_usage_record", "payload": {"turn_id": "t1"}}
+{"timestamp": "2026-12-22T10:00:04.000Z", "type": "event_msg", "payload": {"type": "task_complete", "turn_id": "t1"}}

@@ -1,0 +1,10 @@
+{"uuid": "u1", "timestamp": "2026-12-22T10:00:01.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "user", "message": {"role": "user", "content": "What is 17 times 3?"}}
+{"uuid": "a1", "timestamp": "2026-12-22T10:00:02.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "assistant", "message": {"id": "m1", "role": "assistant", "content": [{"type": "text", "text": "51"}]}}
+{"uuid": "d1", "timestamp": "2026-12-22T10:00:03.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "system", "subtype": "turn_duration", "durationMs": 2047}
+{"uuid": "u2", "timestamp": "2026-12-22T10:00:04.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "user", "message": {"role": "user", "content": "Count to 300"}}
+{"uuid": "u3", "timestamp": "2026-12-22T10:00:05.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "[Request interrupted by user]"}]}}
+{"uuid": "a2", "timestamp": "2026-12-22T10:00:06.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "assistant", "message": {"id": "m2", "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "mcp__aop__work_thread_open", "input": {"title": "Read the readme"}}]}}
+{"uuid": "u4", "timestamp": "2026-12-22T10:00:07.000Z", "sessionId": "s1", "isSidechain": false, "cwd": "/work/calc", "type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "{\"thread\":\"th-1\"}"}]}}
+{"type": "api-request-blob", "message": {"role": "assistant", "content": [{"type": "thinking", "thinking": ""}, {"type": "tool_use", "id": "t1", "name": "mcp__aop__work_thread_open", "input": {"title": "Read the readme"}}]}}
+{"type": "api-request-blob", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "{\"thread\":\"th-1\"}"}]}}
+{"type": "attachment", "uuid": "x1"}

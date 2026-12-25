@@ -1,0 +1,108 @@
+{
+ "slots": {
+  "host.failure_tags": [
+   {
+    "row": "recipes-rust.tag.fmt",
+    "pattern": "^Diff in .* at line [0-9]+:",
+    "tag": "fmt_diff"
+   },
+   {
+    "row": "recipes-rust.tag.lint",
+    "pattern": "implied by `-D warnings`",
+    "tag": "lint_denied"
+   },
+   {
+    "row": "recipes-rust.tag.fields",
+    "pattern": "^error\\[E00(61|63)\\]",
+    "tag": "missing_fields"
+   },
+   {
+    "row": "recipes-rust.tag.gen",
+    "pattern": "(generated|catalog|messages)[a-z_ ]*(stale|out of date)",
+    "tag": "gen_stale"
+   }
+  ],
+  "workflow.playbook": [
+   {
+    "row": "recipes-rust.fmt",
+    "event": "workflow.job.finished",
+    "reason": "fmt_diff",
+    "action": "open_fix_work",
+    "tries": 1,
+    "then": "person",
+    "hint": "recipes-rust.hint.fmt"
+   },
+   {
+    "row": "recipes-rust.lint",
+    "event": "workflow.job.finished",
+    "reason": "lint_denied",
+    "action": "open_fix_work",
+    "tries": 1,
+    "then": "person",
+    "hint": "recipes-rust.hint.lint"
+   },
+   {
+    "row": "recipes-rust.fields",
+    "event": "workflow.job.finished",
+    "reason": "missing_fields",
+    "action": "open_fix_work",
+    "tries": 1,
+    "then": "ai",
+    "hint": "recipes-rust.hint.fields"
+   },
+   {
+    "row": "recipes-rust.gen-stale",
+    "event": "workflow.job.finished",
+    "reason": "gen_stale",
+    "action": "open_fix_work",
+    "tries": 1,
+    "then": "person",
+    "hint": "recipes-rust.hint.gen_stale"
+   }
+  ]
+ },
+ "tests": {
+  "host.failure_tags": [
+   {
+    "line": "Diff in /w/src/lib.rs at line 12:",
+    "tag": "fmt_diff"
+   },
+   {
+    "line": "  = note: `-D clippy::map-unwrap-or` implied by `-D warnings`",
+    "tag": "lint_denied"
+   },
+   {
+    "line": "error[E0063]: missing fields `repo` and `tier` in initializer",
+    "tag": "missing_fields"
+   },
+   {
+    "line": "refuse catalog_stale docs/contracts/common: run the generator",
+    "tag": "gen_stale"
+   },
+   {
+    "line": "error[E0308]: mismatched types",
+    "tag": null
+   }
+  ],
+  "workflow.playbook": [
+   {
+    "fingerprint": {
+     "event": "workflow.job.finished",
+     "reason": "fmt_diff",
+     "step": "build",
+     "scope": "project"
+    },
+    "row": "recipes-rust.fmt"
+   },
+   {
+    "fingerprint": {
+     "event": "workflow.job.finished",
+     "reason": "build_failed",
+     "step": "build",
+     "scope": "project"
+    },
+    "row": null
+   }
+  ]
+ }
+}

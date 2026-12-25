@@ -1,0 +1,15 @@
+[
+ {
+  "item": "i1",
+  "kind": "person",
+  "text": "What is 17 times 3?"
+ },
+ {
+  "item": "i3",
+  "kind": "agent",
+  "text": "51"
+ },
+ {
+  "kind": "turn"
+ }
+]

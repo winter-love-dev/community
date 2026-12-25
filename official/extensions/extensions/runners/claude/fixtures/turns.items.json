@@ -1,0 +1,30 @@
+[
+ {
+  "item": "u1",
+  "kind": "person"
+ },
+ {
+  "item": "a1",
+  "kind": "agent",
+  "text": "51"
+ },
+ {
+  "item": "d1",
+  "kind": "turn"
+ },
+ {
+  "item": "u2",
+  "kind": "person"
+ },
+ {
+  "item": "u3",
+  "kind": "status",
+  "status": "interrupted"
+ },
+ {
+  "item": "t1",
+  "kind": "tool",
+  "tool": "mcp__aop__work_thread_open",
+  "tool_state": "done"
+ }
+]

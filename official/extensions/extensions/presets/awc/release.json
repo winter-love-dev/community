@@ -1,0 +1,14 @@
+{
+ "id": "preset-awc",
+ "kind": "workflow_preset",
+ "version": "1.0.0",
+ "aop_min": "0.0.0",
+ "aop_below": "0.1.0",
+ "permissions": [],
+ "slots": [],
+ "settings": [],
+ "author": "winter-love-dev",
+ "repo": "winter-love-dev/aoper-extensions",
+ "text": "AWC",
+ "about": "Contracts first: generated code, hand fills and the checkers on every change, every change reviewed, merged by aop after build and QA pass"
+}

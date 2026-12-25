@@ -1,0 +1,90 @@
+[
+ {
+  "id": "runner-claude",
+  "name": "runner-claude.name",
+  "description": "Claude Code",
+  "author": "winter-love-dev",
+  "repo": "winter-love-dev/aoper-extensions",
+  "kind": "runner_adapter",
+  "surfaces": [],
+  "flagged": false,
+  "releases": [
+   {
+    "version": "2.7.5",
+    "aop_min": "0.0.0",
+    "aop_below": "0.1.0",
+    "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.7.5/runner-claude-2.7.5.aopx",
+    "sha256": "c1f4e6a3423d8ce476014bb9a97a7d33974b663c3a07f77b01e155112de718b7",
+    "size": 69218,
+    "permissions": [],
+    "signature": null
+   }
+  ]
+ },
+ {
+  "id": "runner-codex",
+  "name": "runner-codex.name",
+  "description": "Codex CLI",
+  "author": "winter-love-dev",
+  "repo": "winter-love-dev/aoper-extensions",
+  "kind": "runner_adapter",
+  "surfaces": [],
+  "flagged": false,
+  "releases": [
+   {
+    "version": "0.9.6",
+    "aop_min": "0.0.0",
+    "aop_below": "0.1.0",
+    "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.9.6/runner-codex-0.9.6.aopx",
+    "sha256": "4233eb6f4a2e5ae1c1d824278f6e4c7cde262a1d89ee51c5c90ae5600f82e8eb",
+    "size": 65475,
+    "permissions": [],
+    "signature": null
+   }
+  ]
+ },
+ {
+  "id": "preset-awc",
+  "name": "preset-awc.name",
+  "description": "AWC",
+  "author": "winter-love-dev",
+  "repo": "winter-love-dev/aoper-extensions",
+  "kind": "workflow_preset",
+  "surfaces": [],
+  "flagged": false,
+  "releases": [
+   {
+    "version": "1.0.0",
+    "aop_min": "0.0.0",
+    "aop_below": "0.1.0",
+    "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
+    "sha256": "2f038890cd237f29bc239c2411668498694eccdec19099185e852861f7c439dc",
+    "size": 1012,
+    "permissions": [],
+    "signature": null
+   }
+  ]
+ },
+ {
+  "id": "recipes-rust",
+  "name": "recipes-rust.name",
+  "description": "Rust fix recipes",
+  "author": "winter-love-dev",
+  "repo": "winter-love-dev/aoper-extensions",
+  "kind": "resolver_map",
+  "surfaces": [],
+  "flagged": false,
+  "releases": [
+   {
+    "version": "0.1.0",
+    "aop_min": "0.0.0",
+    "aop_below": "0.1.0",
+    "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
+    "sha256": "6b4f375914e5a74b4e6e4ac11e364a2a66269b1deef1f83763039de70117cdcf",
+    "size": 3885,
+    "permissions": [],
+    "signature": null
+   }
+  ]
+ }
+]

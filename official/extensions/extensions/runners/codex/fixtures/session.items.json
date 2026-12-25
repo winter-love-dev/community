@@ -1,0 +1,68 @@
+[
+ {
+  "kind": "person",
+  "text": "Keep at most 50 history entries"
+ },
+ {
+  "kind": "thinking",
+  "text": "**Looking at push**"
+ },
+ {
+  "item": "call_1",
+  "kind": "plan",
+  "steps": [
+   {
+    "text": "Fix push",
+    "state": "active"
+   },
+   {
+    "text": "Run the tests",
+    "state": "todo"
+   }
+  ]
+ },
+ {
+  "item": "call_2",
+  "kind": "tool",
+  "tool": "exec_command",
+  "tool_kind": "shell",
+  "chat_tool": "run",
+  "input": "rg -n clear src",
+  "tool_state": "done",
+  "output": "src/history.rs:12"
+ },
+ {
+  "kind": "diff",
+  "paths": [
+   "src/history.rs"
+  ],
+  "item": "call_3"
+ },
+ {
+  "item": "call_4",
+  "kind": "tool",
+  "input": "cargo test -p calc",
+  "tool_state": "failed"
+ },
+ {
+  "kind": "agent",
+  "text": "Fixed push; one test still fails."
+ },
+ {
+  "kind": "turn"
+ },
+ {
+  "kind": "status",
+  "status": "interrupted"
+ },
+ {
+  "kind": "status",
+  "status": "compacted",
+  "text": "Summary of the conversation"
+ },
+ {
+  "kind": "status",
+  "status": "limited",
+  "text": "You've hit your usage limit."
+ }
+]

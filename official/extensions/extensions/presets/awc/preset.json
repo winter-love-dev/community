@@ -1,0 +1,15 @@
+{
+ "id": "awc",
+ "name": "preset-awc.name",
+ "description": "preset-awc.about",
+ "base_mode": "contract",
+ "values": [
+  ["lead_review_when", "always"],
+  ["worker_review_when", "always"],
+  ["qa_by", "both"],
+  ["merge_by", "supervisor"],
+  ["merge_method", "rebase"],
+  ["always_review_paths", "[\"docs/contracts/**\", \"awc/**\"]"],
+  ["docs_paths", "[\"docs/guide/**\", \"README.md\"]"]
+ ]
+}

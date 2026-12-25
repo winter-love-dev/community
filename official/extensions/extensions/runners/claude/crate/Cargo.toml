@@ -1,0 +1,15 @@
+[package]
+name = "aop_agent_claude"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+aop_host_api = { path = "../../../../../aoper-wip/aop/core/host/api" }
+aop_host_impl = { path = "../../../../../aoper-wip/aop/core/host/impl" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+aop_communication_api = { path = "../../../../../aoper-wip/aop/core/communication/api" }
+aop_communication_impl = { path = "../../../../../aoper-wip/aop/core/communication/impl" }

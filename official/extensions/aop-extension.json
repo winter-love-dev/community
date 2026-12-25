@@ -1,0 +1,4 @@
+[
+ {"id": "preset-awc", "kind": "workflow_preset", "build": "python3 tools/pack.py", "output": "dist/preset-awc-1.0.0.aopx", "license": "Apache-2.0"},
+ {"id": "recipes-rust", "kind": "resolver_map", "build": "python3 tools/pack.py", "output": "dist/recipes-rust-0.1.0.aopx", "license": "Apache-2.0"}
+]

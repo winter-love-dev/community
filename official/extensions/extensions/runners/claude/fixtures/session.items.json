@@ -1,0 +1,132 @@
+[
+ {
+  "item": "u1",
+  "kind": "person",
+  "text": "Keep at most 50 history entries, drop the oldest"
+ },
+ {
+  "item": "a1",
+  "kind": "thinking",
+  "text": "Look at push first."
+ },
+ {
+  "item": "a2",
+  "kind": "agent",
+  "text": "I'll fix push so it drops only the oldest entry."
+ },
+ {
+  "item": "t1",
+  "kind": "tool",
+  "tool": "Read",
+  "tool_kind": "read",
+  "chat_tool": "read",
+  "input": "/work/calc/src/history.rs",
+  "tool_state": "done",
+  "revision": 2
+ },
+ {
+  "item": "t2",
+  "kind": "tool",
+  "tool": "Grep",
+  "chat_tool": "search",
+  "input": "clear\\(",
+  "tool_state": "done"
+ },
+ {
+  "item": "t3",
+  "kind": "plan",
+  "steps": [
+   {
+    "text": "Fix push",
+    "state": "done"
+   },
+   {
+    "text": "Run the tests",
+    "state": "active"
+   },
+   {
+    "text": "Rename the test",
+    "state": "todo"
+   }
+  ]
+ },
+ {
+  "item": "t4",
+  "kind": "tool",
+  "tool": "Edit",
+  "chat_tool": "edit",
+  "paths": [
+   "/work/calc/src/history.rs"
+  ],
+  "tool_state": "done"
+ },
+ {
+  "item": "u5",
+  "kind": "diff",
+  "paths": [
+   "/work/calc/src/history.rs"
+  ],
+  "text": "-        self.items.clear();\n+        self.items.remove(0);"
+ },
+ {
+  "item": "t5",
+  "kind": "tool",
+  "tool": "Bash",
+  "chat_tool": "run",
+  "input": "cargo test -p calc",
+  "tool_state": "failed",
+  "output": "test history_keeps_50 ... FAILED"
+ },
+ {
+  "item": "t6",
+  "kind": "ask",
+  "ask_kind": "question",
+  "text": "Keep the test name?",
+  "options": [
+   "Keep",
+   "Rename"
+  ],
+  "ask_state": "answered"
+ },
+ {
+  "item": "s1",
+  "kind": "status",
+  "status": "compacted"
+ },
+ {
+  "item": "u8",
+  "kind": "person",
+  "text": "/model"
+ },
+ {
+  "item": "u9",
+  "kind": "person",
+  "text": "Also look at this screenshot"
+ },
+ {
+  "item": "k1",
+  "kind": "person",
+  "text": "/context"
+ },
+ {
+  "item": "k3",
+  "kind": "agent",
+  "text": "## Context Usage\n\n**Tokens:** 4.3k / 400k (1%)"
+ },
+ {
+  "item": "k5",
+  "kind": "person",
+  "text": "/compact"
+ },
+ {
+  "item": "k7",
+  "kind": "agent",
+  "text": "Unknown command: /nope"
+ },
+ {
+  "item": "a10",
+  "kind": "status",
+  "status": "limited",
+  "text": "You've hit your 5-hour limit · resets 3pm (UTC)"
+ }
+]

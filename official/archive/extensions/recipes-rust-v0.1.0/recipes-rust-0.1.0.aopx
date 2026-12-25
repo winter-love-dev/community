@@ -1,0 +1,19 @@
+{
+ "files": {
+  "i18n/en.ftl": "recipes-rust.name = Rust fix recipes\nrecipes-rust.about = Known fixes for Rust format, lint, build and generated-file failures, tried before any AI resolver\nrecipes-rust.hint.fmt = Formatting differs. Run cargo fmt --all and commit the result. Never edit formatting by hand or change rustfmt.toml.\nrecipes-rust.hint.lint = Clippy denied a warning. Fix the code the lint names. Never add #[allow]. An unused new pub item: use it or remove it.\nrecipes-rust.hint.fields = Missing fields or a changed signature after a contract type change. Regenerate first (./aopw code gen), then fill the new fields and calls in hand code and test fills.\nrecipes-rust.hint.gen_stale = A generated file is older than its contract. Run the generator the refusal names and commit its output; never edit a generated file by hand.\n",
+  "recipes.json": "{\n \"slots\": {\n  \"host.failure_tags\": [\n   {\n    \"row\": \"recipes-rust.tag.fmt\",\n    \"pattern\": \"^Diff in .* at line [0-9]+:\",\n    \"tag\": \"fmt_diff\"\n   },\n   {\n    \"row\": \"recipes-rust.tag.lint\",\n    \"pattern\": \"implied by `-D warnings`\",\n    \"tag\": \"lint_denied\"\n   },\n   {\n    \"row\": \"recipes-rust.tag.fields\",\n    \"pattern\": \"^error\\\\[E00(61|63)\\\\]\",\n    \"tag\": \"missing_fields\"\n   },\n   {\n    \"row\": \"recipes-rust.tag.gen\",\n    \"pattern\": \"(generated|catalog|messages)[a-z_ ]*(stale|out of date)\",\n    \"tag\": \"gen_stale\"\n   }\n  ],\n  \"workflow.playbook\": [\n   {\n    \"row\": \"recipes-rust.fmt\",\n    \"event\": \"workflow.job.finished\",\n    \"reason\": \"fmt_diff\",\n    \"action\": \"open_fix_work\",\n    \"tries\": 1,\n    \"then\": \"person\",\n    \"hint\": \"recipes-rust.hint.fmt\"\n   },\n   {\n    \"row\": \"recipes-rust.lint\",\n    \"event\": \"workflow.job.finished\",\n    \"reason\": \"lint_denied\",\n    \"action\": \"open_fix_work\",\n    \"tries\": 1,\n    \"then\": \"person\",\n    \"hint\": \"recipes-rust.hint.lint\"\n   },\n   {\n    \"row\": \"recipes-rust.fields\",\n    \"event\": \"workflow.job.finished\",\n    \"reason\": \"missing_fields\",\n    \"action\": \"open_fix_work\",\n    \"tries\": 1,\n    \"then\": \"ai\",\n    \"hint\": \"recipes-rust.hint.fields\"\n   },\n   {\n    \"row\": \"recipes-rust.gen-stale\",\n    \"event\": \"workflow.job.finished\",\n    \"reason\": \"gen_stale\",\n    \"action\": \"open_fix_work\",\n    \"tries\": 1,\n    \"then\": \"person\",\n    \"hint\": \"recipes-rust.hint.gen_stale\"\n   }\n  ]\n },\n \"tests\": {\n  \"host.failure_tags\": [\n   {\n    \"line\": \"Diff in /w/src/lib.rs at line 12:\",\n    \"tag\": \"fmt_diff\"\n   },\n   {\n    \"line\": \"  = note: `-D clippy::map-unwrap-or` implied by `-D warnings`\",\n    \"tag\": \"lint_denied\"\n   },\n   {\n    \"line\": \"error[E0063]: missing fields `repo` and `tier` in initializer\",\n    \"tag\": \"missing_fields\"\n   },\n   {\n    \"line\": \"refuse catalog_stale docs/contracts/common: run the generator\",\n    \"tag\": \"gen_stale\"\n   },\n   {\n    \"line\": \"error[E0308]: mismatched types\",\n    \"tag\": null\n   }\n  ],\n  \"workflow.playbook\": [\n   {\n    \"fingerprint\": {\n     \"event\": \"workflow.job.finished\",\n     \"reason\": \"fmt_diff\",\n     \"step\": \"build\",\n     \"scope\": \"project\"\n    },\n    \"row\": \"recipes-rust.fmt\"\n   },\n   {\n    \"fingerprint\": {\n     \"event\": \"workflow.job.finished\",\n     \"reason\": \"build_failed\",\n     \"step\": \"build\",\n     \"scope\": \"project\"\n    },\n    \"row\": null\n   }\n  ]\n }\n}\n"
+ },
+ "manifest": {
+  "aop_below": "0.1.0",
+  "aop_min": "0.0.0",
+  "author": "winter-love-dev",
+  "id": "recipes-rust",
+  "kind": "resolver_map",
+  "name": "recipes-rust.name",
+  "permissions": [],
+  "repo": "winter-love-dev/aoper-extensions",
+  "settings": [],
+  "slots": [],
+  "version": "0.1.0"
+ }
+}
