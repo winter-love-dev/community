@@ -37,14 +37,14 @@
       "windows"
      ],
      "published": 1797839655,
-     "sha256": "3ec6041b6390afd70f743f73aeb17d3bc1db546212fcceaa1ac4d244daec1dfb",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB7R8yIV+XclcyKZQ60LPGg980MiuV9g2C1X8zsXg2dCQ+sMV+zu2\n5p1FOqhse3lA2/YtGF8G5WdCOprxwWE44L\n-----END SSH SIGNATURE-----\n",
-     "size": 1209,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-v1.0.0/operator-1.0.0.aopx",
+     "sha256": "b7238f3973ef4a3ccf5ed203d3d308156f1719297cae3e6fbb24ab1fc8c16fb4",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDaqqMpa4VpIzMmtZLBGmCLyuweG6Mmqi+/bHvhRuh+B6g3hU1/C2\n74QpobKtlMpZkkVkkmDYS785nOv62JxPwE\n-----END SSH SIGNATURE-----\n",
+     "size": 1202,
+     "url": "https://github.com/winter-love-dev/community/releases/download/operator-v1.0.0/operator-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -79,14 +79,14 @@
       "windows"
      ],
      "published": 1797839634,
-     "sha256": "9cdebf1386b86b27fb0a7d99cb8270377ee802f066a5c20543727750493ee085",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEACKh1sY0WQSVdW5PHQyngh5B3w5/oA+iXsj7FYWb+rpjaxGzrmgp\n7dIrxUkzJ1cY488rffrFwVwPIPUmAJ2UYJ\n-----END SSH SIGNATURE-----\n",
-     "size": 823,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-brief-v1.0.0/operator-brief-1.0.0.aopx",
+     "sha256": "426c6672e9cecab2b4143b9f4dadd2fff6baabc3d045074cbbde99f75bdc72db",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEALtXxzOrsZsuItQ2kG1NDFZQExgNFqicrJbimvsc89PODvHVvS0Y\nlYhPKNyQ0FZpvj36FY1/gjx3SKBIhFsuIO\n-----END SSH SIGNATURE-----\n",
+     "size": 816,
+     "url": "https://github.com/winter-love-dev/community/releases/download/operator-brief-v1.0.0/operator-brief-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -121,14 +121,14 @@
       "windows"
      ],
      "published": 1797839640,
-     "sha256": "a49517ac614cdcaf31431c28604ecfa8369d6d8a09e2adf63d69313224035253",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEC6TrLRvZ35FcAF8SZqEHd3Tjh20kQZDjxJyla0cSLPJsMbXKPHe+\n9TNPLQy07EtRATFNacpTzp+8ZW4tjNfxAD\n-----END SSH SIGNATURE-----\n",
-     "size": 811,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-checks-v1.0.0/operator-checks-1.0.0.aopx",
+     "sha256": "a1545df462d8406fc51524d3e8b366868bd0178984a37b40a942ee47ffce855c",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECTPQj/G2IFzG/6pku2ymQ3yTR+rUK3N5rn6lsA9KIrj6Sl7P+zQa\n6mCDvWjzKv4/r7XmTvMeWIoiXDMbfTVeIM\n-----END SSH SIGNATURE-----\n",
+     "size": 804,
+     "url": "https://github.com/winter-love-dev/community/releases/download/operator-checks-v1.0.0/operator-checks-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -163,10 +163,10 @@
       "windows"
      ],
      "published": 1797839646,
-     "sha256": "933ef17a6a817b7d4c27a9ed41a6a773fd30cf491517c2332f22ec7fcb658809",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECfQejWn7bFQ+jVBtGbZrkguHbK6MQbjpzY7uFoDl2IQ7dzq5WbJ4\nKhvBMo2eYmVimPUcDNIF6TxISXP3050REP\n-----END SSH SIGNATURE-----\n",
-     "size": 813,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-triage-v1.0.0/operator-triage-1.0.0.aopx",
+     "sha256": "0fdc6326ffce5610c92843338b6abb82d2c3334e48c98d745f6fe4c33b1e518a",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECG7kVmOAP9C9EFcVQYAcaCH3+oElz2rgr0U/TAi7Gi3GY0MmahWL\n3pMqFv24hQ7NBslh4kxolx08Nji2JiVXkI\n-----END SSH SIGNATURE-----\n",
+     "size": 806,
+     "url": "https://github.com/winter-love-dev/community/releases/download/operator-triage-v1.0.0/operator-triage-1.0.0.aopx",
      "version": "1.0.0"
     },
     {
@@ -186,14 +186,14 @@
       "windows"
      ],
      "published": 1797841850,
-     "sha256": "5e4fc3ebaa0b9fb70e2979c7425daa156977c9f7ee95b05a6c2f9cf91a9dde6b",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECVk2nqTljO+FCFj7jHst4YebGN0VbwgldZqaodJlzv4w43/5GQum\nQkOTnmCvgSUJd7QP6UTgZC+MYl8F6KvtAF\n-----END SSH SIGNATURE-----\n",
-     "size": 910,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/operator-triage-v1.0.1/operator-triage-1.0.1.aopx",
+     "sha256": "d402b871a84c2b9ab0ba9ed61c12a5f9aa54ee2fd4c2df8773c4c5d9a3015c10",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECQJeJVROezAsL66+kFTa96GV/s22LX+f1s61BNVNsq+cc2THIKkm\nQa4T8jRCf/O4L/h9xm1dQsXfZhFMMdl70E\n-----END SSH SIGNATURE-----\n",
+     "size": 903,
+     "url": "https://github.com/winter-love-dev/community/releases/download/operator-triage-v1.0.1/operator-triage-1.0.1.aopx",
      "version": "1.0.1"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -218,14 +218,14 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
-     "sha256": "2f038890cd237f29bc239c2411668498694eccdec19099185e852861f7c439dc",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBqB8RA6Iw+oyBLGFRU3XaO8H1BwV7fExZp/T7HdvFHQYSANiSjHx\nlRZfcV3Q4lDHipCMZe9wRG7bpffxCPa8sG\n-----END SSH SIGNATURE-----\n",
-     "size": 1012,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
+     "sha256": "adf55464dc3d2950a6166624cce81e4f1284a1c0e136652765fc2f1e766a6155",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEC7m1fRUp/K1PSA3qhjKt8XteyIykwECVFFxmYFQ3uYJurt//GBg7\nNmi2S4qUJE7zrl+x4iBBW43j8CBFye4EwC\n-----END SSH SIGNATURE-----\n",
+     "size": 1005,
+     "url": "https://github.com/winter-love-dev/community/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-extensions",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -250,14 +250,14 @@
      "broken_from": null,
      "checked_with": [],
      "permissions": [],
-     "sha256": "6b4f375914e5a74b4e6e4ac11e364a2a66269b1deef1f83763039de70117cdcf",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDuV0OcnT/FABE/s31EN593Wmlvm/ZSPwanE3Ym7q1nw5ucxnm/pf\na0erRMzhnlMaA5hBKbwMEPbXd3VW0ztKUE\n-----END SSH SIGNATURE-----\n",
-     "size": 3885,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
+     "sha256": "80c450e2faa6676da98225b1887fbde623a11eec3dae363448ca59e402c254de",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECKyLz2IoBTC5E5Pm/nq99SwtYf2WTPiS3moE2Q8+QixjVL9sSQgP\nRRWCJv+dAmJWqn+1DCUOP6GRmDF1veESsP\n-----END SSH SIGNATURE-----\n",
+     "size": 3878,
+     "url": "https://github.com/winter-love-dev/community/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
      "version": "0.1.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-extensions",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -287,10 +287,10 @@
       "linux",
       "windows"
      ],
-     "sha256": "193417c90619cd3139f47191861b8fb5b256d3939644326bf5acab843901c44b",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECB6447/GbZjVnurStDArFCEIgst858bgOWB46LdWrqajrGCQ2nG+\nVprTYk1Ozw200nKFSyjvGIK8zm4EWCbVcB\n-----END SSH SIGNATURE-----\n",
-     "size": 60539,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
+     "sha256": "250057a6872913d205cbdab560cc410a55c79b471ab105cd9eba5c0005714a57",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAaydQuq0Ze1b2uO4UMKH8sFW1ZnDXjj02uETRJEBrlTUwD8U3ZD/\niu/+a1V9E8vfh+cdJD1wBoq9kIa/TXENcJ\n-----END SSH SIGNATURE-----\n",
+     "size": 60532,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
      "version": "2.4.0"
     },
     {
@@ -304,14 +304,14 @@
       "linux",
       "windows"
      ],
-     "sha256": "439a5e9729cb258bc160d56dd676d955bf71d582b6fcbade33d9c3c0c688f715",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA97zCuuy6cd7ECR/43SgdIBTWWeZvZOv7DRIqYqnHXTuRL+0Ge9E\nhyjqYUzz1d/t3g8eYnLEjgV9CAfFLAgXwB\n-----END SSH SIGNATURE-----\n",
-     "size": 60841,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-claude-v2.5.0/runner-claude-2.5.0.aopx",
+     "sha256": "9d3f1e36057cc493a25961348f12984bc53df18c3e2cfc9810e55e8ba507f17a",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAfb+wprza3H6PzEA3GhZ4XIe1YBy0sVsst0LtgrGtLJ3jUhulukq\nrQL0YwnSTC2pgAZYon7kOhgj9dc97M6BoD\n-----END SSH SIGNATURE-----\n",
+     "size": 60834,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.5.0/runner-claude-2.5.0.aopx",
      "version": "2.5.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-extensions",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -341,10 +341,10 @@
       "linux",
       "windows"
      ],
-     "sha256": "05cbc66af4f38ebdab2164ddddf58d19188af083cb3bf13a80bbf726bec567fa",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECO5P1jSEAev1xzTk4ji88xat9SHD5KsqKdW+0OwWPkoSzZQwjgX/\nR11Hy4NLl/AgbuKWNfNUhZWPU3slGCJXYF\n-----END SSH SIGNATURE-----\n",
-     "size": 59255,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
+     "sha256": "af827e302d8f6d63a9dfcdada91592634698838470261439309eaf272cf20c6f",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDF6LDgcz0zDkW3LseZt96smDTn0+kynMQjC36uTE26Oh2366vFrD\ntN65E2Kp2qvloHJi20GohLI7m8IHBh3yEM\n-----END SSH SIGNATURE-----\n",
+     "size": 59248,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
      "version": "0.7.0"
     },
     {
@@ -358,14 +358,14 @@
       "linux",
       "windows"
      ],
-     "sha256": "f668986b30175c65190cdb322f955abf9d8de3e0e74b64872dcc9ea3eec0c499",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAa1IozC8Dm4U4nfyB4qYhxAgpxRpyxe+7zpCRErUs5LqvppFqbCy\nYgjaIkGeguvpl1vlsh0bgByCwm5Mjm/1oC\n-----END SSH SIGNATURE-----\n",
-     "size": 59471,
-     "url": "https://github.com/winter-love-dev/aoper-extensions/releases/download/runner-codex-v0.8.0/runner-codex-0.8.0.aopx",
+     "sha256": "e56ecced76284f5bdce412114aa4722ee7cb24f8dc9af294b30b4634b43a0a09",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAaE3V8ndEDGvyWdXNJOvcme8Bl77SCrUyRXKQv3h22SeOLqXSH6x\nScj+741YCogSEcoS51p37vAxjfS6GrGkYO\n-----END SSH SIGNATURE-----\n",
+     "size": 59464,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.8.0/runner-codex-0.8.0.aopx",
      "version": "0.8.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-extensions",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -395,7 +395,7 @@
        "height": 1000,
        "sha256": "791f3d26df621d0c7f6d28d5cad83a4cd365e4109d241df8a0ebaeafbd71400e",
        "size": 185787,
-       "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-light.jpg",
+       "url": "https://github.com/winter-love-dev/community/releases/download/santa-v1.0.0/santa-light.jpg",
        "width": 1600
       },
       {
@@ -403,7 +403,7 @@
        "height": 1000,
        "sha256": "74d6820d4d7892b50ec44a16ae5cae5bec5c46854099e747bf8df0f1eb77689c",
        "size": 181732,
-       "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-dark.jpg",
+       "url": "https://github.com/winter-love-dev/community/releases/download/santa-v1.0.0/santa-dark.jpg",
        "width": 1600
       }
      ],
@@ -432,14 +432,14 @@
      "permissions": [],
      "platforms": [],
      "published": 1798114461,
-     "sha256": "38188d7264810aa562abbe3a579f7de3fba31fe2ed2de955e35112c5221d76b8",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDgY2K0d6CkHujf62Z4tnkId3YrgphmNfvrdYRiNzS1fUqmrqcwbr\n36fZzGfbGWTJdd9D5vntvPtvn00ErnCWcM\n-----END SSH SIGNATURE-----\n",
-     "size": 44177,
-     "url": "https://github.com/winter-love-dev/aoper-themes/releases/download/santa-v1.0.0/santa-1.0.0.aopx",
+     "sha256": "b9dc7a702e8df66f85410c4ea9ff642636afe1e6a1456cccf6f0b31d8e7be20c",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB7IcrdYfYDVevMVUVHsz/FBb7KiccDiljuFqNMqIucA871Oa7CNI\niilDmITpEDRdFos8zOSV6mp0Boo6YJLGIN\n-----END SSH SIGNATURE-----\n",
+     "size": 44174,
+     "url": "https://github.com/winter-love-dev/community/releases/download/santa-v1.0.0/santa-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-themes",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -476,14 +476,14 @@
       "windows"
      ],
      "published": 1797839667,
-     "sha256": "caac635051f6aaed1b6eb514df24a051a4aa730e1074879ee82229ea43cb8309",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAfue99cakcIYR9b1hpLRzCESroLJoiTdTZGPyjcZks0eHKerGLRD\nJcB42qwTPEv05O4HmyBYO2GAwyZmgT9MoL\n-----END SSH SIGNATURE-----\n",
-     "size": 518,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-github-v1.0.0/source-github-1.0.0.aopx",
+     "sha256": "72733951d9188a3acd6c3db74a6dc4923d7d1c0d8e3b660017a18b0670340d26",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDPx7nA3Wwt5efWehhlkRzu9igTIE9L6f/UOO/oUscnLPGt+FyJ6W\nmDnqS7NuhbLfy9yJNwSZY+d1BtoQ+G/U8N\n-----END SSH SIGNATURE-----\n",
+     "size": 511,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-github-v1.0.0/source-github-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -520,14 +520,14 @@
       "windows"
      ],
      "published": 1797839662,
-     "sha256": "4cb27febe512cd6dcb10faa0e397defd7bba63cc65be48c9713d782892e54043",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECBg6DD7bAKCW+0zDWue6ACF4NpA5HpWsnxpgVVF+5HaJlJTskxg5\nWW08eNquMhqh7k5tu2FlL777oLx6owyLoH\n-----END SSH SIGNATURE-----\n",
-     "size": 599,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-github-activity-v1.0.0/source-github-activity-1.0.0.aopx",
+     "sha256": "0a80a15331a7068bc673084b5ac68e413de7365dd028175fee1dcb2f9cf82a1e",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECk8EwkWI3zdlAjHTRix2IdM9WRpFEhZZnu91HgB7kAerr9oUNV11\nysUdtfvmYhijxqpmcmjB+ONgxubxgbqz8K\n-----END SSH SIGNATURE-----\n",
+     "size": 592,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-github-activity-v1.0.0/source-github-activity-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -562,14 +562,14 @@
       "macos"
      ],
      "published": 1797839674,
-     "sha256": "bbcc57dd8888ce58d920fb1c2930c106dab9c5cd1b9b4f29d2e724f25b84c58d",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAED/XdUd8HYVqE8IvHr5QhcNoe3pqcXkXZlqy0lL1WcpJOHhPS9ego\n5Pwaxf3Aoqoe1elVnX8PfE3vCrha+1hLAF\n-----END SSH SIGNATURE-----\n",
-     "size": 544,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-google-v1.0.0/source-google-1.0.0.aopx",
+     "sha256": "e343abfe5b93542944f9738be25fd9f4cee191f75d330f47f2d1d4a5a0f0b77c",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBKy8BIXMHtZDrqHUoMsGNKDDXyw+qNBlj7nBARa4qvCNxIMpdxVU\n8iextyZcc6OSE0sYYNSDZDWhIzxevUxk4C\n-----END SSH SIGNATURE-----\n",
+     "size": 537,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-google-v1.0.0/source-google-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -604,14 +604,14 @@
       "windows"
      ],
      "published": 1798116618,
-     "sha256": "192bb39ed02ab9ee4947368e78718f161e5f772f0c6adb68a73ef1039ef3f55e",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBwEYS6wT5jmU4e5Zet9embBkfpt5U1nBzXLQT3UXEC8ReqzOaSQp\nRVfQvqJZwWQhqbjn6WbdbH92tHsrMX7aYK\n-----END SSH SIGNATURE-----\n",
-     "size": 506,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-jira-v1.0.0/source-jira-1.0.0.aopx",
+     "sha256": "779fda204d10caec6c541a0f4f86c5050ae88d3f6b8ebbb05d5d2c8546ac5808",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEC9j01akWh1Tz3l7SiyMn7EYpv0r3ULDwD3E27Nby/vGqZQeMH/Sp\nmfEsCTiqMGPhbMFur7wRXl/joAvnuU8+YM\n-----END SSH SIGNATURE-----\n",
+     "size": 499,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-jira-v1.0.0/source-jira-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -646,14 +646,14 @@
       "macos"
      ],
      "published": 1797839679,
-     "sha256": "dddbca9837d6fa3b475e884adfd0a1e98ee145434fa08220673ead756bd71b06",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBmQbpNInJKpa5IjYUTAyCuWo67FzDFy+IRySH4RqlKbjcz1R7tT8\n0Wlvt29+OSQuDrmXqLwTGx5SN3/RWDsJUH\n-----END SSH SIGNATURE-----\n",
-     "size": 519,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-linear-v1.0.0/source-linear-1.0.0.aopx",
+     "sha256": "a087e68f3000f6fa5089a072c3a350541d8e5c27e56d6bb3f27b456bb51844d4",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBOz6YcQ1qMXbuxEG0E1cWgd+YIc5DTzyuoLxz5QXMYECBLPFjSGS\nZpdL+PrpTlTVOqzFR0sMHhO0Xj+Ged30sA\n-----END SSH SIGNATURE-----\n",
+     "size": 512,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-linear-v1.0.0/source-linear-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -688,14 +688,14 @@
       "macos"
      ],
      "published": 1797839693,
-     "sha256": "b2f247f76dbf78744c9f2febae59af1cf80397d47bcd60dab40d5441729229ce",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAq6rA8QV2OwmD1oStw58cPWmO9m9m+2kWTdi2VO7NrQz00jUOlL/\n2fgQHBawRlBTadcw0XEiPca1gbBFMmYSkA\n-----END SSH SIGNATURE-----\n",
-     "size": 511,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-slack-v1.0.0/source-slack-1.0.0.aopx",
+     "sha256": "301ee259e1a72e239e1bad5b81e44071b406fde2c8b651094cf3879ea7a4a037",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEADvjDQtKagDYlddchxCPcUAPuXNyFyOqhScrEmGQBtF/T+IgyRn/\nH/Ew6Ndf/kIXnTE9JS5NQdDOQvyff4ycUN\n-----END SSH SIGNATURE-----\n",
+     "size": 504,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-slack-v1.0.0/source-slack-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -730,14 +730,14 @@
       "macos"
      ],
      "published": 1797839687,
-     "sha256": "d11144287a39e1218184ce11b353b2532f64a86e08e594c502c8f5f27cfc5cb3",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBfrNx3RGmH/S8W5iCPgPH0wsw8OWG+WJ7usIrcVT9xQ4p/UN3yw+\nKLuqa0+GRTtAmf8itaRZCfBwvjPvNSux8M\n-----END SSH SIGNATURE-----\n",
-     "size": 557,
-     "url": "https://github.com/winter-love-dev/aoper-automation/releases/download/source-slack-history-v1.0.0/source-slack-history-1.0.0.aopx",
+     "sha256": "8173ab256abc7e82429572a37a05997978cc1782f924f4cb56cd1fe2d3880ca3",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgt/F18DRTM8PdiLPh7CeeABhx61\nXez0r4sCqGKqzNUUQAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA/ImYbUlicSBgIp7Ydp+gfgKgxd3Hw0avZ0IjT0gjGh789UgAfHk\nsihGUeausFipQi2I8nnNINbwEvHjWV8UAP\n-----END SSH SIGNATURE-----\n",
+     "size": 550,
+     "url": "https://github.com/winter-love-dev/community/releases/download/source-slack-history-v1.0.0/source-slack-history-1.0.0.aopx",
      "version": "1.0.0"
     }
    ],
-   "repo": "winter-love-dev/aoper-automation",
+   "repo": "winter-love-dev/community",
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
