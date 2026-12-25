@@ -12,9 +12,7 @@ Aoper reads [list.json](list.json) when you open Community. Use the app to brows
 
 Automation and Themes each include its Apache 2.0 license.
 
-[Archived releases](official/archive/) preserve the original downloads by product and tag, including signatures and legacy themes. The Jira 1.0.0 package is in the archive. Its original release tag lacks a build definition for Jira. The automation snapshot builds triage 1.0.1.
-
-Listed releases are published and signed under this repository. The files in the archive keep their original repository identities.
+Listed releases are published and signed under this repository.
 
 ## Catalog checks
 
