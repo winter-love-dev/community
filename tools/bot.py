@@ -9,6 +9,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import trust
+import pictures
 import json
 import os
 import re
@@ -83,6 +84,11 @@ class GitHub:
         request = urllib.request.Request(url, headers={"User-Agent": "aop-extension-list-bot"})
         with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as out:
             shutil.copyfileobj(response, out)
+
+    def picture(self, url, limit):
+        request = urllib.request.Request(url, headers={"User-Agent": "aop-extension-list-bot"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read(limit)
 
     def source(self, full):
         return full
@@ -192,6 +198,14 @@ class Bot:
         if recheck and report.get("ok"):
             report["complete"] = all(s["result"] == "pass" for s in report["stages"]
                                      if s["stage"] not in ("rebuild", "vulnerabilities"))
+        report.pop("images", None)
+        if release and "images" in meta and report.get("ok") and report.get("complete"):
+            try:
+                report["images"] = pictures.collect(full, release, meta["images"], self.api.picture)
+            except (ValueError, OSError) as error:
+                report["ok"] = report["complete"] = False
+                result = str(error) if str(error).startswith("image") else "image_unavailable"
+                report["stages"].append({"stage": "images", "result": result, "detail": ""})
         return report, url
 
     def pack_unknown(self, path):
@@ -253,13 +267,23 @@ class Bot:
             self.list["entries"].append(entry)
         if entry["repo"] != full:
             return
-        entry["releases"] = [r for r in entry["releases"] if r["version"] != report["version"]]
-        entry["releases"].append({"version": report["version"], "aop_min": report["aop_min"],
-                                  "aop_below": report["aop_below"], "broken_from": None, "url": url,
-                                  "sha256": report["sha256"], "size": report["size"],
-                                  "permissions": report["permissions"], "signature": report.get("signature"),
-                                  "platforms": report.get("platforms", []), "notes": report.get("notes", []),
-                                  "checked_with": [self.aop_latest], "published": published or self.now})
+        previous = next((r for r in entry["releases"] if r["version"] == report["version"]), None)
+        row = {"version": report["version"], "aop_min": report["aop_min"],
+               "aop_below": report["aop_below"], "broken_from": None, "url": url,
+               "sha256": report["sha256"], "size": report["size"],
+               "permissions": report["permissions"], "signature": report.get("signature"),
+               "platforms": report.get("platforms", []), "notes": report.get("notes", []),
+               "checked_with": [self.aop_latest], "published": published or self.now}
+        if previous and (previous["sha256"], previous["url"]) == (row["sha256"], url):
+            row["broken_from"] = previous["broken_from"]
+            row["checked_with"] = list(dict.fromkeys(previous["checked_with"] + row["checked_with"]))
+            if "images" in previous:
+                row["images"] = previous["images"]
+        if "images" in report:
+            row["images"] = report["images"]
+        if previous:
+            entry["releases"].remove(previous)
+        entry["releases"].append(row)
         entry["releases"].sort(key=lambda r: vtuple(r["version"]))
         if entry["last_failed"] and entry["last_failed"].split(":")[0] <= report["version"]:
             entry["last_failed"] = None
@@ -432,6 +456,7 @@ def validate(path, root="."):
         for release in entry["releases"]:
             assert release["url"].startswith("https://github.com/" + entry["repo"] + "/releases/download/")
             assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
+            pictures.validate(entry["repo"], release)
             for field in ("version", "aop_min", "aop_below"):
                 assert SEMVER.match(release[field])
     print("list.json ok: %d entries, %d removed" % (len(data["entries"]), len(data["removed"])))

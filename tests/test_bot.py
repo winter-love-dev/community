@@ -1,6 +1,7 @@
 """Offline tests of the list bot with a fake GitHub and a fake aop checker: python3 -m unittest discover tests"""
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -152,6 +153,29 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
         entry = self.entries()["theme-x"]
         self.assertEqual(entry["tier"], "community")
         self.assertEqual([r["version"] for r in entry["releases"]], ["1.0.0"])
+
+    def test_release_images_recheck_and_failed_update(self):
+        full = "alice/theme-x"
+        self.api.add_release(full, "1.0.0")
+        name = "santa-light.jpg"
+        source = os.path.join(HERE, "../official/themes/themes/santa/images", name)
+        self.api.picture = lambda url, limit: Path(source).read_bytes()[:limit]
+        meta = self.api.meta(full)
+        meta["images"] = [{"file": name, "alt": "Light"}]
+        with open(os.path.join(self.tmp, "src", full, "aop-extension.json"), "w") as dest:
+            json.dump(meta, dest)
+        release = self.api.releases(full)[0]
+        release["assets"][name] = "https://github.com/" + full + "/releases/download/v1.0.0/" + name
+        self.run_bot()
+        original = self.entries()["theme-x"]["releases"][0]["images"]
+        self.assertEqual(original[0]["width"], 1600)
+        self.run_bot(aop="1.1.0")
+        self.api.add_release(full, "1.2.0")
+        self.run_bot(aop="1.1.0")
+        entry = self.entries()["theme-x"]
+        self.assertEqual([r["images"] for r in entry["releases"]], [original])
+        self.assertEqual(entry["releases"][0]["checked_with"], ["1.0.0", "1.1.0"])
+        self.assertIn("image_release", entry["last_failed"])
 
     def test_popularity_numbers(self):
         self.api.add_release("alice/theme-x", "1.0.0")
