@@ -1,4 +1,13 @@
 {
- "official_owners": ["winter-love-dev"],
- "refused_agents": []
+ "official_owners": [
+  "winter-love-dev"
+ ],
+ "refused_agents": [],
+ "catalog_sources": {
+  "winter-love-dev/community": [
+   "official/automation",
+   "official/extensions",
+   "official/themes"
+  ]
+ }
 }

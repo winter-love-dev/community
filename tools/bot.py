@@ -32,16 +32,37 @@ HANDOFF_WAIT_DAYS = 30
 FIELD = re.compile(r"^\s*(entry|fork|upstream)\s*:\s*(\S+)\s*$", re.M)
 
 
+class Source(dict):
+    """A root chosen by the list repository. JSON fields cannot set the build directory."""
+
+    def __init__(self, row, folder):
+        super().__init__(row)
+        self.folder = folder
+
+    def directory(self, checkout):
+        root = Path(checkout).resolve()
+        directory = root / self.folder
+        if not directory.is_relative_to(root) or directory.resolve() != directory:
+            raise ValueError("invalid_source")
+        if (directory / "aop-extension.json").is_symlink():
+            raise ValueError("invalid_source")
+        return str(directory)
+
+
 class GitHub:
     """Read-only GitHub REST access; the token only raises the rate limit."""
 
-    def __init__(self, token=None):
+    def __init__(self, token=None, sources=None):
         self.token = token
+        self.sources = sources or {}
+        for folders in self.sources.values():
+            if not all(re.fullmatch("official/[a-z0-9_-]+", folder) for folder in folders):
+                raise ValueError("invalid_source")
 
     def get(self, path, raw=False):
         url = path if path.startswith("https://") else "https://api.github.com/" + path
         headers = {"User-Agent": "aop-extension-list-bot", "Accept": "application/vnd.github+json"}
-        if self.token:
+        if self.token and not raw:
             headers["Authorization"] = "Bearer " + self.token
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
@@ -58,15 +79,27 @@ class GitHub:
             result = self.get("search/repositories?q=topic:%s+is:public&per_page=100&page=%d" % (TOPIC, page))
             found += [item["full_name"] for item in result["items"]]
             if len(result["items"]) < 100:
-                return found
+                return list(dict.fromkeys(found + list(self.sources)))
             page += 1
 
     def repo(self, full):
         return self.get("repos/" + full)
 
     def meta(self, full):
-        raw = self.get("https://raw.githubusercontent.com/%s/HEAD/aop-extension.json" % full, raw=True)
-        return json.loads(raw) if raw else None
+        rows = []
+        for folder in ["", *self.sources.get(full, [])]:
+            path = (folder + "/" if folder else "") + "aop-extension.json"
+            raw = self.get("https://raw.githubusercontent.com/%s/HEAD/%s" % (full, path), raw=True)
+            if not raw:
+                continue
+            try:
+                value = json.loads(raw)
+            except ValueError:
+                continue
+            for row in value if isinstance(value, list) else [value]:
+                if isinstance(row, dict):
+                    rows.append(Source(row, folder))
+        return rows
 
     def releases(self, full):
         rows = self.get("repos/%s/releases?per_page=100" % full) or []
@@ -176,6 +209,8 @@ class Bot:
                                     "https://github.com/" + full + ".git",source], check=True, timeout=120,
                                    env={"PATH":os.environ["PATH"],"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"})
                     subprocess.run(["git","-C",source,"rev-parse","--verify","refs/tags/"+release["tag"]],check=True)
+                if isinstance(meta, Source):
+                    source = meta.directory(source)
                 command += ["--source", source, "--tag", release["tag"]]
             proc = subprocess.run(command, capture_output=True, text=True, timeout=3600)
             unknown = self.pack_unknown(dest) if meta.get("kind") == "pack" else []
@@ -475,7 +510,10 @@ def main(argv=None):
     if args.command == "validate":
         return validate(os.path.join(args.out, "list.json"), args.root)
     config = load(os.path.join(args.root, "config.json"), {"official_owners": [], "refused_agents": []})
-    bot = Bot(GitHub(os.environ.get("GITHUB_TOKEN")), args.root, args.aop_latest, int(time.time()),
+    sources = config.get("catalog_sources", {})
+    if any(name.split("/")[0] not in config["official_owners"] for name in sources):
+        raise ValueError("invalid_official_owner")
+    bot = Bot(GitHub(os.environ.get("GITHUB_TOKEN"), sources), args.root, args.aop_latest, int(time.time()),
               config["official_owners"], config["refused_agents"], aop_bin=args.aop)
     bot.apply_removed()
     bot.scan()
