@@ -1,12 +1,16 @@
 name: scan
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate the candidate catalog without publishing it
+        type: boolean
+        default: true
   schedule:
     - cron: '17 */6 * * *'
 concurrency: scan
 jobs:
   scan:
-    if: vars.AOP_REPO != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -14,7 +18,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m pip install --only-binary=:all: -r tools/requirements.txt
+      - name: Newest aop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AOP_REPO: ${{ vars.AOP_REPO }}
+        run: |
+          version=$(python3 tools/checker_release.py "$RUNNER_TEMP/aop")
+          echo "AOP_LATEST=$version" >> "$GITHUB_ENV"
+      - run: "python3 -m pip install --only-binary=:all: -r tools/requirements.txt"
       - name: Scanners
         run: |
           sudo apt-get update -q && sudo apt-get install -yq clamav
@@ -23,36 +34,28 @@ jobs:
           curl -sSfL -o /usr/local/bin/osv-scanner \
             https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64
           sudo chmod +x /usr/local/bin/osv-scanner
-      - name: Newest aop
-        env:
-          GH_TOKEN: ${{ github.token }}
-          AOP_REPO: ${{ vars.AOP_REPO }}
-        run: |
-          tag=$(gh api "repos/$AOP_REPO/releases/latest" --jq .tag_name)
-          gh release download "$tag" -R "$AOP_REPO" -p 'aop-linux-x86_64.tar.gz' -D /tmp/aop
-          tar -xzf /tmp/aop/aop-linux-x86_64.tar.gz -C /tmp/aop
-          echo "AOP_LATEST=${tag#v}" >> "$GITHUB_ENV"
       - name: Scan, check, re-check, hand off
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           export AOP_RUN_DIR="$RUNNER_TEMP/run" AOP_DATA_DIR="$RUNNER_TEMP/data"
           export PATH="$(rustc --print sysroot)/bin:$PATH"
-          env -u GITHUB_TOKEN /tmp/aop/aop daemon --sandbox &
+          env -u GITHUB_TOKEN "$RUNNER_TEMP/aop" daemon --sandbox &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           for i in {1..60}; do
-            /tmp/aop/aop extension list && break
+            "$RUNNER_TEMP/aop" extension list && break
             sleep 1
           done
-          /tmp/aop/aop extension list
-          python3 tools/bot.py scan --out out --aop-latest "$AOP_LATEST" --aop /tmp/aop/aop
+          "$RUNNER_TEMP/aop" extension list
+          python3 tools/bot.py scan --out out --aop-latest "$AOP_LATEST" --aop "$RUNNER_TEMP/aop"
           python3 tools/bot.py validate --out out
       - uses: actions/upload-artifact@v4
         with:
           name: out
           path: out/
   publish:
+    if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
     needs: scan
     runs-on: ubuntu-latest
     permissions:

@@ -7,6 +7,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install --only-binary=:all: -r tools/requirements.txt
+      - run: "python3 -m pip install --only-binary=:all: -r tools/requirements.txt"
       - run: python3 -m unittest discover tests
       - run: python3 tools/bot.py validate --out .
