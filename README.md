@@ -34,6 +34,6 @@ python3 tools/bot.py validate --out .
 
 ## Scan configuration
 
-Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. The job reports a failure if the repository or checker is missing. That prevents publishing a new list.
+Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. Scheduled scans are skipped while `AOP_REPO` is unset. A manual scan without it, or any scan whose checker is missing, reports a failure. Neither case publishes a new list.
 
 A manual scan defaults to a dry run. Inspect the output artifact before enabling publication. Scheduled scans retain their normal publishing path. Only paths in the trusted `catalog_sources` configuration can add official build roots. Community packages keep `aop-extension.json` at the repository root.

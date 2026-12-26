@@ -11,6 +11,7 @@ on:
 concurrency: scan
 jobs:
   scan:
+    if: github.event_name == 'workflow_dispatch' || vars.AOP_REPO != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
