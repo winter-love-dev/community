@@ -165,6 +165,7 @@ class Bot:
         self.list["official_owners"] = official_owners
         self.refused_agents = refused_agents
         self.aop_latest = aop_latest
+        self.totals = {}
         self.comments = []
         self.new_issues = []
 
@@ -329,7 +330,10 @@ class Bot:
             counts = {}
             for release in self.api.releases(entry["repo"]) if self.api.repo(entry["repo"]) else []:
                 counts.update(release.get("downloads", {}))
-            entry["downloads"] = sum(counts.get(r["url"], 0) for r in entry["releases"])
+            urls = {r["url"] for r in entry["releases"]}
+            if urls and urls <= counts.keys():
+                entry["downloads"] = sum(counts[url] for url in urls)
+                self.totals[entry["id"]] = entry["downloads"]
             entry["updated_at"] = max([r.get("published", 0) for r in entry["releases"]] or [0])
             if entry.get("feedback"):
                 number = entry["feedback"].rstrip("/").rsplit("/", 1)[-1]
@@ -460,6 +464,12 @@ class Bot:
         self.list["entries"].sort(key=lambda e: e["id"])
         dump(os.path.join(out, "list.json"), self.list)
         dump(os.path.join(out, "state.json"), self.state)
+        previous = history_bytes(self.root)
+        sample = {"at": self.now, "totals": self.totals}
+        line = json.dumps(sample, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+        if not previous.endswith(line):
+            previous += line
+        Path(out, "downloads.jsonl").write_bytes(previous)
         dump(os.path.join(out, "comments.json"), self.comments)
         dump(os.path.join(out, "new_issues.json"), self.new_issues)
 
@@ -475,6 +485,30 @@ def load(path, default):
 def dump(path, value):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(json.dumps(value, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def history_bytes(root):
+    path = Path(root, "downloads.jsonl")
+    return path.read_bytes() if path.exists() else b""
+
+
+def validate_history(root, out, entries):
+    # The unprivileged scan may add one observation but cannot rewrite past scans.
+    previous = history_bytes(root)
+    current = history_bytes(out)
+    if previous == current and Path(root).resolve() == Path(out).resolve():
+        return
+    if not current.startswith(previous) or not current.endswith(b"\n"):
+        raise ValueError("changed download history")
+    line = current[len(previous):]
+    if not line or line.count(b"\n") != 1:
+        raise ValueError("expected one download sample")
+    sample = json.loads(line)
+    totals = {e["id"]: e["downloads"] for e in entries}
+    if (set(sample) != {"at", "totals"} or type(sample["at"]) is not int or sample["at"] <= 0
+            or not isinstance(sample["totals"], dict)
+            or any(type(n) is not int or n < 0 or totals.get(i) != n for i, n in sample["totals"].items())):
+        raise ValueError("invalid download sample")
 
 
 def validate(path, root="."):
@@ -508,7 +542,10 @@ def main(argv=None):
     parser.add_argument("--list-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     args = parser.parse_args(argv)
     if args.command == "validate":
-        return validate(os.path.join(args.out, "list.json"), args.root)
+        path = os.path.join(args.out, "list.json")
+        validate(path, args.root)
+        validate_history(args.root, args.out, load(path, None)["entries"])
+        return 0
     config = load(os.path.join(args.root, "config.json"), {"official_owners": [], "refused_agents": []})
     sources = config.get("catalog_sources", {})
     if any(name.split("/")[0] not in config["official_owners"] for name in sources):
