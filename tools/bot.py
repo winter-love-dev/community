@@ -1,4 +1,4 @@
-"""The list bot (EXT-CATALOG-01 C14, C21, C23-C25). A maintainer runs it by hand (README, "Run a scan").
+"""The list bot (EXT-CATALOG-01 C14, C21, C23-C25, C64-C68). A maintainer runs it by hand (README, "Run a scan").
 
   python3 tools/bot.py scan --out out/        # read-only: find, check, re-check, hand off; writes out/list.json
                                               # and out/comments.json, never touches the network with write rights
@@ -10,6 +10,7 @@ import hashlib
 from pathlib import Path
 import trust
 import awc_review
+import listing
 import pictures
 import json
 import os
@@ -168,6 +169,7 @@ class Bot:
         self.totals = {}
         self.comments = []
         self.new_issues = []
+        self.locks = []
 
     def entry(self, ident):
         return next((e for e in self.list["entries"] if e["id"] == ident), None)
@@ -255,7 +257,7 @@ class Bot:
         for item in items:
             entry = self.entry(item.get("id", ""))
             versions = {r["version"] for r in entry["releases"]} if entry else set()
-            if not entry or (item.get("version") and item["version"] not in versions):
+            if not entry or listing.state_of(entry) in listing.CLOSED or (item.get("version") and item["version"] not in versions):
                 unknown.append(item.get("id", "?"))
         return unknown
 
@@ -267,7 +269,8 @@ class Bot:
                 and not {"homepage", "link"}.intersection(m)]
 
     def scan(self):
-        removed = {r["id"] for r in self.list["removed"]}
+        removed = listing.whole(self.list["removed"]) | {e["id"] for e in self.list["entries"]
+                                                         if listing.state_of(e) == "deleted"}
         for full in self.api.topic_repos():
             metas = self.metadata(full)
             seen = self.state["checked"].setdefault(full, {})
@@ -324,6 +327,20 @@ class Bot:
         if entry["last_failed"] and entry["last_failed"].split(":")[0] <= report["version"]:
             entry["last_failed"] = None
 
+    def authors(self):
+        """C64 to C68: what each author's own file says now. A file that is gone changes nothing."""
+        stops = [r for r in self.list["removed"] if r.get("by") == "author"]
+        for entry in self.list["entries"]:
+            meta = next((m for m in self.metadata(entry["repo"]) if m["id"] == entry["id"]), None)
+            if meta is None:
+                continue
+            mine, to = listing.apply(entry, meta, stops, self.now, self.api)
+            stops = [r for r in stops if r["id"] != entry["id"]] + mine
+            if listing.pending(self.state.setdefault("moves", {}), entry, to, self.now) and self.move(entry, to):
+                del self.state["moves"][entry["id"]]
+        makers = [r for r in self.list["removed"] if r.get("by") != "author"]
+        self.list["removed"] = makers + sorted(stops, key=lambda r: (r["id"], vtuple(r["version"]), r["sha256"]))
+
     def popularity(self, list_repo):
         """C26: downloads from GitHub's own counts, 👍/👎 from the entry's feedback issue; nothing else is read."""
         for entry in self.list["entries"]:
@@ -332,13 +349,14 @@ class Bot:
                 counts.update(release.get("downloads", {}))
             urls = {r["url"] for r in entry["releases"]}
             if urls and urls <= counts.keys():
-                entry["downloads"] = sum(counts[url] for url in urls)
+                entry["downloads"] = (sum(counts[url] for url in urls)
+                                      + sum(group["downloads"] for group in entry.get("earlier", [])))
                 self.totals[entry["id"]] = entry["downloads"]
             entry["updated_at"] = max([r.get("published", 0) for r in entry["releases"]] or [0])
             if entry.get("feedback"):
                 number = entry["feedback"].rstrip("/").rsplit("/", 1)[-1]
                 entry["likes"], entry["dislikes"] = self.api.reactions(list_repo, number)
-            else:
+            elif listing.state_of(entry) not in listing.CLOSED and entry.get("feedback_open", True):
                 self.new_issues.append({"id": entry["id"], "title": "Feedback: " + entry["id"],
                                         "body": "React with 👍 or 👎 to rate `%s` by %s (%s). The counts show in aop's "
                                                 "Extensions screen; they never decide whether it is listed."
@@ -346,7 +364,7 @@ class Bot:
 
     def suites(self):
         """C28: keep only recommended ids that are listed and not removed, at most 20."""
-        listed = {e["id"] for e in self.list["entries"]}
+        listed = {e["id"] for e in self.list["entries"] if listing.state_of(e) == "listed"}
         for entry in self.list["entries"]:
             meta = next((m for m in self.metadata(entry["repo"]) if m["id"] == entry["id"]), {})
             entry["recommends"] = [i for i in meta.get("recommends", []) if i in listed and i != entry["id"]][:20]
@@ -380,9 +398,10 @@ class Bot:
     def apply_removed(self):
         """C25: the makers edit removed.json on a report; the bot copies it and drops the entries."""
         removed = load(os.path.join(self.root, "removed.json"), [])
-        self.list["removed"] = removed
-        gone = {r["id"] for r in removed}
+        gone = listing.whole(removed)
         self.list["entries"] = [e for e in self.list["entries"] if e["id"] not in gone]
+        self.list["removed"] = removed + [r for r in self.list["removed"]
+                                          if r.get("by") == "author" and r["id"] not in gone]
 
     def track_unfit(self):
         for entry in self.list["entries"]:
@@ -411,7 +430,7 @@ class Bot:
                     say("Needs three lines: `entry: <id>`, `fork: <owner>/<repo>`, `upstream: <issue url in the current repository>`.")
                     self.state["handoffs"][key] = {"status": "invalid"}
                 continue
-            if entry["id"] in busy:
+            if entry["id"] in busy or listing.state_of(entry) == "deleted":
                 continue
             busy.add(entry["id"])
             record = self.state["handoffs"].setdefault(key, {"status": "waiting", "entry": entry["id"],
@@ -441,26 +460,42 @@ class Bot:
                 self.hand_over(entry, fields["fork"], say, record)
 
     def hand_over(self, entry, fork, say, record):
-        meta = next((m for m in self.metadata(fork) if m["id"] == entry["id"]), None)
-        passing = []
-        if meta and meta.get("id") == entry["id"]:
-            for release in self.api.releases(fork):
-                report, url = self.check_release(fork, meta, release, takeover=True)
-                if report["ok"] and report.get("complete"):
-                    passing.append((report, url))
-        if not passing:
+        if not self.move(entry, fork):
             say("Waiting: %s has no release that passes the checker." % fork)
             return
-        entry["maintainers"].append(entry["repo"])
-        entry["repo"], entry["author"], entry["releases"] = fork, fork.split("/")[0], []
-        entry["tier"] = self.tier(fork)
-        for report, url in passing:
-            self.record(fork, meta, report, url)
         record["status"] = "handed_over"
         say("Handed over to %s. People who installed it agree again before the next update." % fork)
 
+    def move(self, entry, repo):
+        """C24, C66: gives the id to `repo` once it holds a passing release and its own file names the id."""
+        try:
+            meta = next((m for m in self.metadata(repo) if m["id"] == entry["id"]), None)
+            releases = self.api.releases(repo) if meta else []
+        except (OSError, ValueError, KeyError):
+            return False
+        passing = []
+        for release in releases:
+            if not release["tag"].startswith(("v", entry["id"] + "-v")):
+                continue
+            try:
+                report, url = self.check_release(repo, meta, release, takeover=True)
+            except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError):
+                continue
+            if report["ok"] and report.get("complete"):
+                passing.append((report, url, release))
+        if not passing:
+            return False
+        listing.move(entry, repo, self.tier(repo))
+        seen = self.state["checked"].setdefault(repo, {})
+        for report, url, release in passing:
+            seen[release["tag"]] = awc_review.snapshot(report)
+            self.record(repo, meta, report, url, release.get("published", self.now))
+        listing.apply(entry, meta, [], self.now, self.api)
+        return True
+
     def save(self, out):
         os.makedirs(out, exist_ok=True)
+        self.locks = listing.locks(self.list["entries"], self.state.setdefault("locked", {}))
         self.list["entries"].sort(key=lambda e: e["id"])
         dump(os.path.join(out, "list.json"), self.list)
         dump(os.path.join(out, "state.json"), self.state)
@@ -472,6 +507,7 @@ class Bot:
         Path(out, "downloads.jsonl").write_bytes(previous)
         dump(os.path.join(out, "comments.json"), self.comments)
         dump(os.path.join(out, "new_issues.json"), self.new_issues)
+        dump(os.path.join(out, "locks.json"), self.locks)
 
 
 def load(path, default):
@@ -511,6 +547,14 @@ def validate_history(root, out, entries):
         raise ValueError("invalid download sample")
 
 
+def validate_release(repo, release):
+    assert release["url"].startswith("https://github.com/" + repo + "/releases/download/")
+    assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
+    pictures.validate(repo, release)
+    for field in ("version", "aop_min", "aop_below"):
+        assert SEMVER.match(release[field])
+
+
 def validate(path, root="."):
     """Publish job: shape check only, no author code runs here."""
     data = load(path, None)
@@ -521,13 +565,13 @@ def validate(path, root="."):
             raise ValueError("incomplete signature transition")
     for entry in data["entries"]:
         assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
-        assert re.match(r"^[\w.-]+/[\w.-]+$", entry["repo"])
-        for release in entry["releases"]:
-            assert release["url"].startswith("https://github.com/" + entry["repo"] + "/releases/download/")
-            assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
-            pictures.validate(entry["repo"], release)
-            for field in ("version", "aop_min", "aop_below"):
-                assert SEMVER.match(release[field])
+        listing.validate(entry, validate_release)
+    if any(("version" in r) != ("sha256" in r) for r in data["removed"]):
+        raise ValueError("a removal names both a version and its hash, or neither")
+    stops = {(r["id"], r["version"], r["sha256"]) for r in data["removed"] if r.get("by") == "author"}
+    held = {(e["id"], r["version"], r["sha256"]) for e in data["entries"] for r in listing.files(e)}
+    if not stops <= held:
+        raise ValueError("author stop outside its own entry")
     print("list.json ok: %d entries, %d removed" % (len(data["entries"]), len(data["removed"])))
     return 0
 
@@ -554,6 +598,7 @@ def main(argv=None):
               config["official_owners"], config["refused_agents"], aop_bin=args.aop)
     bot.apply_removed()
     bot.scan()
+    bot.authors()
     bot.recheck()
     bot.track_unfit()
     bot.handoffs(args.list_repo)

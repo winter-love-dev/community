@@ -1,4 +1,20 @@
 [
- {"id": "preset-awc", "kind": "workflow_preset", "build": "python3 tools/pack.py", "output": "dist/preset-awc-1.0.0.aopx", "license": "Apache-2.0"},
- {"id": "recipes-rust", "kind": "resolver_map", "build": "python3 tools/pack.py", "output": "dist/recipes-rust-0.1.0.aopx", "license": "Apache-2.0"}
+ {
+  "id": "preset-awc",
+  "kind": "workflow_preset",
+  "name": "AWC workflow",
+  "description": "The contract-first way of working as a ready workflow.",
+  "build": "python3 tools/pack.py",
+  "output": "dist/preset-awc-1.0.0.aopx",
+  "license": "Apache-2.0"
+ },
+ {
+  "id": "recipes-rust",
+  "kind": "resolver_map",
+  "name": "Rust fixes",
+  "description": "Fix recipes for common Rust build and lint errors.",
+  "build": "python3 tools/pack.py",
+  "output": "dist/recipes-rust-0.1.0.aopx",
+  "license": "Apache-2.0"
+ }
 ]

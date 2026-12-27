@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+import listing
 import trust
 
 
@@ -44,10 +45,14 @@ def statement(root, owner, public):
     return request(root, owner, public)[0]
 
 
+def owned(catalog, owner):
+    return [group for entry in catalog["entries"] for group in listing.groups(entry) if group["author"] == owner]
+
+
 def release_input(root, owner, public, digest):
     _, catalog, _ = request(root, owner, public)
-    items = [trust.release_input(entry, release) for entry in catalog["entries"] if entry["author"] == owner
-             for release in entry["releases"] if release["sha256"] == digest]
+    items = [trust.release_input(group, release) for group in owned(catalog, owner)
+             for release in group["releases"] if release["sha256"] == digest]
     if len(items) != 1:
         raise ValueError("select one existing release of this publisher")
     return items[0]
@@ -74,9 +79,7 @@ def prepare(root, owner, public, proofs, out):
     if previous:
         proof(previous, message, proofs / "old.sig")
     pins["author_keys"][owner] = public
-    for entry in catalog["entries"]:
-        if entry["author"] != owner:
-            continue
+    for entry in owned(catalog, owner):
         for release in entry["releases"]:
             digest = release["sha256"]
             if not re.fullmatch(r"[0-9a-f]{64}", digest):

@@ -38,6 +38,33 @@ Review the entire image and confirm you have the right to share everything that 
 
 The tool flattens transparent pixels onto white, covers each rectangle in solid black and writes a new RGB PNG without the input metadata. Existing files are never overwritten. If the result exceeds 2 MiB, use a smaller capture. Inspect the public copy and its caption, then add the printed `images` entry to `aop-extension.json`. Attach only the public copy to the matching release. The tool never uploads it. The scanner refuses common embedded text, comments, EXIF and XMP. Its checks cannot verify consent or identify private details in visible pixels.
 
+## Change a listed extension without a release
+
+The bot reads `aop-extension.json` again at every scan, from the default branch of the repository that holds the entry. The same file in any other repository changes nothing. A field that cannot be read keeps its last value, and its name appears in the entry's `listing_problem`.
+
+```json
+{
+  "name": "Night", "description": "A dark, calm theme", "search": ["dark", "calm"],
+  "listing": "ended", "notice": "Use night-two instead",
+  "held": ["1.2.0"], "stopped": [{"version": "1.1.0", "reason": "Reads files it should not"}],
+  "feedback_open": false, "handoff_to": "kim/night"
+}
+```
+
+| Field | Effect |
+| --- | --- |
+| `listing` | `listed`, `hidden` (found by its repository address only), `ended` (shown, no new install), `withdrawn` (not shown, no new install or update) or `deleted` |
+| `notice` | One line shown with the state, up to 300 characters |
+| `held` | Versions no new install picks |
+| `stopped` | Versions with a security fault. Each PC turns that version off and shows the reason |
+| `feedback_open` | `false` locks the feedback issue |
+| `handoff_to` | The repository to give the entry to |
+| `name`, `description`, `search`, `images` | The words and pictures of the entry. `name` up to 80 characters, `description` up to 300, at most ten search words of 30 characters |
+
+No state turns off an installed extension. Only `stopped` and a report do. Every state but `deleted` can be undone. A deleted ID is never listed again.
+
+To give an entry away, set `handoff_to`. The new repository needs the topic, an `aop-extension.json` with the same ID and a signed release that passes the checks, and its publisher must be registered. The entry moves at the first scan that finds all of this. The wish lapses after 14 days. Remove the field and set it again to renew it. Earlier files and download counts stay with the entry.
+
 ## Publisher registration and renewal
 
 A maintainer must confirm the publisher account and repository ownership independently. A key proves control of that key alone. For an existing account the maintainer also needs the current key holder's approval. A lost key requires separate identity recovery. The proposal tool never approves a publisher or changes the live catalog.
@@ -74,7 +101,7 @@ Review both JSON files together. Only the approved account key and its existing 
 
 ## Catalog checks
 
-The [catalog bot](tools/bot.py) checks releases and maintains the list. There is no hosted CI. Run these checks from the repository root before pushing a change to `tools/`, `tests/`, `official/` or a root JSON file. They need Python 3 and `ssh-keygen`.
+The [catalog bot](tools/bot.py) checks releases and maintains the list. [listing.py](tools/listing.py) holds the rules for the author fields above. There is no hosted CI. Run these checks from the repository root before pushing a change to `tools/`, `tests/`, `official/` or a root JSON file. They need Python 3 and `ssh-keygen`.
 
 ```sh
 python3 -m pip install --only-binary=:all: -r tools/requirements.txt
@@ -121,6 +148,7 @@ Nothing is published yet. Copy `out/` to your own checkout, review it there, the
 2. Run `python3 tools/bot.py validate --out out` again.
 3. Copy `out/list.json`, `out/state.json` and `out/downloads.jsonl` to the repository root, commit the three files together and push.
 4. Post each row in `out/comments.json` as a comment on the issue it names.
+5. For each row in `out/locks.json`, lock the feedback issue when `locked` is `true` and unlock it when it is `false`.
 
 If the list on `main` changed after the scan started, scan again instead of merging the files.
 

@@ -136,6 +136,7 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
                     aop_bin=os.path.join(self.tmp, "bin", "aop"))
         b.apply_removed()
         b.scan()
+        b.authors()
         b.recheck()
         b.track_unfit()
         b.handoffs("makers/list")

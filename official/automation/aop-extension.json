@@ -2,6 +2,8 @@
   {
     "id": "operator",
     "kind": "automation_runtime",
+    "name": "Operator",
+    "description": "Runs your project's rules on demand or on a schedule, with a panel to watch them.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/operator-1.0.0.aopx",
@@ -13,6 +15,8 @@
   {
     "id": "source-github",
     "kind": "source_connector",
+    "name": "GitHub issues",
+    "description": "Brings one chosen GitHub issue and its later changes into your inbox.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-github-1.0.0.aopx",
@@ -24,6 +28,8 @@
   {
     "id": "source-slack",
     "kind": "source_connector",
+    "name": "Slack channel",
+    "description": "Tells you when an approved Slack channel has a new message. macOS only.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-slack-1.0.0.aopx",
@@ -35,6 +41,8 @@
   {
     "id": "operator-triage",
     "kind": "operator_template",
+    "name": "Triage rule",
+    "description": "A starting rule that sorts new requests. Off until you turn it on.",
     "version": "1.0.1",
     "build": "python3 operator/build.py dist",
     "output": "dist/operator-triage-1.0.1.aopx",
@@ -46,6 +54,8 @@
   {
     "id": "operator-checks",
     "kind": "operator_template",
+    "name": "Check watcher rule",
+    "description": "A starting rule that watches your checks. Off until you turn it on.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/operator-checks-1.0.0.aopx",
@@ -57,6 +67,8 @@
   {
     "id": "operator-brief",
     "kind": "operator_template",
+    "name": "Briefing rule",
+    "description": "A starting rule that writes a regular briefing. Off until you turn it on.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/operator-brief-1.0.0.aopx",
@@ -68,6 +80,8 @@
   {
     "id": "source-github-activity",
     "kind": "source_connector",
+    "name": "GitHub activity",
+    "description": "Reads the GitHub activity you choose through a connection you approve.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-github-activity-1.0.0.aopx",
@@ -79,6 +93,8 @@
   {
     "id": "source-linear",
     "kind": "source_connector",
+    "name": "Linear",
+    "description": "Reads the Linear items you choose. macOS only.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-linear-1.0.0.aopx",
@@ -90,6 +106,8 @@
   {
     "id": "source-google",
     "kind": "source_connector",
+    "name": "Google",
+    "description": "Reads the Google items you choose. macOS only.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-google-1.0.0.aopx",
@@ -101,6 +119,8 @@
   {
     "id": "source-slack-history",
     "kind": "source_connector",
+    "name": "Slack history",
+    "description": "Reads the history of a Slack channel you approve. macOS only.",
     "version": "1.0.0",
     "build": "python3 operator/build.py dist",
     "output": "dist/source-slack-history-1.0.0.aopx",

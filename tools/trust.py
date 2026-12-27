@@ -6,6 +6,8 @@ import re
 import subprocess
 import tempfile
 
+import listing
+
 
 def release_input(entry, release):
     values = ["aop-extension/v1", entry["repo"], entry["id"], entry["kind"]]
@@ -35,9 +37,10 @@ def verify(keys, entry, release):
 def migrate(current, pins):
     result = copy.deepcopy(current)
     for entry in result["entries"]:
-        for release in entry["releases"]:
-            if not release.get("signature"):
-                release["signature"] = pins["legacy"].get(release["sha256"])
-            verify(pins["author_keys"], entry, release)
+        for group in listing.groups(entry):
+            for release in group["releases"]:
+                if not release.get("signature"):
+                    release["signature"] = pins["legacy"].get(release["sha256"])
+                verify(pins["author_keys"], group, release)
     result["author_keys"] = pins["author_keys"]
     return result
