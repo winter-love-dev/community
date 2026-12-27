@@ -74,10 +74,10 @@ Review both JSON files together. Only the approved account key and its existing 
 
 ## Catalog checks
 
-The [catalog bot](tools/bot.py) checks releases and maintains the list. Run these checks from the repository root.
+The [catalog bot](tools/bot.py) checks releases and maintains the list. There is no hosted CI. Run these checks from the repository root before pushing a change to `tools/`, `tests/`, `official/` or a root JSON file. They need Python 3 and `ssh-keygen`.
 
 ```sh
-python3 -m pip install -r tools/requirements.txt
+python3 -m pip install --only-binary=:all: -r tools/requirements.txt
 python3 -m unittest discover tests
 python3 tools/bot.py validate --out .
 ```
@@ -97,12 +97,33 @@ Use the exact release tag from the scan. The command checks the signature agains
 
 
 
-## Scan configuration
+## Run a scan
 
-Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. Scheduled scans are skipped while `AOP_REPO` is unset. A manual scan without it, or any scan whose checker is missing, reports a failure. Neither case publishes a new list.
+Nothing scans on a schedule. New releases, recalls, takeovers and download counts reach the list only when a maintainer runs a scan and pushes the result.
+
+The scan builds other authors' sources. Run it on a disposable Linux machine with `gh`, `git`, Rust, ClamAV with a current database and `osv-scanner` installed. Those builds can read whatever the machine holds, so keep no write access on it: do not sign in with `gh auth login`, and use a read-only token as `READ_TOKEN`. Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. The scan cannot start without that release.
+
+```sh
+work=$(mktemp -d)
+version=$(GH_TOKEN=$READ_TOKEN AOP_REPO=owner/repository python3 tools/checker_release.py "$work/aop")
+export AOP_RUN_DIR="$work/run" AOP_DATA_DIR="$work/data"
+env -u READ_TOKEN "$work/aop" daemon --sandbox &
+"$work/aop" extension list   # repeat until the daemon answers
+GITHUB_TOKEN=$READ_TOKEN python3 tools/bot.py scan --out out \
+  --aop-latest "$version" --aop "$work/aop" --list-repo winter-love-dev/community
+python3 tools/bot.py validate --out out
+kill %1
+```
+
+Nothing is published yet. Copy `out/` to your own checkout, review it there, then publish:
+
+1. For each row in `out/new_issues.json`, open an issue with its title, body and the `feedback` label. Put the issue address in the `feedback` field of the entry with the same `id` in `out/list.json`.
+2. Run `python3 tools/bot.py validate --out out` again.
+3. Copy `out/list.json`, `out/state.json` and `out/downloads.jsonl` to the repository root, commit the three files together and push.
+4. Post each row in `out/comments.json` as a comment on the issue it names.
+
+If the list on `main` changed after the scan started, scan again instead of merging the files.
 
 Each published scan adds one line to `downloads.jsonl`. The `at` field is the scan time in Unix seconds. The `totals` object maps extension IDs to cumulative file downloads, including updates. An absent ID means there was no complete reading. The list keeps the last known count in that case. Do not treat a missing reading as zero or infer traffic before the first sample.
 
-A manual scan defaults to a dry run. Inspect the output artifact before enabling publication. Scheduled scans retain their normal publishing path. Only paths in the trusted `catalog_sources` configuration can add official build roots. Community packages keep `aop-extension.json` at the repository root.
-
-[Catalog scan health](.github/workflows/scan-health.yml) independently checks the last 30 scheduled runs once a day. The run summary warns after three consecutive skips, after 36 hours without a completed scheduled run, or when the most recent scan failed. Manual trials do not reset the count. The check needs read access only and never runs the publisher. Run it locally with `python3 tools/scan_health.py winter-love-dev/community`.
+Only paths in the trusted `catalog_sources` configuration can add official build roots. Community packages keep `aop-extension.json` at the repository root.

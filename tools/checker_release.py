@@ -1,4 +1,4 @@
-"""EXT-CATALOG-01 C20. Resolve a single verified Linux checker for the scan job."""
+"""EXT-CATALOG-01 C20. Resolve a single verified Linux checker for a scan."""
 import hashlib
 import json
 import os
@@ -57,4 +57,4 @@ if __name__ == "__main__":
         print(fetch(os.environ.get("AOP_REPO", ""), Path(sys.argv[1])))
     except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError) as error:
         reason = str(error) if type(error) is ValueError else "Could not fetch or open the released checker"
-        sys.exit("::error title=Catalog scan blocked::" + reason)
+        sys.exit("Catalog scan blocked: " + reason)
