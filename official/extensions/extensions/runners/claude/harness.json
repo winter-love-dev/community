@@ -95,6 +95,12 @@
        "matcher": "—",
        "calls": "`host.main.turn_end`",
        "output": "none; never `decision: block`, never exit 2 (either would keep Main going)"
+      },
+      {
+       "hook": "`MessageDisplay`",
+       "matcher": "—",
+       "calls": "UC-WORK-RUNNER-HOOK Rule 13: the words of an answer to the chat while they arrive",
+       "output": "none, so the words show as they are"
       }
      ]
     },
@@ -217,6 +223,12 @@
        "matcher": "—",
        "calls": "`host.status.accept_hook` (`waiting_person` kinds)",
        "output": "none"
+      },
+      {
+       "hook": "`MessageDisplay`",
+       "matcher": "—",
+       "calls": "UC-WORK-RUNNER-HOOK Rule 13: the words of an answer to the chat while they arrive",
+       "output": "none"
       }
      ]
     },
@@ -308,6 +320,12 @@
        "hook": "`Notification`",
        "matcher": "—",
        "calls": "`host.status.accept_hook` (`waiting_person` kinds)",
+       "output": "none"
+      },
+      {
+       "hook": "`MessageDisplay`",
+       "matcher": "—",
+       "calls": "UC-WORK-RUNNER-HOOK Rule 13: the words of an answer to the chat while they arrive",
        "output": "none"
       }
      ]
@@ -401,6 +419,12 @@
        "matcher": "—",
        "calls": "`host.status.accept_hook` (`waiting_person` kinds)",
        "output": "none"
+      },
+      {
+       "hook": "`MessageDisplay`",
+       "matcher": "—",
+       "calls": "UC-WORK-RUNNER-HOOK Rule 13: the words of an answer to the chat while they arrive",
+       "output": "none"
       }
      ]
     },
@@ -482,7 +506,8 @@
     "PostToolUse": "post_tool",
     "Stop": "turn_end",
     "Notification": "notification",
-    "statusLine": "status_line"
+    "statusLine": "status_line",
+    "MessageDisplay": "message"
    },
    "tool_kinds": {
     "Read": "read",
@@ -509,7 +534,10 @@
     "context": "{\"hookSpecificOutput\":{\"hookEventName\":\"${hook}\",\"additionalContext\":\"${context}\"}}",
     "cache_expires_field": "/prompt_cache/expires_at",
     "cache_miss_field": "/prompt_cache/misses",
-    "cache_cause_field": "/prompt_cache/last_miss_cause/causes"
+    "cache_cause_field": "/prompt_cache/last_miss_cause/causes",
+    "message_field": "/delta",
+    "message_id_field": "/message_id",
+    "message_end_field": "/final"
    },
    "launch": [
     {
@@ -840,7 +868,7 @@
      ],
      "part": "file",
      "name": "settings.json",
-     "value": "{\"disableSkillShellExecution\":true,\"disableBundledSkills\":true,\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"matcher\":\"startup|resume|clear|compact\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"UserPromptSubmit\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude UserPromptSubmit\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"}}",
+     "value": "{\"disableSkillShellExecution\":true,\"disableBundledSkills\":true,\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"matcher\":\"startup|resume|clear|compact\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"UserPromptSubmit\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude UserPromptSubmit\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}],\"MessageDisplay\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude MessageDisplay\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"}}",
      "when": "—"
     },
     {
@@ -849,7 +877,7 @@
      ],
      "part": "file",
      "name": "settings.json",
-     "value": "{\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"PostToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PostToolUse\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}],\"Notification\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Notification\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"}}",
+     "value": "{\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"PostToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PostToolUse\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}],\"MessageDisplay\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude MessageDisplay\"}]}],\"Notification\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Notification\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"}}",
      "when": "—"
     },
     {
@@ -863,7 +891,7 @@
      ],
      "part": "file",
      "name": "settings.json",
-     "value": "{\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"UserPromptSubmit\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude UserPromptSubmit\"}]}],\"PostToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PostToolUse\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}],\"Notification\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Notification\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"},\"sandbox\":{\"enabled\":true}}",
+     "value": "{\"syncClaudeAiSkills\":false,\"syncClaudeAiPlugins\":false,\"autoMemoryEnabled\":false,\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude SessionStart\"}]}],\"UserPromptSubmit\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude UserPromptSubmit\"}]}],\"PostToolUse\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PostToolUse\"}]}],\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Stop\"}]}],\"MessageDisplay\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude MessageDisplay\"}]}],\"Notification\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude Notification\"}]}],\"PreToolUse\":[{\"matcher\":\"*\",\"hooks\":[{\"type\":\"command\",\"command\":\"${aop} hook claude PreToolUse || exit 2\"}]}]},\"statusLine\":{\"type\":\"command\",\"command\":\"${aop} hook claude statusLine\"},\"sandbox\":{\"enabled\":true}}",
      "when": "—"
     },
     {
