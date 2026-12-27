@@ -11,11 +11,11 @@
     "aop_below": "0.1.0",
     "aop_min": "0.0.0",
     "permissions": [],
-    "sha256": "0c5b20436c9f8fa6ec178122c7b263fe7c334dac2017d24ec82e8215cb3b2f74",
+    "sha256": "ae829c3a4dfebb93b2644fcefda42e96167d08cc5190eb3d740f2e1120c5f4db",
     "signature": null,
-    "size": 69211,
-    "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.7.5/runner-claude-2.7.5.aopx",
-    "version": "2.7.5"
+    "size": 71615,
+    "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.0/runner-claude-2.8.0.aopx",
+    "version": "2.8.0"
    }
   ],
   "repo": "winter-love-dev/community",

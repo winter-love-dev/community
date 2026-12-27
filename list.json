@@ -1,7 +1,7 @@
 {
  "aop_latest": "0.0.0",
  "author_keys": {
-  "winter-love-dev": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDGf8KQ8C3baykEqSBRgGWsca/MC6AVZ4Y9nV4CJMjsm"
+  "winter-love-dev": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA3zF9IalFHTs4EMY8oX80ZGsqx/KPql+6i+upY88uMg"
  },
  "entries": [
   {
@@ -38,7 +38,7 @@
      ],
      "published": 1797839655,
      "sha256": "b7238f3973ef4a3ccf5ed203d3d308156f1719297cae3e6fbb24ab1fc8c16fb4",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAHU2RhiuUscichum/8QxCTCFHUcQwDRmXoy6U5ZEHZqI+fQQQP9M\nPbODtj1XMb3eEqfXvYmXmSvW+DQK6gX6IA\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB1APiSXGCzojiiSk+hPGtqwoS2FIIcWmOibeATm6NT1+uFbOOfko\nrSeGcigoTIhP7c+fQzJOa/k+NRn1l7IvAI\n-----END SSH SIGNATURE-----\n",
      "size": 1202,
      "url": "https://github.com/winter-love-dev/community/releases/download/operator-v1.0.0/operator-1.0.0.aopx",
      "version": "1.0.0"
@@ -80,7 +80,7 @@
      ],
      "published": 1797839634,
      "sha256": "426c6672e9cecab2b4143b9f4dadd2fff6baabc3d045074cbbde99f75bdc72db",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDJARCjqP4AjvAHHdTx4rLhFA8eKOiV2U/VqW+YL6Uiy3s2Ey9Oow\nwrDCM/f9CjiNW1W7LG0qewOYGNbVwK7gEI\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA6UDB+dXLuvVqXLPKpNILDejwzsAZr7J/Ygy47ufcOop5iqCE241\nRi3qzNR30ZNLUHqKqg31SWhJL2Uq6qNfEK\n-----END SSH SIGNATURE-----\n",
      "size": 816,
      "url": "https://github.com/winter-love-dev/community/releases/download/operator-brief-v1.0.0/operator-brief-1.0.0.aopx",
      "version": "1.0.0"
@@ -122,7 +122,7 @@
      ],
      "published": 1797839640,
      "sha256": "a1545df462d8406fc51524d3e8b366868bd0178984a37b40a942ee47ffce855c",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAcBXbOki62ZR9WfkKs7fbs0aAuzLGRU48pMAjB4wmzGYJ0/3yOfc\nG2+YbfQJSaLZmk6xv6zFVesoZwwnLVHI0O\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAuocKqHsFWyNEu1uOz87rk8IyXauY6o2LXrsi0VMLnzerUqhiGqm\ngfxo8Za1R8ziSCscQyYGi6gpQE3zh59XwK\n-----END SSH SIGNATURE-----\n",
      "size": 804,
      "url": "https://github.com/winter-love-dev/community/releases/download/operator-checks-v1.0.0/operator-checks-1.0.0.aopx",
      "version": "1.0.0"
@@ -164,7 +164,7 @@
      ],
      "published": 1797839646,
      "sha256": "0fdc6326ffce5610c92843338b6abb82d2c3334e48c98d745f6fe4c33b1e518a",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDHGuKNx6NW04NheqtN0oElpGng2V/925650A4t89iwtByqHfROUV\nDvCb66HyBITp1CC9hO7/NwMydhCU+/In0B\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDywy/UKFZE9iCa8GmJ2YX0kmKByLbA1X12u9/LT3ow3Pz0aNeyjZ\nGiaY5xeNSVuOWJojn+3j/cgU5I6CvjZmQC\n-----END SSH SIGNATURE-----\n",
      "size": 806,
      "url": "https://github.com/winter-love-dev/community/releases/download/operator-triage-v1.0.0/operator-triage-1.0.0.aopx",
      "version": "1.0.0"
@@ -187,7 +187,7 @@
      ],
      "published": 1797841850,
      "sha256": "d402b871a84c2b9ab0ba9ed61c12a5f9aa54ee2fd4c2df8773c4c5d9a3015c10",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECN/up6B7dieHEIb7O3aT+pEtGm8wlxbm5ketrs3YX6lgFBKNGtZv\nKv3JxbGKOGF4AyCY2qumsakfGCB845yQMM\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDfRW8jnMQvdZf3xp8fsPRhEVwbfRRADDp+BliTw7doMynGPAtJah\nWMiuU2kiEDpZW2sfvZJsQn4if+JjVXvokE\n-----END SSH SIGNATURE-----\n",
      "size": 903,
      "url": "https://github.com/winter-love-dev/community/releases/download/operator-triage-v1.0.1/operator-triage-1.0.1.aopx",
      "version": "1.0.1"
@@ -219,7 +219,7 @@
      "checked_with": [],
      "permissions": [],
      "sha256": "adf55464dc3d2950a6166624cce81e4f1284a1c0e136652765fc2f1e766a6155",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECWza+PllTqS8Q9yYE+XQtPQ33CSh33C9F6PDn+ONkErcDUg0Ik/L\nKub2+u0iTvFAP4oDqtMqcGRRuVPhORQe8E\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDA6ve+Gg4vpBhwjdQAr8/2Y4T1AO6zAhuHGdPraDhsgtSmrrmHZ+\nEqCSVzIKHr+q1mz1817KDSfKuIVuxvA74C\n-----END SSH SIGNATURE-----\n",
      "size": 1005,
      "url": "https://github.com/winter-love-dev/community/releases/download/preset-awc-v1.0.0/preset-awc-1.0.0.aopx",
      "version": "1.0.0"
@@ -251,7 +251,7 @@
      "checked_with": [],
      "permissions": [],
      "sha256": "80c450e2faa6676da98225b1887fbde623a11eec3dae363448ca59e402c254de",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECSEG3oBkqzrzreH1NTNhFcQlD8ugAnoac9zYqG4DCo7qMzwiJWl3\nIFaPo/49Bdr7m4xeRq8Y2kPdDTKUseJsUK\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAED5g4Sdj25WYra0CoDMOhTdZwxbF2mLtE/xkQzJcEU3/zEfZIOY8H\n0X3tXbpk82Es0hCo836/G0/jLyLdqtvCAH\n-----END SSH SIGNATURE-----\n",
      "size": 3878,
      "url": "https://github.com/winter-love-dev/community/releases/download/recipes-rust-v0.1.0/recipes-rust-0.1.0.aopx",
      "version": "0.1.0"
@@ -288,7 +288,7 @@
       "windows"
      ],
      "sha256": "250057a6872913d205cbdab560cc410a55c79b471ab105cd9eba5c0005714a57",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB/Xdrifp/o+skuoZKrKozbAo5ZpxLSW7hqkSkgl91inob1ASMpMv\nAQgupmswR/Sm4KfnaKKQNCGXzYQrxT/LYB\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECplDv7BC7+7SbJ5Z1qEYAkV/OZo7YI3FBTtDqSl6L6+zcchAwNmT\nsy0mCCRnCnYxEiMC2O5tDNwlQkrXvu5scM\n-----END SSH SIGNATURE-----\n",
      "size": 60532,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.4.0/runner-claude-2.4.0.aopx",
      "version": "2.4.0"
@@ -305,7 +305,7 @@
       "windows"
      ],
      "sha256": "9d3f1e36057cc493a25961348f12984bc53df18c3e2cfc9810e55e8ba507f17a",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB3lQ01bylrD7r8ZXkEs8Mbre7f3B3uE0NpenoqDvD2nXPURTj+yk\nteqrnB2vvw5iQEuSa0e1SufC0K7La9tJgO\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEATx2qPAxWLGyqIDFQWzORmYjTfWwtpQnnsFzflKqpBmlgS8NX7HD\nMXgLPMX/JMNhlqwtYwbIY58B4wmFMJDXEM\n-----END SSH SIGNATURE-----\n",
      "size": 60834,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.5.0/runner-claude-2.5.0.aopx",
      "version": "2.5.0"
@@ -326,10 +326,31 @@
      ],
      "published": 1798190104,
      "sha256": "0c5b20436c9f8fa6ec178122c7b263fe7c334dac2017d24ec82e8215cb3b2f74",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDAC0qby7+V+VZtCqMt8iM6oINIWnLJ3BH/X+Zeu/2n8MBtBR62b1\nCfFXVgL1ru6zPCpcKW1CzKpRkz+pYRz2UH\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECJ9V+3o/AybtLvGvejf9EnKFbY6Isrd970Xv0/34U2CLo0ho3kQu\n5n65kSRPoclPSahP7GUBBdawP+swlAOK0F\n-----END SSH SIGNATURE-----\n",
      "size": 69211,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.7.5/runner-claude-2.7.5.aopx",
      "version": "2.7.5"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Shows the words of an answer in the chat while they arrive."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798376899,
+     "sha256": "ae829c3a4dfebb93b2644fcefda42e96167d08cc5190eb3d740f2e1120c5f4db",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECG0r1kzVthNBbQgBXzjoFyes3tTPXrKMlWU5Srz+sLk5kTc4oRGy\nbOf9Gq4CCea6kKaQZicX3FkHmyGB/k/soA\n-----END SSH SIGNATURE-----\n",
+     "size": 71615,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.0/runner-claude-2.8.0.aopx",
+     "version": "2.8.0"
     }
    ],
    "repo": "winter-love-dev/community",
@@ -363,7 +384,7 @@
       "windows"
      ],
      "sha256": "af827e302d8f6d63a9dfcdada91592634698838470261439309eaf272cf20c6f",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDsL1XLwUIwo08Ea4q0Mk/a1X7eL02eQ+iCM5hLfOr24HBOVVP4L7\n1z8vLcg8p767g42zP1vUsTFWdAnrXMMwIM\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECdjhFUh9lp4c2oUKI++/1qKL6ypHlQBoc4h/Sg4xfQM7eF5iEz92\naVfzhnk4gPxT2vk0JroI7unY1f7igEgcED\n-----END SSH SIGNATURE-----\n",
      "size": 59248,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.7.0/runner-codex-0.7.0.aopx",
      "version": "0.7.0"
@@ -380,7 +401,7 @@
       "windows"
      ],
      "sha256": "e56ecced76284f5bdce412114aa4722ee7cb24f8dc9af294b30b4634b43a0a09",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAED470pNd8rwwbZpvkV3cth7CbdaCrpEYNsP1BEe4681w5E9FIABK0\nX6C5ojUdNMXBwEIpid5frOccuAPROicHkE\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDCalgGBAMk6bYcMrRy9r7UYEGQfYso6N+RLlVtYDLqm1XDs3rRkf\nVkxi4N1p2zsjKAUFs/XTyw6X3Pppp+T8oH\n-----END SSH SIGNATURE-----\n",
      "size": 59464,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.8.0/runner-codex-0.8.0.aopx",
      "version": "0.8.0"
@@ -401,7 +422,7 @@
      ],
      "published": 1798190118,
      "sha256": "341229344aabe0cff2fac4e8428c2289a1d190ed9ed3a1a84abcfb6ef0d34233",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDKOVhJyZe56eAovCVq25v0KHJPnDf+GRputQnGdIZ7ZXZqT1XZm3\nOFN3qVIc+4Vg3tH3fHOrVyBPT32ykh2PAM\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDOq5PTwclabIOG8Ad/6cU+Tq3pkNnCtI++X3DBpjENF0brpgyvsP\n4TvMKXM1Kc1EOVK0I+QqzrdOVSpj8N6CgH\n-----END SSH SIGNATURE-----\n",
      "size": 65468,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.6/runner-codex-0.9.6.aopx",
      "version": "0.9.6"
@@ -475,7 +496,7 @@
      "platforms": [],
      "published": 1798114461,
      "sha256": "b9dc7a702e8df66f85410c4ea9ff642636afe1e6a1456cccf6f0b31d8e7be20c",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAeJF4xIIzLR+UXIOAwCv8gkm8C9Lss4xNlhlHSwuIvbHb6uj8b0E\nfvK9IfzVY4Xg7DqNd8LoNP7kMkyWh3G4cI\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECRjYzcovCtgXgiaVSjuURVco1+ce15iO4uj/XIYSA/4v6RNnhwbm\n4kyEcjeP59QjNDc7A3s+Ggk7YTx2lXVQIL\n-----END SSH SIGNATURE-----\n",
      "size": 44174,
      "url": "https://github.com/winter-love-dev/community/releases/download/santa-v1.0.0/santa-1.0.0.aopx",
      "version": "1.0.0"
@@ -519,7 +540,7 @@
      ],
      "published": 1797839667,
      "sha256": "72733951d9188a3acd6c3db74a6dc4923d7d1c0d8e3b660017a18b0670340d26",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA31gFPtJBzXkgMPwVCxcSZd5543h0G9cj1XopoM1LrBM86pp+Eqn\nYttx8+pLRVZcsZKFH68jTdc8gadI06p0IA\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEC8autaUMwW1rtmyYF3ItAUKTz1M7erG6JGjn/aAErBxq7gn0dk+N\nPIDXRhmgqOibV+2SRu4An+tS0u8JMLLzID\n-----END SSH SIGNATURE-----\n",
      "size": 511,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-github-v1.0.0/source-github-1.0.0.aopx",
      "version": "1.0.0"
@@ -563,7 +584,7 @@
      ],
      "published": 1797839662,
      "sha256": "0a80a15331a7068bc673084b5ac68e413de7365dd028175fee1dcb2f9cf82a1e",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBpogkePn01J12vsXOEsLk+MXZVJ3a/Dl7Ze8PMmwBo4/T8WvZVed\numL+3v5X5/EaC8y74NVuQqRLrpyVdXeLYP\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBXZXd3cDSzRcz8b46mB/FXKJVIVmYy5/QCEAsNQav0jyV0B2D/ph\nr3isuis/qx1LlknSVrwUmWB2yNGW4kvw0L\n-----END SSH SIGNATURE-----\n",
      "size": 592,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-github-activity-v1.0.0/source-github-activity-1.0.0.aopx",
      "version": "1.0.0"
@@ -605,7 +626,7 @@
      ],
      "published": 1797839674,
      "sha256": "e343abfe5b93542944f9738be25fd9f4cee191f75d330f47f2d1d4a5a0f0b77c",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB4fx/YvbvM+eK/2qNWo9AhN4sA2FAoevK3jI+L2J2zcE8DIoyV7K\n65HTrMpLEZ9Xx18DvuwF/IjzZe/Wkt1IYI\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBSCUmYkrJNx461YHyY1+hRosePV9+I9MBb/niyU4YjbbrjqdHGbx\nWckfo0uunidqTsr9xjZC+K+cGg3ysu0A8P\n-----END SSH SIGNATURE-----\n",
      "size": 537,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-google-v1.0.0/source-google-1.0.0.aopx",
      "version": "1.0.0"
@@ -647,7 +668,7 @@
      ],
      "published": 1798116618,
      "sha256": "779fda204d10caec6c541a0f4f86c5050ae88d3f6b8ebbb05d5d2c8546ac5808",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBgq+2VIiY6iz+Awa1NLPHWY8MvSjFZYTgZv4XLxEeJlibANm6KlH\n9Y068NOntieHU9wdH1acKB+6INoBphtIEF\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAcNNCsdhKOe3Y6SLoGyf5wJU7xdUcwLG6eckJ0SAgO+ieG2LplM7\nwDPjR1ajbW3zKFydpeyEmOwtdNFgpLaGoB\n-----END SSH SIGNATURE-----\n",
      "size": 499,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-jira-v1.0.0/source-jira-1.0.0.aopx",
      "version": "1.0.0"
@@ -689,7 +710,7 @@
      ],
      "published": 1797839679,
      "sha256": "a087e68f3000f6fa5089a072c3a350541d8e5c27e56d6bb3f27b456bb51844d4",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEB7h73MDCbT/yaUxJwQGl9J9EHsWgwQAHLwSJhALx8ZMLUBImLDmc\n0emPkqn1aUjlKT5ElPOboJA6OYqAeMgw4I\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDLYSa5QmqVvoxh7bWJr9lZ0EMLLdCewhzZ5PGi2wvdesURXdtUfE\n6ANSi5tmbxJ1wmKcJIZ35wcPvxVLL82YwP\n-----END SSH SIGNATURE-----\n",
      "size": 512,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-linear-v1.0.0/source-linear-1.0.0.aopx",
      "version": "1.0.0"
@@ -731,7 +752,7 @@
      ],
      "published": 1797839693,
      "sha256": "301ee259e1a72e239e1bad5b81e44071b406fde2c8b651094cf3879ea7a4a037",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECSudw0sTvreZ7ChqLEAhXwMXI/6/SRGuIiqtLGw8cwqLjWVgIwAR\nxt2umWI1xIhgVslz/VjDj0iCc6xN+5izEK\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBsDhSdhmF6eEgqji+VQ2uKbZpg8tjMxMS6NrQRZl9+JJjlIPNXRO\nUfB5Vkl3mPiFcgDWaLmE7in9PoXWfegT8P\n-----END SSH SIGNATURE-----\n",
      "size": 504,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-slack-v1.0.0/source-slack-1.0.0.aopx",
      "version": "1.0.0"
@@ -773,7 +794,7 @@
      ],
      "published": 1797839687,
      "sha256": "8173ab256abc7e82429572a37a05997978cc1782f924f4cb56cd1fe2d3880ca3",
-     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgMZ/wpDwLdtrKQSpIFGAZaxxr8w\nLoBVnhj2dXgIkyOyYAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAMb3L1QQiKhumSZE50mlz1RCwKPvmAxuUl/si+ZnoDrpuyJ7vcyi\nWDpI8+TRogA2tRMhrNzjG1Ja/SKu2FE3AE\n-----END SSH SIGNATURE-----\n",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBAJKg8CZdmOyQQ2anicGb1kM2WJttV0lOGgHZjzFhKcAlpqEysR4\nuikLBsh/mP4zJ8HDLWPEUUG7f77RS/wHQI\n-----END SSH SIGNATURE-----\n",
      "size": 550,
      "url": "https://github.com/winter-love-dev/community/releases/download/source-slack-history-v1.0.0/source-slack-history-1.0.0.aopx",
      "version": "1.0.0"
