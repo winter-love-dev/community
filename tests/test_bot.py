@@ -177,6 +177,45 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
         self.assertEqual(entry["releases"][0]["checked_with"], ["1.0.0", "1.1.0"])
         self.assertIn("image_release", entry["last_failed"])
 
+    def test_download_history(self):
+        repo = "alice/theme-x"
+        self.api.add_release(repo, "1.0.0")
+        counts = self.api.releases(repo)[0]["downloads"]
+        url = next(iter(counts))
+        counts[url] = 1200
+        self.run_bot()
+        self.run_bot()  # same timestamp
+        counts[url] = 1204
+        counts["unlisted"] = 500
+        self.run_bot(days=1)
+        del counts[url]
+        self.run_bot(days=2)
+        self.assertEqual(self.entries()["theme-x"]["downloads"], 1204)
+        history = Path(self.root, "downloads.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(line) for line in history], [
+            {"at": self.now, "totals": {"theme-x": 1200}},
+            {"at": self.now + DAY, "totals": {"theme-x": 1204}},
+            {"at": self.now + 2 * DAY, "totals": {}},
+        ])
+
+    def test_publish_protects_past_samples(self):
+        self.api.add_release("alice/theme-x", "1.0.0")
+        self.run_bot()
+        out = Path(self.tmp, "out")
+        candidate = bot.Bot(self.api, self.root, "1.0.0", self.now + DAY, [], [])
+        candidate.popularity("makers/list")
+        candidate.save(out)
+        entries = candidate.list["entries"]
+        bot.validate_history(self.root, out, entries)
+        history = out / "downloads.jsonl"
+        original = history.read_bytes()
+        for change in (original.replace(b"100", b"101", 1),
+                       original + b"{}\n",
+                       original.splitlines(True)[0] + original.splitlines(True)[1].replace(b"100}", b"101}")):
+            history.write_bytes(change)
+            with self.assertRaises(ValueError):
+                bot.validate_history(self.root, out, entries)
+
     def test_popularity_numbers(self):
         self.api.add_release("alice/theme-x", "1.0.0")
         b = self.run_bot()

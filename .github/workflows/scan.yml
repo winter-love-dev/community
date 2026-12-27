@@ -88,10 +88,10 @@ jobs:
       - name: Validate and commit
         run: |
           python3 tools/bot.py validate --out out
-          cp out/list.json out/state.json .
+          cp out/list.json out/state.json out/downloads.jsonl .
           git config user.name "aop-list-bot"
           git config user.email "aop-list-bot@users.noreply.github.com"
-          git add list.json state.json
+          git add list.json state.json downloads.jsonl
           git diff --cached --quiet || git commit -m "list: scan $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
       - name: Answer takeover issues
