@@ -97,6 +97,16 @@ Use the exact release tag from the scan. The command checks the signature agains
 
 
 
+## Tests
+
+There is no hosted CI. Run the tests and the list validation on your own machine before pushing a change to `tools/`, `tests/`, `official/` or a root JSON file. They need Python 3 and `ssh-keygen`.
+
+```sh
+python3 -m pip install --only-binary=:all: -r tools/requirements.txt
+python3 -m unittest discover tests
+python3 tools/bot.py validate --out .
+```
+
 ## Scan configuration
 
 Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. Scheduled scans are skipped while `AOP_REPO` is unset. A manual scan without it, or any scan whose checker is missing, reports a failure. Neither case publishes a new list.
