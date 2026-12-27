@@ -940,6 +940,8 @@ async function pagesOf(scope) {
 }
 
 async function run() {
+  // Dev Mode leaves the hidden layers of an instance out, and then it no longer fits its component.
+  figma.skipInvisibleInstanceChildren = false;
   figma.showUI(__html__, { width: 320, height: 380, themeColors: true });
   const tell = (message) => figma.ui.postMessage(message);
   const picked = () => tell({ type: "picked", count: figma.currentPage.selection.length });

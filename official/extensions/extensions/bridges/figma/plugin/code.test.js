@@ -1,7 +1,8 @@
 // Run: node --test extensions/bridges/figma/plugin/code.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { writeFileSync } = require("node:fs");
+const { readFileSync, writeFileSync } = require("node:fs");
+const { runInNewContext } = require("node:vm");
 const { readVariables, toTokens, toDesign, zipped } = require("./code.js");
 
 const to = (id) => ({ type: "VARIABLE_ALIAS", id });
@@ -335,4 +336,11 @@ test("one variable that a file holds twice comes once", () => {
   assert.equal(count, 2);
   assert.deepEqual(all.map(([, own]) => own.path), ["ink", "ink 2"]);
   assert.equal(all[1][1].schemes.Value, all[0][0]);
+});
+
+test("hidden layers of an instance are read in Dev Mode too", () => {
+  const nothing = () => {};
+  const own = { skipInvisibleInstanceChildren: true, showUI: nothing, on: nothing, ui: {} };
+  runInNewContext(readFileSync(require.resolve("./code.js"), "utf8"), { figma: own, __html__: "" });
+  assert.equal(own.skipInvisibleInstanceChildren, false);
 });
