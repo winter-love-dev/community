@@ -18,9 +18,45 @@ Listed releases are published and signed under this repository.
 
 List optional screenshots in the release metadata in display order. Attach each file to the same release as the package. Keep personal media out of the package and remove private information and metadata from screenshots before uploading them.
 
-```json\n{"images": [{"file": "panel.png", "alt": "A compact review log with two entries"}]}\n```
+```json
+{"images": [{"file": "panel.png", "alt": "A compact review log with two entries"}]}
+```
 
 Use at most six static PNG or JPEG files. Each file must be at most 2 MiB and each side at most 4096 pixels. Use one line of plain text for each description, up to 200 characters. The scanner verifies the actual files and derives sizes, dimensions and hashes. A failed update keeps the last passing release. Omit images or set the list to [] on a new version to publish without screenshots.
+
+## Publisher registration and renewal
+
+A maintainer must confirm the publisher account and repository ownership independently. A key proves control of that key alone. For an existing account the maintainer also needs the current key holder's approval. A lost key requires separate identity recovery. The proposal tool never approves a publisher or changes the live catalog.
+
+Use a trusted checkout. Put the proposed Ed25519 public key on one line in `new.pub` without a comment. Keep private keys on the signers' own machines. Pick a new empty directory for the proofs. Replace `sample` with the lowercase account name.
+
+```sh
+mkdir proofs
+python3 tools/publisher.py sample new.pub > request
+```
+
+Inspect the request. It binds the account, the current and proposed public keys and the digest of the input list. The new key holder signs exactly those bytes. For renewal, the current key holder signs the same request on their machine.
+
+```sh
+ssh-keygen -Y sign -n aoper-publisher -f "$NEW_KEY" < request > proofs/new.sig
+ssh-keygen -Y sign -n aoper-publisher -f "$CURRENT_KEY" < request > proofs/old.sig
+```
+
+Skip the second signature for first registration. For renewal, sign each existing release again with the new key. Use its approved SHA-256 value as `DIGEST`. Review the release identity, version, compatibility, digest, size and permissions before signing. Leave the release files unchanged.
+
+```sh
+python3 tools/publisher.py sample new.pub --release "$DIGEST" > release-input
+ssh-keygen -Y sign -n aop-extension -f "$NEW_KEY" < release-input > "proofs/$DIGEST.sig"
+```
+
+Give the maintainer only the proposed public key and detached signatures. The maintainer checks the proofs on the same revision and creates a fresh output directory with the following commands.
+
+```sh
+python3 tools/publisher.py sample new.pub --proofs proofs --out proposal
+python3 tools/bot.py validate --root proposal --out proposal
+```
+
+Review both JSON files together. Only the approved account key and its existing signatures should change. Apply both files in the same reviewed change. If the list changes first, start over with a new request. Missing, mismatched and stale proofs must be resolved before merging. Sign future release assets with the accepted key.
 
 ## Catalog checks
 
