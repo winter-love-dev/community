@@ -35,6 +35,10 @@ def dimensions(data, name):
             image.verify()
         with Image.open(BytesIO(data), formats=formats) as image:
             image.load()
+            if (image.getexif() or getattr(image, "text", None)
+                    or set(image.info) & {"exif", "xmp", "comment", "photoshop"}
+                    or any(tag in ("APP1", "APP13", "COM") for tag, _ in getattr(image, "applist", ()))):
+                raise ValueError("image_metadata")
             return image.size
     except (Image.DecompressionBombError, SyntaxError, OSError) as error:
         raise ValueError("image_decode") from error

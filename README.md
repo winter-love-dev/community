@@ -24,6 +24,20 @@ List optional screenshots in the release metadata in display order. Attach each 
 
 Use at most six static PNG or JPEG files. Each file must be at most 2 MiB and each side at most 4096 pixels. Use one line of plain text for each description, up to 200 characters. The scanner verifies the actual files and derives sizes, dimensions and hashes. A failed update keeps the last passing release. Omit images or set the list to [] on a new version to publish without screenshots.
 
+### Prepare a public copy
+
+Install the dependencies in `tools/requirements.txt`. Work on a static PNG or JPEG up to 16 MiB and 4096 pixels per side. Use a new output name in a separate folder. This example hides a rectangle and notes that the pictured wallpaper is personal.
+
+```sh
+python3 tools/screenshot.py private.png detail.png \
+  --alt "A two-column workspace in dark mode" \
+  --hide 0,0,600,48 --excluded "wallpaper" --confirm-rights
+```
+
+Review the entire image and confirm you have the right to share everything that remains visible. Use `--hide` once per rectangle with left, top, right and bottom coordinates in the displayed orientation. The first pixel is `0,0`. The right and bottom edges are excluded. Cover names, account details, messages, window titles and paths. There is no automatic detection. Use `--excluded` to list any personal media that recipients will not receive. Use `--lang ko` for the Korean disclosure. Keep the caption free of personal details.
+
+The tool flattens transparent pixels onto white, covers each rectangle in solid black and writes a new RGB PNG without the input metadata. Existing files are never overwritten. If the result exceeds 2 MiB, use a smaller capture. Inspect the public copy and its caption, then add the printed `images` entry to `aop-extension.json`. Attach only the public copy to the matching release. The tool never uploads it. The scanner refuses common embedded text, comments, EXIF and XMP. Its checks cannot verify consent or identify private details in visible pixels.
+
 ## Publisher registration and renewal
 
 A maintainer must confirm the publisher account and repository ownership independently. A key proves control of that key alone. For an existing account the maintainer also needs the current key holder's approval. A lost key requires separate identity recovery. The proposal tool never approves a publisher or changes the live catalog.
