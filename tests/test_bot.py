@@ -29,7 +29,7 @@ class FakeApi:
         self.root, self.repos, self.issues, self.list_issues = root, {}, {}, []
         self.reaction_counts = {}
 
-    def add_release(self, full, version, aop_min="1.0.0", aop_below="2.0.0", ident="theme-x", marker="", kind="theme"):
+    def add_release(self, full, version, aop_min="1.0.0", aop_below="2.0.0", ident="theme-x", marker="", kind="theme", gives=()):
         path = os.path.join(self.root, "src", full)
         if full not in self.repos:
             os.makedirs(path)
@@ -39,7 +39,7 @@ class FakeApi:
                     "license": "MIT"}
             json.dump(meta, open(os.path.join(path, "aop-extension.json"), "w"))
         manifest = {"id": ident, "kind": kind, "version": version, "aop_min": aop_min, "aop_below": aop_below,
-                    "permissions": [], "marker": marker}
+                    "permissions": [], "marker": marker, "gives": list(gives)}
         json.dump(manifest, open(os.path.join(path, "m.json"), "w"))
         git(path, "add", "-A")
         git(path, "commit", "-qm", version)
@@ -117,7 +117,8 @@ stage("sandbox", "sandbox_crash" if os.environ.get("FAKE_AOP_BREAK") and "breakm
 if "--strict" in args and any(s["result"] == "skipped" for s in stages):
     ok = False
 print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in stages), stages=stages,
-                     sha256="0" * 64, size=len(src), **{k: m[k] for k in ("id", "version", "aop_min", "aop_below", "permissions")})))
+                     sha256="0" * 64, size=len(src), gives=m["gives"],
+                     **{k: m[k] for k in ("id", "version", "aop_min", "aop_below", "permissions")})))
 """
         open(os.path.join(tools, "aop"), "w").write(fake_aop)
         os.chmod(os.path.join(tools, "aop"), 0o755)
@@ -154,6 +155,32 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
         entry = self.entries()["theme-x"]
         self.assertEqual(entry["tier"], "community")
         self.assertEqual([r["version"] for r in entry["releases"]], ["1.0.0"])
+
+    def test_data_release_names_what_it_gives_and_raises_what_changes(self):
+        full = "alice/paper"
+        row = {"item": "paper", "form": "design.system", "version": 1, "name": "Paper", "release": 2,
+               "sha256": "a" * 64, "bytes": 40}
+        changed = dict(row, sha256="b" * 64)
+
+        def put(version, given):
+            self.api.add_release(full, version, ident="paper", kind="data", gives=[given])
+            self.run_bot()
+            return self.entries()["paper"]
+        self.assertEqual(put("1.0.0", row)["releases"][0]["gives"], [row])
+        for version, given in (("1.1.0", changed), ("1.2.0", dict(changed, release=1))):
+            entry = put(version, given)
+            self.assertEqual([r["version"] for r in entry["releases"]], ["1.0.0"])
+            self.assertEqual(entry["last_failed"], version + ": offers release_not_raised paper")
+        entry = put("1.3.0", dict(changed, release=3))
+        self.assertEqual([r["gives"][0]["release"] for r in entry["releases"]], [2, 3])
+        self.assertIsNone(entry["last_failed"])
+        entry = put("1.4.0", dict(changed, release=3))
+        self.assertEqual(entry["releases"][-1]["version"], "1.4.0")
+
+    def test_only_a_data_release_names_what_it_gives(self):
+        self.api.add_release("alice/theme-x", "1.0.0", gives=[{"item": "x"}])
+        self.run_bot()
+        self.assertNotIn("gives", self.entries()["theme-x"]["releases"][0])
 
     def test_release_images_recheck_and_failed_update(self):
         full = "alice/theme-x"

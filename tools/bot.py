@@ -154,6 +154,18 @@ def fits(release, aop):
     return vtuple(release["aop_min"]) <= vtuple(aop) < vtuple(end)
 
 
+def not_raised(releases, gives):
+    """C73: the first item whose release is lower than the newest listed one, or the same with other bytes."""
+    newest = max(releases, key=lambda r: vtuple(r["version"]), default={})
+    before = {g["item"]: g for g in newest.get("gives", [])}
+    for row in gives:
+        last = before.get(row["item"])
+        if last and (row["release"] < last["release"]
+                     or (row["release"] == last["release"] and row["sha256"] != last["sha256"])):
+            return row["item"]
+    return None
+
+
 class Bot:
     def __init__(self, api, root, aop_latest, now, official_owners, refused_agents, aop_bin=None, ci=True):
         self.api, self.root, self.now, self.ci, self.aop_bin = api, root, now, ci, aop_bin
@@ -306,6 +318,11 @@ class Bot:
             self.list["entries"].append(entry)
         if entry["repo"] != full:
             return
+        gives = report.get("gives", []) if entry["kind"] == "data" else []
+        item = not_raised(entry["releases"], gives)
+        if item:
+            entry["last_failed"] = "%s: offers release_not_raised %s" % (report["version"], item)
+            return
         previous = next((r for r in entry["releases"] if r["version"] == report["version"]), None)
         row = {"version": report["version"], "aop_min": report["aop_min"],
                "aop_below": report["aop_below"], "broken_from": None, "url": url,
@@ -320,6 +337,8 @@ class Bot:
                 row["images"] = previous["images"]
         if "images" in report:
             row["images"] = report["images"]
+        if gives:
+            row["gives"] = gives
         if previous:
             entry["releases"].remove(previous)
         entry["releases"].append(row)

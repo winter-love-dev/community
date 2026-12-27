@@ -38,6 +38,10 @@ Review the entire image and confirm you have the right to share everything that 
 
 The tool flattens transparent pixels onto white, covers each rectangle in solid black and writes a new RGB PNG without the input metadata. Existing files are never overwritten. If the result exceeds 2 MiB, use a smaller capture. Inspect the public copy and its caption, then add the printed `images` entry to `aop-extension.json`. Attach only the public copy to the matching release. The tool never uploads it. The scanner refuses common embedded text, comments, EXIF and XMP. Its checks cannot verify consent or identify private details in visible pixels.
 
+## Data extensions
+
+An extension of the kind `data` holds no code. Its `offers.json` names each thing it gives, with a form and a release number. The bot writes what the checker read into the `gives` field of the release. Raise the release number of a thing whenever its content changes. A new version that changes the content under the same number, or lowers it, is not listed and the last passing version stays.
+
 ## Change a listed extension without a release
 
 The bot reads `aop-extension.json` again at every scan, from the default branch of the repository that holds the entry. The same file in any other repository changes nothing. A field that cannot be read keeps its last value, and its name appears in the entry's `listing_problem`.
