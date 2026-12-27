@@ -235,6 +235,12 @@ test("lines, shadows, ramps, pictures and shapes are layers of a style", async (
   assert.deepEqual(made.files.map((own) => own.path), ["design.json", "design.tokens.json", "pictures/pic.png"]);
 });
 
+test("a plain line is a box as thick as it is", async () => {
+  const line = node("LINE", [0, 90, 80, 0], { strokes: [paint(rgb(0, 0, 1))], strokeWeight: 2, strokeCap: "NONE" });
+  const [rule] = (await design(node("FRAME", [0, 0, 200, 100], { children: [line] }))).book.frames[0].children;
+  assert.deepEqual([rule.kind, rule.props, rule.box, rule.children], ["card", { background: "#0000ff" }, { x: 0, y: 88, w: 80, h: 2 }, undefined]);
+});
+
 test("texts of a fixed height stand in a box, and loose nodes get a frame", async () => {
   const held = words("Hi\u2028there", [0, 0, 80, 60], { textAutoResize: "TRUNCATE", textAlignVertical: "CENTER", name: "Note", opacity: 0.5 });
   const loose = words("Loose", [5, 5, 40, 20], { absoluteBoundingBox: { x: 105, y: 55, width: 40, height: 20 } });
@@ -290,4 +296,43 @@ test("the packed file opens with the usual tools", async () => {
   execFileSync("unzip", ["-tq", home + "/kit.zip"]);
   const read = JSON.parse(execFileSync("unzip", ["-p", home + "/kit.zip", "design.json"]));
   assert.equal(read.frames[0].name, "가게 🥐");
+});
+
+test("layers that stand by their place say which sides they keep to", async () => {
+  const held = (horizontal, vertical, more) => node("FRAME", [4, 4, 10, 10], { constraints: { horizontal, vertical }, children: [], ...more });
+  const plain = node("FRAME", [0, 0, 100, 40], { children: [held("MIN", "MIN"), held("MAX", "STRETCH"), held("CENTER", "SCALE")] });
+  const row = node("FRAME", [0, 50, 100, 40], { layoutMode: "HORIZONTAL", children: [held("MAX", "MAX"), held("MAX", "MIN", { layoutPositioning: "ABSOLUTE" })] });
+  const { frames } = (await design(node("FRAME", [0, 0, 200, 100], { children: [plain, row] }))).book;
+  const [first, second] = frames[0].children.map((own) => own.children.map((one) => one.pins));
+  assert.deepEqual(first, [undefined, { x: "end", y: "both" }, { x: "middle", y: "scale" }]);
+  assert.deepEqual(second, [undefined, { x: "end" }]);
+});
+
+test("a drawn mask over one colour is its shape in that colour", async () => {
+  const whole = (x, y) => ({ absoluteTransform: [[1, 0, x], [0, 1, y]] });
+  const data = "M 0 0 L 20 0 L 0 20 Z";
+  const mask = node("VECTOR", [10, 10, 20, 20], { ...whole(10, 10), isMask: true, fills: [paint(rgb(0, 0, 0))], fillGeometry: [{ windingRule: "NONZERO", data }] });
+  const icon = async (cover) => {
+    const made = await design(node("FRAME", [0, 0, 60, 60], { children: [mask, cover] }));
+    return { lost: made.book.lost.mask, text: JSON.stringify(made.book.frames[0].children), count: made.book.frames[0].children.length };
+  };
+  const red = { fills: [paint(rgb(1, 0, 0))] };
+  const over = await icon(node("RECTANGLE", [8, 8, 24, 24], { ...whole(8, 8), ...red }));
+  assert.deepEqual([over.lost, over.count, over.text.includes('"d":')], [undefined, 1, true]);
+  assert.equal((await icon(node("RECTANGLE", [8, 8, 10, 24], { ...whole(8, 8), ...red }))).lost, 1);
+});
+
+test("one variable that a file holds twice comes once", () => {
+  const more = { key: "same" };
+  const twice = [
+    variable("A1", "C1", "ink", "COLOR", { m1: rgb(0, 0, 0, 1) }, more),
+    variable("A2", "C1", "ink", "COLOR", { m1: rgb(0, 0, 0, 1) }, more),
+    variable("A3", "C1", "ink", "COLOR", { m1: to("A2") }),
+  ];
+  const { tokens, count } = toTokens({ collections: [collections[0]], variables: twice, left: [] });
+  const all = Object.entries(tokens).filter(([group]) => !group.startsWith("$")).flatMap(([group, own]) =>
+    Object.entries(own).map(([key, token]) => [`{${group}.${key}}`, token.$extensions.aop]));
+  assert.equal(count, 2);
+  assert.deepEqual(all.map(([, own]) => own.path), ["ink", "ink 2"]);
+  assert.equal(all[1][1].schemes.Value, all[0][0]);
 });

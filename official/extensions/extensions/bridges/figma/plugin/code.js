@@ -142,7 +142,7 @@ const round = (value) => Math.round(value * 1e4) / 1e4;
 
 // The letters of a text style, with what a bound variable says in place of the value it gives.
 function lettersOf(style, reference) {
-  const { family, style: cut } = style.fontName;
+  const { family = "Inter", style: cut = "Regular" } = style.fontName || {};
   const { lineHeight: line, letterSpacing: space } = style;
   const slanted = /italic|oblique/i;
   const own = {
@@ -164,9 +164,32 @@ function lettersOf(style, reference) {
   return own;
 }
 
-function toTokens({ collections, variables, left, styled = new Set(), texts = [] }) {
+// The first of each key, and which one stands for each of the others: a file can hold several releases of one library variable.
+function onceEach(all) {
+  const first = new Map();
+  const twins = new Map();
+  for (const one of all) {
+    const key = one.key || one.id;
+    if (first.has(key)) twins.set(one.id, first.get(key).id);
+    else first.set(key, one);
+  }
+  return { all: [...first.values()], one: (id) => twins.get(id) || id };
+}
+
+function toTokens({ collections, variables: every, left, styled = new Set(), texts: styles = [] }) {
   const lost = [...left];
-  const typeOf = typesOf(variables);
+  const { all: variables, one } = onceEach(every);
+  const { all: texts } = onceEach(styles);
+  const taken = new Set();
+  // Two may bear one name in a collection, such as a style of the file and one of a library.
+  const nameOf = (book, own) => {
+    const path = pathOf(own);
+    let name = path;
+    for (let at = 2; taken.has(book + "\n" + name); at += 1) name = path + " " + at;
+    taken.add(book + "\n" + name);
+    return name;
+  };
+  const typeOf = typesOf(every);
   const names = unique([...collections.map((collection) => collection.name), "Text styles"]);
   const places = new Map();
   const books = new Map();
@@ -187,7 +210,7 @@ function toTokens({ collections, variables, left, styled = new Set(), texts = []
       const said = variable.valuesByMode[modes[at].modeId];
       const value = said === undefined ? variable.valuesByMode[modes[0].modeId] : said;
       if (value === undefined) return null;
-      const cell = isAlias(value) ? places.has(value.id) && { to: value.id } : literal(type, value);
+      const cell = isAlias(value) ? places.has(one(value.id)) && { to: one(value.id) } : literal(type, value);
       if (cell === false || cell === null) return null;
       cells[schemes[at]] = cell;
     }
@@ -226,7 +249,7 @@ function toTokens({ collections, variables, left, styled = new Set(), texts = []
       own[scheme] = cell.to === undefined ? cell : "{" + places.get(cell.to) + "}";
     }
     const more = {
-      id: variable.key || variable.id, collection: name, path: pathOf(variable),
+      id: variable.key || variable.id, collection: name, path: nameOf(name, variable),
       tier: aliased ? "semantic" : "primitive", schemes: own,
     };
     if (variable.description) more.note = variable.description;
@@ -241,12 +264,12 @@ function toTokens({ collections, variables, left, styled = new Set(), texts = []
   if (texts.length > 0) {
     const name = names[collections.length];
     const reference = (id, types) =>
-      kept.has(id) && types.includes(typeOf(kept.get(id).variable)) ? "{" + places.get(id) + "}" : null;
+      kept.has(one(id)) && types.includes(typeOf(kept.get(one(id)).variable)) ? "{" + places.get(one(id)) + "}" : null;
     tokens.$extensions.aop.collections.push({ name, schemes: ["Default"], default: "Default" });
     tokens.text = {};
     texts.forEach((style, at) => {
       const value = lettersOf(style, reference);
-      const more = { id: style.key || style.id, collection: name, path: pathOf(style), tier: "semantic", schemes: { Default: value } };
+      const more = { id: style.key || style.id, collection: name, path: nameOf(name, style), tier: "semantic", schemes: { Default: value } };
       if (style.description) more.note = style.description;
       tokens.text["t" + (at + 1)] = { $type: "typography", $value: value, $extensions: { aop: more } };
     });
@@ -277,6 +300,33 @@ const linear = (value) => {
   return Math.round((own <= 0.04045 ? own / 12.92 : Math.pow((own + 0.055) / 1.055, 2.4)) * 1e6) / 1e6;
 };
 const seen = (all) => (Array.isArray(all) ? all.filter((one) => one.visible !== false) : []);
+
+const whereOf = ({ absoluteTransform: [[, , x], [, , y]], width, height }) => ({ x, y, r: x + width, b: y + height });
+
+// A drawn mask with one colour over all of it, which is how most icons are made, is the shape of the mask in that colour.
+function cutOut(mask, under) {
+  if (!DRAWN.has(mask.type) || mask.type === "LINE" || mask.maskType === "LUMINANCE" || !isPlain(mask)) return null;
+  const seenIn = (own) => own.filter((one) => one.visible !== false);
+  let [cover, ...more] = seenIn(under);
+  while (cover && !more.length && isPlain(cover) && (cover.type === "GROUP" || HOLDERS.has(cover.type) && !seen(cover.fills).length)) {
+    if (seen(cover.strokes).length || seen(cover.effects).length || !upright(cover)) return null;
+    [cover, ...more] = seenIn(cover.children);
+  }
+  if (!cover || more.length || !(cover.type === "RECTANGLE" || HOLDERS.has(cover.type) && !seenIn(cover.children).length)) return null;
+  const fills = seen(cover.fills);
+  if (!isPlain(cover) || !upright(cover) || fills.length !== 1 || fills[0].type !== "SOLID" || !isPlain({ blendMode: fills[0].blendMode })) return null;
+  if (seen(cover.strokes).length || seen(cover.effects).length) return null;
+  const [shape, colour] = [whereOf(mask), whereOf(cover)];
+  if (!upright(mask) || colour.x > shape.x + 0.5 || colour.y > shape.y + 0.5 || colour.r < shape.r - 0.5 || colour.b < shape.b - 0.5) return null;
+  // What shows is where the mask has paint: its inside, its line, or both.
+  const drawn = [...(seen(mask.fills).length ? mask.fillGeometry || [] : []), ...(seen(mask.strokes).length ? mask.strokeGeometry || [] : [])];
+  if (!drawn.length) return null;
+  return {
+    type: "VECTOR", name: mask.name, visible: true, width: mask.width, height: mask.height, relativeTransform: mask.relativeTransform,
+    constraints: mask.constraints, layoutPositioning: mask.layoutPositioning, fills, strokes: [], effects: [], fillGeometry: drawn,
+    real: cover, resolvedVariableModes: cover.resolvedVariableModes,
+  };
+}
 
 class Reader {
   constructor(api) {
@@ -320,7 +370,7 @@ class Reader {
     let color = own.color;
     if (isAlias(alias === undefined ? null : alias) && this.known.get(alias.id)) {
       try {
-        color = this.known.get(alias.id).resolveForConsumer(node).value;
+        color = this.known.get(alias.id).resolveForConsumer(node.real || node).value;
       } catch (error) {
         color = own.color;
       }
@@ -581,6 +631,13 @@ class Reader {
       let end = at + 1;
       while (end < all.length && !masks(all[end])) end += 1;
       const plain = (isCircle(mask) || HOLDERS.has(mask.type) || mask.type === "RECTANGLE") && upright(mask) && mask.maskType !== "LUMINANCE";
+      const cut = plain ? null : cutOut(mask, all.slice(at + 1, end));
+      if (cut !== null) {
+        const made = await this.layer(cut, base, flow, node);
+        if (made) out.push(made);
+        at = end - 1;
+        continue;
+      }
       if (!plain) this.lose("mask");
       const held = [];
       for (const one of all.slice(at + 1, end)) {
@@ -604,6 +661,18 @@ class Reader {
 
   // A component or an instance of one says which look it is.
   async layer(node, base, flow, up) {
+    const part = this.part;
+    try {
+      return await this.known_layer(node, base, flow, up);
+    } catch (error) {
+      if (error.message === "too_large") throw error;
+      this.part = part;
+      this.lose("unread");
+      return null;
+    }
+  }
+
+  async known_layer(node, base, flow, up) {
     const main = node.type === "COMPONENT" ? node : node.type === "INSTANCE" ? await node.getMainComponentAsync() : null;
     if (main === null) return this.plain(node, base, flow, up);
     this.meet(main);
@@ -625,7 +694,7 @@ class Reader {
   }
 
   // Every component that was met with all its looks; reading one may meet more. What they lose is told where they stand.
-  async components() {
+  async components(told = async () => {}) {
     const lost = this.lost;
     this.lost = {};
     const read = new Map();
@@ -634,16 +703,18 @@ class Reader {
       for (const { looks } of this.kinds.values()) {
         for (const node of looks.values()) {
           if (read.has(node.id)) continue;
+          if (read.size % 20 === 0) await told(read.size, [...this.kinds.values()].reduce((sum, one) => sum + one.looks.size, 0));
           more = true;
           this.modes = new Map(Object.entries(node.resolvedVariableModes || {}));
           const [x, y] = [node.relativeTransform[0][2], node.relativeTransform[1][2]];
           const layer = await this.layer(node, { x: -x, y: -y }, "row");
-          read.set(node.id, { id: node.id, choices: setOf(node) ? Object.entries(node.variantProperties || {}) : [], layer });
+          read.set(node.id, { id: node.id, choices: setOf(node) ? choicesOf(node) : [], layer });
         }
       }
     }
     this.lost = lost;
-    return [...this.kinds.values()].map(({ name, about, looks }) => ({ name, about, looks: [...looks.keys()].map((id) => read.get(id)) }));
+    const all = [...this.kinds.values()].map(({ name, about, looks }) => ({ name, about, looks: [...looks.keys()].map((id) => read.get(id)).filter((one) => one.layer) }));
+    return all.filter((one) => one.looks.length);
   }
 
   async plain(node, base, flow, up) {
@@ -651,6 +722,10 @@ class Reader {
     let one = null;
     if (node.type === "TEXT") {
       one = await this.text(node, box);
+    } else if (isRule(node)) {
+      const { color, found } = await this.ink(node, seen(node.strokes)[0]);
+      const background = found === null ? hex(color) : `var(${keyOf(found)}, ${hex(color)})`;
+      one = { kind: "card", props: { background }, box: { x: box.x, y: round(box.y - node.strokeWeight), w: box.w, h: node.strokeWeight } };
     } else if (DRAWN.has(node.type) && !isCircle(node)) {
       const drawn = this.outline(node);
       // A path is drawn from the corner of what holds it.
@@ -678,6 +753,8 @@ class Reader {
       one.away = true;
     }
     if (!flow || node.layoutPositioning === "ABSOLUTE") one.away = true;
+    const pins = one.away && upright(node) && up && HOLDERS.has(up.type) ? pinsOf(node) : null;
+    if (pins) one.pins = pins;
     const row = flow === "row";
     if (node.layoutGrow > 0) one.grow = node.layoutGrow;
     if (!row && (node.layoutSizingHorizontal === "FILL" || node.layoutAlign === "STRETCH")) one.whole = true;
@@ -720,8 +797,24 @@ function setOf(main) {
   }
 }
 
+// What a layer that stands by its place keeps to when what holds it gets larger; the left and the top go without saying.
+const PINS = { MAX: "end", STRETCH: "both", CENTER: "middle", SCALE: "scale" };
+function pinsOf(node) {
+  const { horizontal, vertical } = node.constraints || {};
+  const pins = {};
+  if (PINS[horizontal]) pins.x = PINS[horizontal];
+  if (PINS[vertical]) pins.y = PINS[vertical];
+  return Object.keys(pins).length ? pins : null;
+}
+
 const nameOf = (node) => (node.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
 const upright = ({ relativeTransform: [[a, c], [b, d]] }) => Math.abs(a - 1) + Math.abs(b) + Math.abs(c) + Math.abs(d - 1) < 1e-3;
+// A plain line is a box as thick as it is, which gets longer with what holds it. It stands on its place, not around it.
+const isPlain = (own) => (own.opacity === undefined || own.opacity === 1) && [undefined, "NORMAL", "PASS_THROUGH"].includes(own.blendMode);
+const isRule = (node) => node.type === "LINE" && upright(node) && isPlain(node) && node.strokeWeight > 0 && node.strokeCap === "NONE"
+  && !(node.dashPattern || []).length && !seen(node.effects).length
+  && seen(node.strokes).length === 1 && seen(node.strokes).every((one) => one.type === "SOLID" && isPlain(one));
+
 const boxOf = (node, base) => ({
   x: round(base.x + node.relativeTransform[0][2]), y: round(base.y + node.relativeTransform[1][2]),
   w: round(Math.max(node.width, 1)), h: round(Math.max(node.height, 1)),
@@ -800,7 +893,7 @@ async function toDesign(api, name, pages, told = async () => {}) {
     const own = await reader.frame(node, page);
     if (own !== null) made.push(own);
   }
-  const components = await reader.components();
+  const components = await reader.components((at, of) => told(at, of, true));
   const texts = await api.getLocalTextStylesAsync();
   for (const style of reader.styles.values()) {
     if (style && !texts.some((own) => own.id === style.id)) texts.push(style);
@@ -824,6 +917,15 @@ async function toDesign(api, name, pages, told = async () => {}) {
   for (const own of reader.pictures.values()) files.push({ path: "pictures/" + own.name, bytes: own.bytes });
   const left = Object.values(reader.lost).reduce((sum, one) => sum + one, 0);
   return { book, tokens, files, frames: frames.length, pictures: reader.pictures.size, components: components.length, count, lost: left };
+}
+
+// The tool refuses variantProperties when the set of the component has errors in it; its name says the same.
+function choicesOf(node) {
+  try {
+    return Object.entries(node.variantProperties || {});
+  } catch {
+    return node.name.split(",").map((one) => one.split("=").map((part) => part.trim())).filter((one) => one.length === 2);
+  }
 }
 
 const TOP = (node) => (node.parent && !["PAGE", "SECTION"].includes(node.parent.type) ? TOP(node.parent) : node);
@@ -853,8 +955,8 @@ async function run() {
         const text = JSON.stringify(made.tokens, null, 1) + "\n";
         return tell({ type: "variables", name: figma.root.name, text, count, collections, texts: made.texts, left });
       }
-      const step = async (at, of) => {
-        tell({ type: "step", at, of });
+      const step = async (at, of, part) => {
+        tell({ type: "step", at, of, part });
         await new Promise((done) => setTimeout(done, 0));
       };
       const api = {

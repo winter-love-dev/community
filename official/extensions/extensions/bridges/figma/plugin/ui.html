@@ -24,15 +24,17 @@
       title: "내 PC에 파일로 내보내기", about: "저장한 파일은 Aoper의 캔버스에서 파일 가져오기로 엽니다.", save: "파일로 저장",
       page: "이 페이지", selection: (n) => `선택한 것 ${n}개`, file: "파일 전체", variables: "변수와 글자 스타일만",
       step: (at, of) => `화면 ${of}개 중 ${at}번째를 읽는 중입니다.`,
+      part: (at, of) => `컴포넌트 ${of}개 중 ${at}개를 읽었습니다.`,
       design: (f, c, p, v) => `화면 ${f}개, 컴포넌트 ${c}개, 그림 ${p}개, 변수 ${v}개를 파일에 담았습니다.`, empty: "내보낼 화면이 없습니다.",
       lost: (n) => `그대로 옮기지 못한 모양 ${n}개`,
-      none: "이 파일에 변수와 글자 스타일이 없습니다.", done: (n, c, t) => `변수 ${n}개, 묶음 ${c}개, 글자 스타일 ${t}개를 파일에 담았습니다.`,
+      none: "이 파일에 변수와 글자 스타일이 없습니다.", done: (n, c, t) => `변수 ${n}개, 변수 그룹 ${c}개, 글자 스타일 ${t}개를 파일에 담았습니다.`,
       left: (n) => `옮기지 못한 항목 ${n}개`, failed: "저장하지 못했습니다.", too_large: "그림이 240MB를 넘습니다. 페이지나 선택한 것만 나눠 저장해 주세요.",
     },
     en: {
       title: "Export to a file on your computer", about: "Open the saved file with Import file on a canvas in Aoper.", save: "Save as a file",
       page: "This page", selection: (n) => `${n} selected`, file: "Whole file", variables: "Variables and text styles only",
       step: (at, of) => `Reading frame ${at} of ${of}.`,
+      part: (at, of) => `Read ${at} of ${of} components.`,
       design: (f, c, p, v) => `${f} frames, ${c} components, ${p} pictures and ${v} variables, in one file.`, empty: "There is no frame to export.",
       lost: (n) => `${n} looks that could not be kept as they are`,
       none: "This file has no variables or text styles.", done: (n, c, t) => `${n} variables in ${c} collections and ${t} text styles, in one file.`,
@@ -80,7 +82,7 @@
     }
     at("told").replaceChildren();
     if (got.type === "step") {
-      line("div", words.step(got.at, got.of), at("told"));
+      line("div", (got.part ? words.part : words.step)(got.at, got.of), at("told"));
       return;
     }
     at("save").disabled = false;
