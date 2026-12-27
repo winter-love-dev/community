@@ -82,6 +82,21 @@ python3 -m unittest discover tests
 python3 tools/bot.py validate --out .
 ```
 
+### Compare a signed scan with AWC observations
+
+For new signed scans, `state.json` keeps the release SHA-256 and the seven verdicts in order. It omits scanner diagnostics on success. The signed package format and existing list entries are unchanged. Older scan summaries remain useful as history. Run a fresh isolated scan to collect missing evidence.
+
+A reviewer can compare a scan with the v1 panel plan and the results from a trusted Linux host. Generate `plan.json` locally with `aopw extension describe … --json`. Use the host trial output for `observed.json` and obtain the expected daemon digest independently. The fixed review-page example uses `awc/aopw/verify_review_page.py`. The example covers just that package. Keep the inputs under reviewer control. A publisher-supplied file cannot establish that the host ran the tests.
+
+```sh
+python3 tools/awc_review.py out plan.json observed.json \
+  --tag review-page-v1.0.0 --host-sha256 "$DAEMON_SHA256"
+```
+
+Use the exact release tag from the scan. The command checks the signature against this checkout's publisher keys, matches the release identity and strict verdicts, then compares every declared trial with the observed outcome. Missing, stale, repeated or skipped results stop the comparison. It prints a summary and makes no changes to the list or publication policy.
+
+
+
 ## Scan configuration
 
 Set `AOP_REPO` to the repository that supplies the released Linux checker. Its latest stable release must have a version tag, one `aop-linux-x86_64.tar.gz` with a release SHA-256 digest, and one regular `aop` file at the archive root. Scheduled scans are skipped while `AOP_REPO` is unset. A manual scan without it, or any scan whose checker is missing, reports a failure. Neither case publishes a new list.

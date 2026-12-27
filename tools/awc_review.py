@@ -1,0 +1,91 @@
+"""Compare a signed scan with a reviewer's locally generated AWC plan and host observations."""
+import argparse
+import json
+from pathlib import Path
+import re
+
+import trust
+
+STAGES = ("manifest", "kind_rules", "hash", "rebuild", "malware", "vulnerabilities", "sandbox")
+BASE = {"strict_catalog": "ok", "install": "ok", "open": "ok", "refresh": "ok",
+        "reject_invalid_args": "bad_args", "deny_unapproved": "denied", "close": "ok",
+        "reject_stale": "unknown_instance", "disable": "not_enabled", "remove": "not_enabled"}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def read(path):
+    def unique(items):
+        obj = dict(items)
+        require(len(items) == len(obj), "duplicate field")
+        return obj
+
+    with path.open("rb") as source:
+        return json.load(source, object_pairs_hook=unique)
+
+
+def snapshot(report):
+    passed = bool(report["ok"] and report.get("complete"))
+    if passed and report.get("signature"):
+        return dict(ok=True, sha256=report["sha256"], stages=[
+            dict(stage=row["stage"], result=row["result"]) for row in report["stages"]
+        ])
+    return dict(ok=passed, stages=report["stages"][-1:])
+
+
+def compare(keys, listing, state, plan, proof, host, tag):
+    require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
+    require(plan["command"] == "aopw extension describe" and plan["exit"] == 0
+            and plan["stage"] == "author_description" and plan["template"] == proof["template"] == "26.12.27"
+            and type(plan["version"]) is int and type(proof["version"]) is int
+            and plan["version"] == proof["version"] == 1, "unsupported plan")
+    item = plan["listing"]
+    ident, version, digest = item["id"], item["version"], item["sha256"]
+    require(re.fullmatch("[a-f0-9]{64}", digest) and tag in ("v" + version, ident + "-v" + version),
+            "invalid digest or tag")
+    require(listing["author_keys"] == keys and item["kind"] == "panel", "unsupported catalog")
+    require(not any(row["id"] == ident for row in listing["removed"]), "removed package")
+    entry, = (e for e in listing["entries"] if e["id"] == ident)
+    release, = (r for r in entry["releases"] if r["version"] == version)
+    trust.verify(keys, entry, release)
+    require(all(entry[k] == item[k] for k in ("author", "repo", "kind"))
+            and all(release[k] == item[k] for k in ("sha256", "aop_min", "aop_below", "permissions")),
+            "plan differs from signed release")
+    scanned = state["checked"][entry["repo"]][tag]
+    require(scanned.get("ok") is True and scanned.get("sha256") == digest
+            and scanned["stages"] == [dict(stage=s, result="pass") for s in STAGES], "need a full signed scan")
+    catalog = proof.get("catalog", {})
+    require((proof["package"], proof["release"], proof["sha256"]) == (ident, version, digest)
+            and type(catalog.get("size")) is int and catalog["size"] == release["size"]
+            and all(catalog.get(k) == entry[k] for k in ("author", "repo"))
+            and catalog.get("stages") == dict.fromkeys(STAGES, "pass"), "host catalog mismatch")
+    trials = plan["trials"]
+    expected = {row["name"]: row["expected"] for row in trials}
+    require(BASE.items() <= expected.items() and len(trials) == len(expected)
+            and all(row["status"] == "unrun" for row in trials), "incomplete or altered trial plan")
+    require(proof["unrun"] == [] and proof["passed"] == expected, "different trial results")
+    return dict(id=ident, version=version, sha256=digest, host=host, stages=len(STAGES), trials=len(trials))
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("scan", type=Path, help="directory containing the scan's list.json and state.json")
+    cli.add_argument("plan", type=Path)
+    cli.add_argument("observed", type=Path)
+    cli.add_argument("--tag", required=True)
+    cli.add_argument("--host-sha256", required=True)
+    a = cli.parse_args()
+    try:
+        pins = read(Path(__file__).resolve().parents[1] / "publishers.json")
+        result = compare(pins["author_keys"], read(a.scan / "list.json"), read(a.scan / "state.json"),
+                         read(a.plan), read(a.observed), a.host_sha256, a.tag)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError):
+        cli.error("Could not match the signed scan, plan and observations. Check the tag, host and release.")
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

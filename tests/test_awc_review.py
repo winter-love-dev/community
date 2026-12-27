@@ -1,0 +1,91 @@
+"""A signed scan, an independently generated trial plan and a local host run."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import awc_review
+import bot
+import trust
+
+
+class ReviewTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        key = self.root / "owner"
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", key], check=True)
+        self.keys = {"sample": key.with_suffix(".pub").read_text().strip()}
+        identity = dict(author="sample", repo="sample/panel", kind="panel", id="panel")
+        release = dict(version="1.2.0", aop_min="0.1.0", aop_below="1.0.0", permissions=[],
+                       sha256="a" * 64, size=901)
+        self.host = "b" * 64
+        self.tag = "panel-v1.2.0"
+        steps = dict(strict_catalog="ok", install="ok", open="ok", refresh="ok",
+                     reject_invalid_args="bad_args", deny_unapproved="denied", close="ok",
+                     reject_stale="unknown_instance", disable="not_enabled", remove="not_enabled")
+        self.plan = dict(command="aopw extension describe", exit=0, stage="author_description",
+                         template="26.12.27", version=1, listing={**identity, **release},
+                         trials=[dict(name=k, status="unrun", expected=v) for k, v in steps.items()])
+        stages = ["manifest", "kind_rules", "hash", "rebuild", "malware", "vulnerabilities", "sandbox"]
+        self.proof = dict(template="26.12.27", version=1, package="panel", release="1.2.0", sha256="a" * 64,
+                          host=dict(sha256=self.host, system="Linux", arch="x86_64"),
+                          passed=steps, unrun=[], catalog=dict(author="sample", repo="sample/panel",
+                          size=901, stages=dict.fromkeys(stages, "pass")))
+        sig = subprocess.run(["ssh-keygen", "-Y", "sign", "-n", "aop-extension", "-f", key],
+                             input=trust.release_input(identity, release), capture_output=True, check=True)
+        self.report = {**release, "id": "panel", "signature": sig.stdout.decode(), "ok": True, "complete": True,
+                       "stages": [dict(stage=k, result="pass", detail="private-path") for k in stages]}
+        (self.root / "publishers.json").write_text(json.dumps(dict(author_keys=self.keys, legacy={})))
+        api = unittest.mock.Mock()
+        api.topic_repos.return_value = ["sample/panel"]
+        api.meta.return_value = identity
+        api.releases.return_value = [dict(tag=self.tag)]
+        self.scanner = bot.Bot(api, self.root, "0.2.0", 1, [], [])
+        with patch.object(self.scanner, "check_release", return_value=(self.report, "local")):
+            self.scanner.scan()
+        self.check = self.scanner.state["checked"]["sample/panel"][self.tag]
+
+    def verify(self):
+        return awc_review.compare(self.keys, self.scanner.list, self.scanner.state, self.plan,
+                                  self.proof, self.host, self.tag)
+
+    def test_signed_scan_keeps_the_verdicts_and_no_diagnostics(self):
+        self.assertEqual(len(self.check["stages"]), 7)
+        self.assertNotIn("private-path", json.dumps(self.check))
+        result = self.verify()
+        self.assertEqual(result["sha256"], self.report["sha256"])
+        self.assertEqual(result["trials"], 10)
+        self.assertNotIn("signature", result)
+        self.assertNotIn("approved", result)
+
+    def test_mismatched_or_legacy_records_cannot_stand_in_for_new_evidence(self):
+        for record, key, bad in [
+            (self.check, "sha256", "c" * 64), (self.check, "stages", self.check["stages"][-1:]),
+            (self.check, "stages", self.check["stages"][::-1]), (self.check, "ok", False),
+            (self.proof["catalog"], "size", 902), (self.proof["catalog"], "repo", "other/panel"),
+            (self.proof["catalog"]["stages"], "malware", "skip"), (self.proof, "template", "older"),
+            (self.proof, "host", dict(sha256="d" * 64)), (self.proof, "release", "1.0.0"),
+            (self.proof, "unrun", ["remove"]), (self.proof["passed"], "deny_unapproved", "ok"),
+            (self.plan, "trials", []), (self.plan, "trials", self.plan["trials"] * 2),
+            (self.plan["trials"][0], "status", "passed"), (self.plan["listing"], "id", "other"),
+            (self.scanner.entry("panel")["releases"][0], "signature", "invalid"),
+        ]:
+            with self.subTest(field=key, value=bad):
+                saved = record[key]
+                record[key] = bad
+                with self.assertRaises(ValueError):
+                    self.verify()
+                record[key] = saved
+
+    def test_no_duplicate_json_keys(self):
+        path = self.root / "report.json"
+        path.write_text('{"stages":{"hash":"skip","hash":"pass"}}')
+        with self.assertRaises(ValueError):
+            awc_review.read(path)

@@ -9,6 +9,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import trust
+import awc_review
 import pictures
 import json
 import os
@@ -221,8 +222,7 @@ class Bot:
         if signature:
             if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
                     or any(report.get(k) != manifest[k] for k in ("id","version","permissions","aop_min","aop_below"))
-                    or [s["stage"] for s in report["stages"]] !=
-                    ["manifest","kind_rules","hash","rebuild","malware","vulnerabilities","sandbox"]
+                    or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
                     or any(s["result"] != "pass" for s in report["stages"])):
                 report["ok"] = report["complete"] = False
             report.update(signature=signature, platforms=manifest.get("platforms", []),
@@ -283,7 +283,7 @@ class Bot:
                     report = {"ok": False, "stages": [{"stage": "release", "result": "check_failed"}]}
                     url = None
                 report.setdefault("version", tag.rsplit("v", 1)[-1])
-                seen[tag] = {"ok": bool(report["ok"] and report.get("complete")), "stages": report["stages"][-1:]}
+                seen[tag] = awc_review.snapshot(report)
                 self.record(full, meta, report, url, release.get("published", self.now))
 
     def record(self, full, meta, report, url, published=None):
