@@ -3,6 +3,12 @@
 The project's own aop extensions.
 Runner adapters for real agents live here, not in aoper-wip (owner 12/12).
 
+## Runner sources
+
+The [Claude adapter](extensions/runners/claude/LICENSE) and [Codex adapter](extensions/runners/codex/LICENSE) are licensed under Apache-2.0. This applies to the adapter source in each directory. The programs they invoke have their own terms.
+
+Before tagging a runner, match the version in its `release.json` to the output path in [aop-extension.json](aop-extension.json). Run `python3 tools/pack.py` here, then `python3 -m unittest discover tests` from the repository root. Commit the matching files together before creating the release tag. The checker reads build instructions from the tag itself. Updating the default branch cannot change an earlier tag.
+
 ## Layout
 - `extensions/runners/<runner>/` — agent contract `v<major>.md` (template agent.md), generated `harness.json`,
   `release.json` (id, version, aop range, permissions), and for claude a `crate/` with the code harness and its tests.

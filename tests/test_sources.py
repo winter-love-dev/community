@@ -50,6 +50,31 @@ class Sources(unittest.TestCase):
             self.assertEqual(Path(row.directory(ROOT)), ROOT / folder)
             self.assertTrue((ROOT / folder / "aop-extension.json").is_file())
 
+    def test_each_official_runner_has_build_instructions_before_tagging(self):
+        root = ROOT / "official/extensions"
+        sources = self.bot.metadata(self.official)
+        adapters = [item for item in sources if item["kind"] == "runner_adapter"]
+        built = set()
+        for path in (root / "extensions/runners").glob("*/release.json"):
+            row = json.loads(path.read_text())
+            key = row["id"]
+            with self.subTest(adapter=key):
+                self.assertNotIn(key, built)
+                built.add(key)
+                matching = [item for item in adapters if item["id"] == key]
+                self.assertEqual(len(matching), 1, f"missing or repeated build entry for {key}")
+                meta = matching[0]
+                self.assertEqual(Path(meta.directory(ROOT)), root)
+                self.assertEqual(row["repo"], self.official)
+                self.assertEqual(row["kind"], meta["kind"])
+                self.assertEqual(meta["build"], "python3 tools/pack.py")
+                self.assertEqual(meta["output"], f"dist/{key}-{row['version']}.aopx")
+                if key in {"runner-claude", "runner-codex"}:
+                    self.assertEqual(meta["license"], "Apache-2.0")
+                    self.assertIn("Apache License", (path.parent / "LICENSE").read_text())
+        self.assertTrue({"runner-claude", "runner-codex"} <= built)
+        self.assertEqual(built, {item["id"] for item in adapters})
+
     def test_no_path_or_symlink_alias(self):
         with self.assertRaises(ValueError):
             bot.GitHub(sources={self.official: ["official/../other"]})

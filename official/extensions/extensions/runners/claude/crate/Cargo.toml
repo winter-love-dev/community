@@ -4,6 +4,7 @@ version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+license = "Apache-2.0"
 
 [dependencies]
 aop_host_api = { path = "../../../../../aoper-wip/aop/core/host/api" }
