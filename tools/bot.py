@@ -1,10 +1,10 @@
-"""The list bot (EXT-CATALOG-01 C14, C21, C23-C25). Run by .github/workflows/scan.yml; no person approves anything.
+"""The list bot (EXT-CATALOG-01 C14, C21, C23-C25). A maintainer runs it by hand (README, "Run a scan").
 
-  python3 tools/bot.py scan --out out/        # read-only job: find, check, re-check, hand off; writes out/list.json
+  python3 tools/bot.py scan --out out/        # read-only: find, check, re-check, hand off; writes out/list.json
                                               # and out/comments.json, never touches the network with write rights
 
-The publish job only validates out/list.json and commits it, and posts out/comments.json on this repository's
-takeover issues. Authors' build commands run in the scan job, which has no write token."""
+Publishing is a separate step: validate out/, commit the list, and post out/comments.json on this repository's
+takeover issues. Authors' build commands run during the scan, so scan with a read-only token."""
 import argparse
 import hashlib
 from pathlib import Path
