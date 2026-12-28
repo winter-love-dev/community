@@ -205,3 +205,48 @@ the package SHA-256. It holds the package, its catalog signature, a Git
 source archive of the checked tag and a receipt with both hashes and the
 commit. A failed write or a conflicting copy stops that release from being
 listed. Keep the signing machine and its keys separate from the build process.
+
+## Sign the published list
+
+Use a trusted full checkout on the owner's PC after the list commit has
+reached `main`. Keep the private keys there. Never give a signing key to the
+scan job. From the repository root, review the proposed serial, blocks,
+immutable list URL and SHA-256, then sign and inspect the change.
+
+```sh
+git pull --ff-only origin main
+python3 tools/head.py prepare
+python3 tools/head.py sign
+git status --short
+cat head.json
+git add -- head.json
+git commit -s -m "Sign the published community list" -- head.json
+git push origin HEAD:main
+python3 tools/head.py verify
+```
+
+The default signing key is `~/.ssh/aoper-list`. The command signs the compact
+UTF-8 text with `ssh-keygen -Y sign -n aop-list`, checks the signature against
+its public key file and writes only `head.json`. Use `--public PATH` twice
+to trust both the primary and spare public keys during rotation.
+If main advances before the push, fetch the new state and generate a fresh
+head against it. Never force a push or reset the serial. Enable the app's
+trusted keys only after the first head is reachable and verified.
+
+For a detached signature, use a shell that preserves bytes. The following
+commands run on the owner's PC. Keep the temporary files outside this repo.
+
+```sh
+work=$(mktemp -d)
+python3 tools/head.py prepare > "$work/input"
+ssh-keygen -Y sign -n aop-list -f ~/.ssh/aoper-list < "$work/input" > "$work/input.sig"
+python3 tools/head.py seal --signature "$work/input.sig"
+```
+
+For an urgent block, add `--add-blocks /path/to/blocks.json` to both
+`prepare` and `sign` (or `seal`). The file is an array such as
+`[{"id":"sample","reason":"Security report"}]`. To target one release,
+include both `version` and `sha256` in the same row. This keeps the previous
+list, earlier blocks and forwarding address and only raises the serial and
+appends the new blocks. A normal update can set `--moved https://…/head.json`
+to announce the next address. Use the same signing keys at the destination.
