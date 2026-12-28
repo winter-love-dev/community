@@ -190,3 +190,16 @@ Each entry records GitHub's numeric `owner_id` and `repo_id`. The scanner checks
 ### Public names and package information
 
 The strict checker lists public settings, points, commands, automations and places in `names`. Keep these names throughout a major version. A command cannot change from reading to changing data under the same name. The scanner checks the version order even when GitHub returns a newer release first. It copies the checked package's `about.json` into the format 2 release as `about` when present. A repository's current description cannot replace the tagged package's declaration.
+
+## Keep copies of accepted releases
+
+The default scan archive is
+`~/.local/share/aoper-community/archive`. Set `--archive /path/to/archive` to
+stage copies outside this checkout. Before discarding the scan machine,
+verify the hashes and copy the new directories into private, persistent
+storage. Keep earlier backups out of reach of the build process.
+Each signed release that passes the strict checks gets a directory named by
+the package SHA-256. It holds the package, its catalog signature, a Git
+source archive of the checked tag and a receipt with both hashes and the
+commit. A failed write or a conflicting copy stops that release from being
+listed. Keep the signing machine and its keys separate from the build process.

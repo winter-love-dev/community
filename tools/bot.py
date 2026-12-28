@@ -11,6 +11,7 @@ from pathlib import Path
 import trust
 import release_format
 import identity
+import retention
 import declarations
 import awc_review
 import listing
@@ -223,7 +224,8 @@ def not_raised(releases, gives):
 
 
 class Bot:
-    def __init__(self, api, root, aop_latest, now, official_owners, refused_agents, aop_bin=None, ci=True):
+    def __init__(self, api, root, aop_latest, now, official_owners, refused_agents, aop_bin=None, ci=True, archive=None):
+        self.archive = archive
         self.api, self.root, self.now, self.ci, self.aop_bin = api, root, now, ci, aop_bin
         self.list = load(os.path.join(root, "list.json"), {"entries": [], "removed": [], "official_owners": [],
                                                             "aop_latest": "0.0.0"})
@@ -292,6 +294,9 @@ class Bot:
                                     "https://github.com/" + full + ".git",source], check=True, timeout=120,
                                    env={"PATH":os.environ["PATH"],"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"})
                     subprocess.run(["git","-C",source,"rev-parse","--verify","refs/tags/"+release["tag"]],check=True)
+                if self.archive and signature:
+                    checkout = source
+                    commit = retention.tagged(checkout, release["tag"])
                 if isinstance(meta, Source):
                     source = meta.directory(source)
                 command += ["--source", source, "--tag", release["tag"]]
@@ -309,27 +314,33 @@ class Bot:
                 check_opening(dest, report, None if takeover else entry)
             if release and not proc.returncode and report.get("ok") and report.get("complete"):
                 declarations.check(package, report, entry)
-        if signature:
-            if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
-                    or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
-                    or any(s["result"] != "pass" for s in report["stages"])):
+            if signature:
+                if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
+                        or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
+                        or any(s["result"] != "pass" for s in report["stages"])):
+                    report["ok"] = report["complete"] = False
+                report.update(signature=signature, platforms=manifest.get("platforms", []),
+                              notes=[line[:200] for line in release.get("body", "").splitlines() if line.strip()][:10])
+            if unknown and report.get("ok"):
                 report["ok"] = report["complete"] = False
-            report.update(signature=signature, platforms=manifest.get("platforms", []),
-                          notes=[line[:200] for line in release.get("body", "").splitlines() if line.strip()][:10])
-        if unknown and report.get("ok"):
-            report["ok"] = report["complete"] = False
-            report["stages"].append({"stage": "pack", "result": "pack_unknown_item", "detail": ",".join(unknown)})
-        if recheck and report.get("ok"):
-            report["complete"] = all(s["result"] == "pass" for s in report["stages"]
-                                     if s["stage"] not in ("rebuild", "vulnerabilities"))
-        report.pop("images", None)
-        if release and "images" in meta and report.get("ok") and report.get("complete"):
-            try:
-                report["images"] = pictures.collect(full, release, meta["images"], self.api.picture)
-            except (ValueError, OSError) as error:
-                report["ok"] = report["complete"] = False
-                result = str(error) if str(error).startswith("image") else "image_unavailable"
-                report["stages"].append({"stage": "images", "result": result, "detail": ""})
+                report["stages"].append({"stage": "pack", "result": "pack_unknown_item", "detail": ",".join(unknown)})
+            if recheck and report.get("ok"):
+                report["complete"] = all(s["result"] == "pass" for s in report["stages"]
+                                         if s["stage"] not in ("rebuild", "vulnerabilities"))
+            report.pop("images", None)
+            if release and "images" in meta and report.get("ok") and report.get("complete"):
+                try:
+                    report["images"] = pictures.collect(full, release, meta["images"], self.api.picture)
+                except (ValueError, OSError) as error:
+                    report["ok"] = report["complete"] = False
+                    result = str(error) if str(error).startswith("image") else "image_unavailable"
+                    report["stages"].append({"stage": "images", "result": result, "detail": ""})
+            if self.archive and signature and report.get("ok") and report.get("complete"):
+                try:
+                    retention.keep(self.archive, full, release["tag"], checkout, commit,
+                                   Path(dest), digest, signature)
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    raise ValueError("retention_failed") from error
         return report, url
 
     def pack_unknown(self, path):
@@ -375,7 +386,7 @@ class Bot:
                 try:
                     report, url = self.check_release(full, meta, release)
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
-                    known = ("identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
+                    known = ("retention_failed", "identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
                              "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
                              "missing_public_names", "public_name_removed", "public_effect_changed")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
@@ -729,6 +740,8 @@ def main(argv=None):
     parser.add_argument("--out", default="out")
     parser.add_argument("--aop-latest", default="0.0.0")
     parser.add_argument("--aop", help="aop binary of --aop-latest")
+    parser.add_argument("--archive", type=Path, default=Path.home()/".local/share/aoper-community/archive",
+                        help="private, persistent storage for passed signed files and tagged source")
     parser.add_argument("--list-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     args = parser.parse_args(argv)
     if args.command == "validate":
@@ -741,7 +754,7 @@ def main(argv=None):
     if any(name.split("/")[0] not in config["official_owners"] for name in sources):
         raise ValueError("invalid_official_owner")
     bot = Bot(GitHub(os.environ.get("GITHUB_TOKEN"), sources), args.root, args.aop_latest, int(time.time()),
-              config["official_owners"], config["refused_agents"], aop_bin=args.aop)
+              config["official_owners"], config["refused_agents"], aop_bin=args.aop, archive=args.archive)
     bot.apply_removed()
     bot.scan()
     bot.authors()
