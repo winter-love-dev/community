@@ -37,10 +37,17 @@ Check this repository out next to `aoper-wip` (`../aoper-wip`).
     python3 tools/pack.py                                                                          # dist/ + catalog.json
 
 ## Release
+
+Build from a clean checkout of the intended release commit. Set `ID` and `VERSION` from the selected `release.json`. Run the checker in a disposable environment with the sandbox daemon running, current malware definitions and OSV access. Keep signing keys outside the build environment.
+
+    tag="${ID}-v${VERSION}"
+    package="dist/${ID}-${VERSION}.aopx"
     python3 tools/pack.py
-    gh release create runner-claude-v2.0.0 dist/runner-claude-2.0.0.aopx -R winter-love-dev/community
-    gh release create runner-codex-v0.1.0 dist/runner-codex-0.1.0.aopx -R winter-love-dev/community
-    git add catalog.json && git commit -m "catalog" && git push
+    aop extension check "$package" --source . --tag "$tag" --strict --json
+
+Require a complete pass. Run the [repository checks](../../README.md) before publishing. Confirm the release tag points to the tested commit and contains the matching build declaration. Use a new version for corrected sources and leave published tags in place.
+
+Sign the release input on the publisher's own machine with the registered key. Attach both the package and its matching `.aopx.sig` to the same release. Verify the downloaded files with the [catalog scan](../../README.md#run-a-scan). For a key renewal, see [checking existing attachments](../../README.md#check-release-attachments-after-renewal).
 
 ## Install (on the PC, in aoper-wip)
     ./aopw sandbox up

@@ -103,6 +103,17 @@ python3 tools/bot.py validate --root proposal --out proposal
 
 Review both JSON files together. Only the approved account key and its existing signatures should change. Apply both files in the same reviewed change. If the list changes first, start over with a new request. Missing, mismatched and stale proofs must be resolved before merging. Sign future release assets with the accepted key.
 
+### Check release attachments after renewal
+
+An existing release may still have a detached signature made with an earlier key. The bot checks the attached `.aopx.sig` against the current key. It reports `signature_missing` for a missing attachment and `bad_signature` for one that fails verification. Download the original package from its listed URL. From a trusted checkout of the renewed catalog, export the matching signature to a separate directory for review.
+
+```sh
+review=$(mktemp -d)
+python3 tools/restore_signature.py "$TAG" "$PACKAGE" --out "$review"
+```
+
+The tool accepts one current holder's listed release matching the tag and filename. It verifies the catalog signature, package size, SHA-256 and signed manifest fields. It writes only a new `.aopx.sig` file and cannot upload, replace or approve anything. Keep the original attachment for comparison. After any approved repair, download both files again and rerun the full scan. A signature cannot repair missing build instructions or an unreproducible tag.
+
 ## Catalog checks
 
 The [catalog bot](tools/bot.py) checks releases and maintains the list. [listing.py](tools/listing.py) holds the rules for the author fields above. There is no hosted CI. Run these checks from the repository root before pushing a change to `tools/`, `tests/`, `official/` or a root JSON file. They need Python 3 and `ssh-keygen`.
