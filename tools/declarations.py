@@ -19,6 +19,43 @@ def names_of(row):
     return set(names)
 
 
+def host_name(host):
+    if not isinstance(host, str) or len(host) > 253:
+        return False
+    parts = host.removeprefix("*.").split(".")
+    return all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", part) for part in parts)
+
+
+def translated(texts):
+    return (isinstance(texts, dict) and 1 <= len(texts) <= 32
+            and all(isinstance(language, str) and re.fullmatch(r"[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", language)
+                    and isinstance(text, str) and text.strip() and len(text.encode()) <= 256
+                    and not re.search(r"[\x00-\x1f\x7f-\x9f]", text)
+                    for language, text in texts.items()))
+
+
+def check_sends(row):
+    """EXT-CATALOG-01 C84, EXT-ABOUT-01 B12. Keep the checker's actual translations."""
+    items = row.get("sends", [])
+    if not isinstance(items, list) or len(items) > 32:
+        raise ValueError("bad_sends")
+    hosts = []
+    for item in items:
+        if (not isinstance(item, dict) or set(item) != {"host", "what", "why"}
+                or not host_name(item["host"]) or item["host"] in hosts
+                or not translated(item["what"]) or not translated(item["why"])
+                or item["what"].keys() != item["why"].keys()):
+            raise ValueError("bad_sends")
+        hosts.append(item["host"])
+    if release_format.version(row) == 2 or "about" in row:
+        about = row.get("about", {})
+        sends = about.get("sends", {}) if isinstance(about, dict) else None
+        declared = sends.get("rows", []) if isinstance(sends, dict) else None
+        if (not isinstance(declared, list) or not all(isinstance(item, dict) for item in declared)
+                or hosts != [item.get("name") for item in declared]):
+            raise ValueError("sends_mismatch")
+
+
 def declaration(package, report):
     report.pop("about", None)
     if release_format.version(package) == 1:
@@ -59,6 +96,10 @@ def check_names(old, new):
 
 def check(package, report, entry):
     declaration(package, report)
+    if release_format.version(package) == 1 and "about.json" in package.get("files", {}):
+        check_sends(dict(report, about=json.loads(package["files"]["about.json"])))
+    else:
+        check_sends(report)
     names_of(report)
     current = tuple(map(int, report["version"].split(".")))
     for old in listing.files(entry) if entry else []:

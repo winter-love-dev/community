@@ -388,6 +388,7 @@ class Bot:
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
                     known = ("retention_failed", "identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
                              "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
+                             "bad_sends", "sends_mismatch",
                              "missing_public_names", "public_name_removed", "public_effect_changed")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
                     report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
@@ -435,7 +436,7 @@ class Bot:
                 row["images"] = previous["images"]
             if "languages" in previous:
                 row["languages"] = previous["languages"]
-        for field in ("names", "about"):
+        for field in ("names", "about", "sends"):
             if field in report:
                 row[field] = report[field]
             elif previous and previous["sha256"] == row["sha256"] and field in previous:
@@ -526,6 +527,13 @@ class Bot:
                     entry["last_failed"] = release["version"] + ": recheck hash mismatch"
                     continue
                 if report["ok"] and report.get("complete"):
+                    if "sends" in report:
+                        try:
+                            declarations.check_sends(dict(release, sends=report["sends"]))
+                        except ValueError as error:
+                            entry["last_failed"] = release["version"] + ": recheck " + str(error)
+                            continue
+                        release["sends"] = report["sends"]
                     release["checked_with"].append(self.aop_latest)
                 else:
                     release["broken_from"] = self.aop_latest
@@ -691,6 +699,7 @@ def validate_release(repo, release):
     assert release["url"].startswith("https://github.com/" + repo + "/releases/download/")
     assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
     pictures.validate(repo, release)
+    declarations.check_sends(release)
     terms = release_format.terms(release)
     if "format" in terms and "aop_below" in release:
         raise ValueError("bad_format")
