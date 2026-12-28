@@ -11,6 +11,7 @@ from pathlib import Path
 import trust
 import release_format
 import identity
+import declarations
 import awc_review
 import listing
 import pictures
@@ -306,6 +307,8 @@ class Bot:
             if (release and not recheck and meta["kind"] == "panel" and not proc.returncode
                     and report.get("ok") and report.get("complete")):
                 check_opening(dest, report, None if takeover else entry)
+            if release and not proc.returncode and report.get("ok") and report.get("complete"):
+                declarations.check(package, report, entry)
         if signature:
             if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
                     or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
@@ -373,7 +376,8 @@ class Bot:
                     report, url = self.check_release(full, meta, release)
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
                     known = ("identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
-                             "bad_format", "manifest_mismatch")
+                             "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
+                             "missing_public_names", "public_name_removed", "public_effect_changed")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
                     report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
                     url = None
@@ -420,6 +424,11 @@ class Bot:
                 row["images"] = previous["images"]
             if "languages" in previous:
                 row["languages"] = previous["languages"]
+        for field in ("names", "about"):
+            if field in report:
+                row[field] = report[field]
+            elif previous and previous["sha256"] == row["sha256"] and field in previous:
+                row[field] = previous[field]
         if "languages" in report:
             row["languages"] = report["languages"]
         if entry["kind"] == "panel" and (report.get("opening", {}).get("en") or report.get("opening", {}).get("addon")):
@@ -691,6 +700,16 @@ def validate(path, root="."):
     for entry in data["entries"]:
         assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
         listing.validate(entry, validate_release)
+        for group in listing.groups(entry):
+            before = None
+            for row in sorted(group["releases"], key=lambda r: vtuple(r["version"])):
+                if release_format.version(row) == 2 and ("names" not in row
+                        or group["kind"] in declarations.REQUIRED and "about" not in row):
+                    raise ValueError("missing_declarations")
+                declarations.names_of(row)
+                if before:
+                    declarations.check_names(before, row)
+                before = row
         if pins and not identity.numbers(entry):
             raise ValueError("missing_github_identity")
     if any(("version" in r) != ("sha256" in r) for r in data["removed"]):

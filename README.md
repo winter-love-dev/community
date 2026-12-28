@@ -186,3 +186,7 @@ New IDs must start with a lowercase letter. Use lowercase letters, digits and si
 ### GitHub identity
 
 Each entry records GitHub's numeric `owner_id` and `repo_id`. The scanner checks both the repository number and the current name. A failed lookup or a different account or repository stops automatic changes to that entry and records the reason in `last_failed`. A rename with both numbers intact updates the name. Earlier signed releases keep the repository name they were signed for in `earlier`. A new holder needs the existing handover process.
+
+### Public names and package information
+
+The strict checker lists public settings, points, commands, automations and places in `names`. Keep these names throughout a major version. A command cannot change from reading to changing data under the same name. The scanner checks the version order even when GitHub returns a newer release first. It copies the checked package's `about.json` into the format 2 release as `about` when present. A repository's current description cannot replace the tagged package's declaration.
