@@ -328,6 +328,13 @@ function cutOut(mask, under) {
   };
 }
 
+// What the letters of a text are where nothing says so.
+const USUAL = {
+  "font-family": undefined, "font-size": undefined, "font-weight": undefined, "line-height": undefined, "font-style": "normal",
+  "letter-spacing": "0px", "text-transform": "none", "text-decoration": "none", color: undefined,
+};
+const MOST_RUNS = 256;
+
 class Reader {
   constructor(api) {
     this.api = api;
@@ -531,40 +538,27 @@ class Reader {
     return { style: JSON.stringify(style) };
   }
 
-  async text(node, box) {
-    const empty = !node.characters;
-    if (empty && !this.part) return null;
-    const parts = empty ? [node] : node.getStyledTextSegments([
-      "fontName", "fontSize", "lineHeight", "letterSpacing", "textCase", "textDecoration", "fills", "textStyleId", "listOptions",
-    ]);
-    const most = parts.reduce((best, one) => (one.end - one.start > best.end - best.start ? one : best));
-    if (parts.length > 1) this.lose("letters");
-    if (parts.some((one) => one.listOptions && one.listOptions.type !== "NONE")) this.lose("list");
-    const own = lettersOf(most, () => null);
-    const size = most.fontSize;
-    let line = own.lineHeight;
+  // The words of a segment as they look, with the variables and the text style they have.
+  async wording(node, own, alone) {
+    const letters = lettersOf(own, () => null);
+    const size = own.fontSize;
+    let line = letters.lineHeight;
     if (typeof line === "number") line = px(line * size);
     if (line === undefined) {
-      const count = Math.max(1, Math.round(node.height / (size * 1.21)));
-      line = px(node.textAutoResize === "WIDTH_AND_HEIGHT" || node.textAutoResize === "HEIGHT" ? node.height / count : size * 1.21);
+      const grows = alone && ["WIDTH_AND_HEIGHT", "HEIGHT"].includes(node.textAutoResize);
+      line = px(grows ? node.height / Math.max(1, Math.round(node.height / (size * 1.21))) : size * 1.21);
     }
-    const props = {
-      text: node.characters.replace(/[\u2028\u2029]/g, "\n") || " ",
-      "font-family": own.fontFamily, "font-size": own.fontSize, "font-weight": String(own.fontWeight), "line-height": line,
-    };
-    if (own.fontStyle) props["font-style"] = own.fontStyle;
-    if (own.letterSpacing) props["letter-spacing"] = own.letterSpacing;
-    if (own.textTransform) props["text-transform"] = own.textTransform;
-    if (own.textDecoration) props["text-decoration"] = own.textDecoration;
-    if (empty) props.hidden = "true";
-    const align = { CENTER: "center", RIGHT: "right", JUSTIFIED: "justify" }[node.textAlignHorizontal];
-    if (align) props["text-align"] = align;
-    if (typeof most.textStyleId === "string" && most.textStyleId) {
-      if (!this.styles.has(most.textStyleId)) this.styles.set(most.textStyleId, await this.api.getStyleByIdAsync(most.textStyleId));
-      const style = this.styles.get(most.textStyleId);
+    const props = { "font-family": letters.fontFamily, "font-size": letters.fontSize, "font-weight": String(letters.fontWeight), "line-height": line };
+    if (letters.fontStyle) props["font-style"] = letters.fontStyle;
+    if (letters.letterSpacing) props["letter-spacing"] = letters.letterSpacing;
+    if (letters.textTransform) props["text-transform"] = letters.textTransform;
+    if (letters.textDecoration) props["text-decoration"] = letters.textDecoration;
+    if (typeof own.textStyleId === "string" && own.textStyleId) {
+      if (!this.styles.has(own.textStyleId)) this.styles.set(own.textStyleId, await this.api.getStyleByIdAsync(own.textStyleId));
+      const style = this.styles.get(own.textStyleId);
       if (style) props.font = `var(${keyOf(style)}, none)`;
     }
-    const paints = seen(most.fills);
+    const paints = seen(own.fills);
     const paint = paints[paints.length - 1];
     props.color = "#00000000";
     if (paint && (paint.type === "SOLID" || RAMPS[paint.type])) {
@@ -576,6 +570,41 @@ class Reader {
     } else if (paint) {
       this.lose("fill");
     }
+    return props;
+  }
+
+  async text(node, box) {
+    const empty = !node.characters;
+    if (empty && !this.part) return null;
+    const parts = empty ? [node] : node.getStyledTextSegments([
+      "fontName", "fontSize", "lineHeight", "letterSpacing", "textCase", "textDecoration", "fills", "textStyleId", "listOptions",
+    ]);
+    const most = parts.reduce((best, one) => (one.end - one.start > best.end - best.start ? one : best));
+    if (parts.some((one) => one.listOptions && one.listOptions.type !== "NONE")) this.lose("list");
+    const alone = parts.length === 1;
+    const plain = (words) => words.replace(/[\u2028\u2029]/g, "\n");
+    const props = Object.assign({ text: plain(node.characters) || " " }, await this.wording(node, most, alone));
+    const runs = [];
+    for (const one of alone ? [] : parts) {
+      const own = one === most ? props : await this.wording(node, one, false);
+      const run = { words: plain(node.characters.slice(one.start, one.end)) };
+      // Beside a text style the words without one say all they have.
+      const bare = props.font !== undefined && own.font === undefined;
+      for (const name of ["font", ...Object.keys(USUAL)]) {
+        const value = own[name] === undefined ? USUAL[name] : own[name];
+        const same = value === (props[name] === undefined ? USUAL[name] : props[name]);
+        if (value !== undefined && (!same || bare && name !== "color")) run[name] = value;
+      }
+      const last = runs[runs.length - 1];
+      const look = ({ words, ...rest }) => JSON.stringify(rest);
+      if (last && look(last) === look(run)) last.words += run.words;
+      else runs.push(run);
+    }
+    if (runs.length > MOST_RUNS) this.lose("letters");
+    else if (runs.length > 1) props.runs = JSON.stringify(runs);
+    if (empty) props.hidden = "true";
+    const align = { CENTER: "center", RIGHT: "right", JUSTIFIED: "justify" }[node.textAlignHorizontal];
+    if (align) props["text-align"] = align;
     if (seen(node.strokes).length) this.lose("stroke");
     if (seen(node.effects).length) this.lose("effect");
     const one = { kind: "text", props, box, wide: node.textAutoResize !== "WIDTH_AND_HEIGHT" };
@@ -597,6 +626,32 @@ class Reader {
     return out.d ? out : null;
   }
 
+  // A combined shape with the shapes in it, or null when one of them is more than an outline.
+  combined(node) {
+    const combine = (node.booleanOperation || "").toLowerCase();
+    if (!["union", "subtract", "intersect", "exclude"].includes(combine)) return null;
+    const children = [];
+    for (const one of node.children || []) {
+      if (seen(one.strokes).length) return null;
+      let own = null;
+      if (one.type === "BOOLEAN_OPERATION") {
+        own = this.combined(one);
+      } else if (DRAWN.has(one.type) && one.type !== "LINE" || one.type === "RECTANGLE") {
+        const all = one.fillGeometry || [];
+        const rules = new Set(all.map((part) => part.windingRule));
+        const d = all.map((part) => part.data).join(" ");
+        if (d && rules.size === 1) own = { kind: "path", props: rules.has("EVENODD") ? { d, "fill-rule": "evenodd" } : { d } };
+      }
+      if (own === null) return null;
+      own.name = nameOf(one);
+      if (one.visible === false) own.props.hidden = "true";
+      const to = within(one.relativeTransform, node.relativeTransform);
+      if (to.some((value, at) => Math.abs(value - [1, 0, 0, 1, 0, 0][at]) > 1e-5)) own.props.transform = `matrix(${to.join(", ")})`;
+      children.push(own);
+    }
+    return children.length > 1 ? { kind: "group", props: { combine }, children } : null;
+  }
+
   async flow(node) {
     const row = node.layoutMode === "HORIZONTAL";
     if (!row && node.layoutMode !== "VERTICAL" || node.layoutWrap === "WRAP" || node.itemSpacing < 0) return {};
@@ -610,7 +665,9 @@ class Reader {
     if (sides.some((side) => side > 0)) {
       const own = names.map((name) => (node.boundVariables || {})[name]);
       const even = isAlias(own[0] || null) && own.every((one) => isAlias(one || null) && one.id === own[0].id);
-      props.padding = even ? await this.bound(node, "paddingTop", px(sides[0])) : sides.map(px).join(" ");
+      const each = [];
+      for (const [at, name] of names.entries()) each.push(await this.bound(node, name, px(sides[at])));
+      props.padding = even ? each[0] : each.join(" ");
     }
     return { flow: props["flex-direction"], props };
   }
@@ -638,10 +695,9 @@ class Reader {
         at = end - 1;
         continue;
       }
-      if (!plain) this.lose("mask");
       const held = [];
       for (const one of all.slice(at + 1, end)) {
-        const made = await this.layer(one, base, plain ? undefined : flow, node);
+        const made = await this.layer(one, base, undefined, node);
         if (made) held.push(made);
       }
       if (plain) {
@@ -652,7 +708,12 @@ class Reader {
         if (corners) props["border-radius"] = corners;
         out.push({ kind: "card", name: nameOf(mask), props, box: boxOf(mask, base), away: true, children: held });
       } else {
-        out.push(...held);
+        const shape = held.length ? await this.layer(mask, base, undefined, node) : null;
+        const box = boxOf(mask, base);
+        const way = mask.maskType === "LUMINANCE" ? "luminance" : "alpha";
+        const under = { kind: "card", name: nameOf(node), props: {}, box, away: true, mask: way, children: held };
+        if (shape !== null) out.push({ kind: "card", name: nameOf(mask), props: {}, box, away: true, children: [shape, under] });
+        else out.push(...held);
       }
       at = end - 1;
     }
@@ -727,9 +788,14 @@ class Reader {
       const background = found === null ? hex(color) : `var(${keyOf(found)}, ${hex(color)})`;
       one = { kind: "card", props: { background }, box: { x: box.x, y: round(box.y - node.strokeWeight), w: box.w, h: node.strokeWeight } };
     } else if (DRAWN.has(node.type) && !isCircle(node)) {
-      const drawn = this.outline(node);
+      const whole = node.type === "BOOLEAN_OPERATION" ? this.combined(node) : null;
+      const outline = whole || this.outline(node);
+      const drawn = whole || outline && { kind: "path", props: outline };
       // A path is drawn from the corner of what holds it.
-      if (drawn) one = { kind: "card", props: {}, box, children: [{ kind: "path", props: Object.assign(drawn, await this.look(node)) }] };
+      if (drawn) {
+        Object.assign(drawn.props, await this.look(node));
+        one = { kind: "card", props: {}, box, children: [drawn] };
+      }
     } else if (node.type === "GROUP") {
       one = { kind: "card", props: await this.look(node), box, children: await this.inside(node, base) };
     } else if (HOLDERS.has(node.type)) {
@@ -808,6 +874,12 @@ function pinsOf(node) {
 }
 
 const nameOf = (node) => (node.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+// The way from one node to another that stands beside or around it in the same frame.
+function within([[a, c, e], [b, d, f]], [[p, r, t], [q, s, u]]) {
+  const whole = p * s - q * r || 1;
+  const turn = (x, y) => [(s * x - r * y) / whole, (p * y - q * x) / whole];
+  return [...turn(a, b), ...turn(c, d), ...turn(e - t, f - u)].map((value) => Math.round(value * 1e5) / 1e5 + 0);
+}
 const upright = ({ relativeTransform: [[a, c], [b, d]] }) => Math.abs(a - 1) + Math.abs(b) + Math.abs(c) + Math.abs(d - 1) < 1e-3;
 // A plain line is a box as thick as it is, which gets longer with what holds it. It stands on its place, not around it.
 const isPlain = (own) => (own.opacity === undefined || own.opacity === 1) && [undefined, "NORMAL", "PASS_THROUGH"].includes(own.blendMode);

@@ -320,7 +320,51 @@ test("a drawn mask over one colour is its shape in that colour", async () => {
   const red = { fills: [paint(rgb(1, 0, 0))] };
   const over = await icon(node("RECTANGLE", [8, 8, 24, 24], { ...whole(8, 8), ...red }));
   assert.deepEqual([over.lost, over.count, over.text.includes('"d":')], [undefined, 1, true]);
-  assert.equal((await icon(node("RECTANGLE", [8, 8, 10, 24], { ...whole(8, 8), ...red }))).lost, 1);
+  const part = await icon(node("RECTANGLE", [8, 8, 10, 24], { ...whole(8, 8), ...red }));
+  assert.deepEqual([part.lost, part.count], [undefined, 1]);
+  const [holder] = JSON.parse(part.text);
+  const [shape, under] = holder.children;
+  assert.deepEqual([holder.box, shape.mask, under.mask, under.children.length], [{ x: 10, y: 10, w: 20, h: 20 }, undefined, "alpha", 1]);
+  assert.equal(shape.children[0].props.d, data);
+});
+
+test("a mask by its light is told as one", async () => {
+  const mask = node("ELLIPSE", [0, 0, 20, 20], { isMask: true, maskType: "LUMINANCE", fills: [paint(rgb(1, 1, 1))] });
+  const { frames, lost } = (await design(node("FRAME", [0, 0, 60, 60], { children: [mask, node("RECTANGLE", [0, 0, 30, 30])] }))).book;
+  assert.deepEqual([frames[0].children[0].children[1].mask, lost], ["luminance", {}]);
+});
+
+test("words of one text keep the look each has", async () => {
+  const look = (more) => ({ fontName: { family: "Inter", style: "Regular" }, fontSize: 14, lineHeight: { unit: "PIXELS", value: 20 },
+    letterSpacing: { unit: "PIXELS", value: 0 }, textCase: "ORIGINAL", textDecoration: "NONE", fills: [paint(rgb(0, 0, 0))], ...more });
+  const large = look({ fontSize: 24, textDecoration: "UNDERLINE", fills: [paint(rgb(1, 0, 0))] });
+  const text = words("Orders today", [0, 0, 100, 30], { getStyledTextSegments: () => [
+    { start: 0, end: 3, characters: "Ord", ...look() }, { start: 3, end: 7, characters: "ers ", ...look() }, { start: 7, end: 12, characters: "today", ...large },
+  ] });
+  const { frames, lost } = (await design(node("FRAME", [0, 0, 200, 100], { children: [text] }))).book;
+  const { runs, "font-size": size } = frames[0].children[0].props;
+  assert.deepEqual([size, lost], ["24px", {}]);
+  assert.deepEqual(JSON.parse(runs), [
+    { words: "Orders ", "font-size": "14px", "text-decoration": "none", color: "#000000" }, { words: "today" },
+  ]);
+});
+
+test("a combined shape keeps the shapes in it", async () => {
+  const square = (x, more) => node("RECTANGLE", [x, 5, 20, 20], { name: "Square", fillGeometry: [{ windingRule: "NONZERO", data: "M0 0H20V20H0Z" }], ...more });
+  const cut = (children) => node("BOOLEAN_OPERATION", [10, 5, 30, 20], { booleanOperation: "SUBTRACT", children, fills: [paint(rgb(1, 0, 0))],
+    fillGeometry: [{ windingRule: "NONZERO", data: "M0 0H10V20H0Z" }] });
+  const read = async (own) => (await design(node("FRAME", [0, 0, 60, 60], { children: [own] }))).book.frames[0].children[0].children[0];
+  const own = await read(cut([square(10), square(20)]));
+  assert.deepEqual([own.kind, own.props.combine, "d" in own.props, "style" in own.props], ["group", "subtract", false, true]);
+  assert.deepEqual(own.children.map((one) => [one.kind, one.name, one.props.transform]), [["path", "Square", undefined], ["path", "Square", "matrix(1, 0, 0, 1, 10, 0)"]]);
+  const lined = await read(cut([square(10, { strokes: [paint(rgb(0, 0, 0))] }), square(20)]));
+  assert.deepEqual([lined.kind, lined.props.d], ["path", "M0 0H10V20H0Z"]);
+});
+
+test("a padding names the variable of each side", async () => {
+  const { frames } = (await design(node("FRAME", [0, 0, 60, 60], { layoutMode: "HORIZONTAL", children: [],
+    paddingTop: 4, paddingRight: 8, paddingBottom: 4, paddingLeft: 8, boundVariables: { paddingRight: to("V2"), paddingLeft: to("V2") } }))).book;
+  assert.match(frames[0].props.padding, /^4px var\([^)]*, 8px\) 4px var\([^)]*, 8px\)$/);
 });
 
 test("one variable that a file holds twice comes once", () => {
