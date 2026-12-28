@@ -64,6 +64,24 @@ class OpeningTest(unittest.TestCase):
         self.assertFalse(checked("1.1.0", guide()))
         self.assertTrue(checked("1.2.0", guide()))
 
+    def test_a_translated_guide_fallback_does_not_add_a_package_language(self):
+        b = bot.Bot(None, self.temp.name, "0.0.2", 1, [], [])
+        meta = {"id": "board", "kind": "panel"}
+        report = dict(version="1.0.0", ok=True, complete=True, aop_min="0.0.1", aop_below="1.0.0",
+                      sha256="a"*64, size=1200, permissions=[], opening=guide(point()), languages=["en", "ja"])
+        url = "https://example.org/board"
+        b.record("alice/board", meta, report, url)
+        def first():
+            return next(r for r in b.entry("board")["releases"] if r["version"] == report["version"])
+        self.assertEqual(first()["languages"], ["en", "ja"])
+        del report["languages"]
+        b.record("alice/board", meta, report, url)
+        self.assertEqual(first()["languages"], ["en", "ja"])
+        report.update(version="1.0.1", sha256="b"*64, languages=["en"])
+        b.record("alice/board", meta, report, url)
+        self.assertEqual(first()["languages"], ["en"])
+        self.assertNotIn("languages", b.entry("board"))
+
     def test_guide_only_on_the_release_it_was_checked_against(self):
         b = bot.Bot(None, self.temp.name, "0.0.2", 1, [], [])
         meta = {"id": "board", "kind": "panel"}

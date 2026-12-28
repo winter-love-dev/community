@@ -395,6 +395,10 @@ class Bot:
             row["checked_with"] = list(dict.fromkeys(previous["checked_with"] + row["checked_with"]))
             if "images" in previous:
                 row["images"] = previous["images"]
+            if "languages" in previous:
+                row["languages"] = previous["languages"]
+        if "languages" in report:
+            row["languages"] = report["languages"]
         if entry["kind"] == "panel" and (report.get("opening", {}).get("en") or report.get("opening", {}).get("addon")):
             row["opening"] = report["opening"]
         if "images" in report:
