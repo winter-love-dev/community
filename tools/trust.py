@@ -7,11 +7,14 @@ import subprocess
 import tempfile
 
 import listing
+import release_format
 
 
 def release_input(entry, release):
-    values = ["aop-extension/v1", entry["repo"], entry["id"], entry["kind"]]
-    values.extend(release[k] for k in ("version", "aop_min", "aop_below", "sha256", "size", "permissions"))
+    fmt = release_format.version(release)
+    fields = release_format.V2 if fmt == 2 else release_format.V1
+    values = [f"aop-extension/v{fmt}", entry["repo"], entry["id"], entry["kind"]]
+    values.extend(release[k] for k in fields)
     return json.dumps(values, ensure_ascii=False, separators=(",", ":")).encode()
 
 

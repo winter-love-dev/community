@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 import trust
+import release_format
 
 
 def restore(keys, entries, tag, package, out):
@@ -22,8 +23,8 @@ def restore(keys, entries, tag, package, out):
     digest = hashlib.sha256(data).hexdigest()
     if digest != row["sha256"] or len(data) != row["size"]:
         raise ValueError("release file differs from the catalog")
-    manifest = json.loads(data)["manifest"]
-    actual = dict(manifest, sha256=digest, size=len(data))
+    actual = release_format.signed_file(json.loads(data), digest, len(data))
+    manifest = actual
     if (manifest["author"] != entry["author"]
             or trust.release_input(manifest, actual) != trust.release_input(entry, row)):
         raise ValueError("signed fields differ from the release manifest")

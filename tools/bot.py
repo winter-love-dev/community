@@ -9,6 +9,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import trust
+import release_format
 import awc_review
 import listing
 import pictures
@@ -200,8 +201,8 @@ def check_opening(package, report, entry):
 
 
 def fits(release, aop):
-    end = release.get("broken_from") or release["aop_below"]
-    return vtuple(release["aop_min"]) <= vtuple(aop) < vtuple(end)
+    end = release.get("broken_from") or release.get("aop_below")
+    return vtuple(release["aop_min"]) <= vtuple(aop) and (not end or vtuple(aop) < vtuple(end))
 
 
 def not_raised(releases, gives):
@@ -246,6 +247,11 @@ class Bot:
         entry = self.entry(meta["id"])
         if entry and entry["repo"] != full and not takeover:
             return {"ok": False, "stages": [{"stage": "manifest", "result": "id_taken", "detail": entry["repo"]}]}, url
+        if not entry and not recheck:
+            conflict = release_format.conflict(self.list, meta["id"], full)
+            if conflict:
+                result, detail = conflict
+                return {"ok": False, "stages": [{"stage": "manifest", "result": result, "detail": detail}]}, url
         if meta.get("agent") in self.refused_agents:
             return {"ok": False, "stages": [{"stage": "manifest", "result": "agent_refused", "detail": meta["agent"]}]}, url
         with tempfile.TemporaryDirectory() as work:
@@ -253,8 +259,10 @@ class Bot:
             self.api.download(url, dest)
             digest = hashlib.sha256(Path(dest).read_bytes()).hexdigest()
             signature = None
+            if release:
+                package = awc_review.read(Path(dest))
+                manifest = release_format.signed_file(package, digest, os.stat(dest).st_size)
             if release and "author_keys" in self.list:
-                manifest = json.loads(Path(dest).read_bytes())["manifest"]
                 owner = full.split("/")[0]
                 if (manifest["repo"] != full or manifest["author"] != owner or manifest["id"] != meta["id"]
                         or manifest["kind"] != meta["kind"] or meta.get("version", manifest["version"]) != manifest["version"]
@@ -266,8 +274,7 @@ class Bot:
                     raise ValueError("signature_missing")
                 self.api.download(signature_url, signature_file)
                 signature = signature_file.read_text()
-                trust.verify(self.list["author_keys"], manifest, dict(manifest, sha256=digest,
-                             size=os.stat(dest).st_size, signature=signature))
+                trust.verify(self.list["author_keys"], manifest, dict(manifest, signature=signature))
             command = [self.aop_bin or "aop", "extension", "check", dest, "--json", "--sha256", digest] + ([] if recheck else ["--strict"])
             if not recheck:
                 source = self.api.source(full)
@@ -288,12 +295,14 @@ class Bot:
                 report = json.loads(proc.stdout)
             except ValueError:
                 report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+            if (release and report.get("ok") and report.get("complete")
+                    and (signature or manifest["format"] == 2 or release_format.version(report) == 2)):
+                release_format.confirm(manifest, report)
             if (release and not recheck and meta["kind"] == "panel" and not proc.returncode
                     and report.get("ok") and report.get("complete")):
                 check_opening(dest, report, None if takeover else entry)
         if signature:
             if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
-                    or any(report.get(k) != manifest[k] for k in ("id","version","permissions","aop_min","aop_below"))
                     or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
                     or any(s["result"] != "pass" for s in report["stages"])):
                 report["ok"] = report["complete"] = False
@@ -353,7 +362,8 @@ class Bot:
                 try:
                     report, url = self.check_release(full, meta, release)
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
-                    known = ("identity_mismatch", "signature_missing", "bad_signature", "invalid_source")
+                    known = ("identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
+                             "bad_format", "manifest_mismatch")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
                     report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
                     url = None
@@ -385,7 +395,7 @@ class Bot:
             return
         previous = next((r for r in entry["releases"] if r["version"] == report["version"]), None)
         row = {"version": report["version"], "aop_min": report["aop_min"],
-               "aop_below": report["aop_below"], "broken_from": None, "url": url,
+               **release_format.terms(report), "broken_from": None, "url": url,
                "sha256": report["sha256"], "size": report["size"],
                "permissions": report["permissions"], "signature": report.get("signature"),
                "platforms": report.get("platforms", []), "notes": report.get("notes", []),
@@ -636,8 +646,13 @@ def validate_release(repo, release):
     assert release["url"].startswith("https://github.com/" + repo + "/releases/download/")
     assert re.match(r"^[0-9a-f]{64}$", release["sha256"])
     pictures.validate(repo, release)
-    for field in ("version", "aop_min", "aop_below"):
-        assert SEMVER.match(release[field])
+    terms = release_format.terms(release)
+    if "format" in terms and "aop_below" in release:
+        raise ValueError("bad_format")
+    for field in ("version", "aop_min", "aop_below", "broken_from"):
+        if field in ("version", "aop_min") or release.get(field) is not None:
+            if not SEMVER.fullmatch(release[field]):
+                raise ValueError("bad_range")
 
 
 def validate(path, root="."):

@@ -170,3 +170,15 @@ If the list on `main` changed after the scan started, scan again instead of merg
 Each published scan adds one line to `downloads.jsonl`. The `at` field is the scan time in Unix seconds. The `totals` object maps extension IDs to cumulative file downloads, including updates. An absent ID means there was no complete reading. The list keeps the last known count in that case. Do not treat a missing reading as zero or infer traffic before the first sample.
 
 Only paths in the trusted `catalog_sources` configuration can add official build roots. Community packages keep `aop-extension.json` at the repository root.
+
+### Two release formats
+
+Packages without a top-level `format` still use the original signature and the range from `aop_min` up to, but excluding, `aop_below`. For format 2 put `"format": 2` next to `manifest`. Include `api`, `needs`, `licence` and `policy` in the manifest and omit `aop_below`. Use an empty list for no required features. The strict checker decides which API, features, licences and policy edition are current. The bot compares its answer with the downloaded file and copies those fields into each release. A newer app stays in range until a failed recheck records `broken_from`.
+
+Use the `aop-extension` SSH namespace for both formats. Sign the compact UTF-8 JSON array with no trailing newline. For format 2 the order is
+
+```text
+["aop-extension/v2",repo,id,kind,version,format,api,needs,aop_min,sha256,size,permissions,licence,policy]
+```
+
+New IDs must start with a lowercase letter. Use lowercase letters, digits and single hyphens, up to 40 characters. The strict checker reserves built-in names. The bot also checks names that look alike across repositories, including names already added during the scan.

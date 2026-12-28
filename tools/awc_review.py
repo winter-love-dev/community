@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 import trust
+import release_format
 
 STAGES = ("manifest", "kind_rules", "hash", "rebuild", "malware", "vulnerabilities", "sandbox")
 BASE = {"strict_catalog": "ok", "install": "ok", "open": "ok", "refresh": "ok",
@@ -52,7 +53,8 @@ def compare(keys, listing, state, plan, proof, host, tag):
     release, = (r for r in entry["releases"] if r["version"] == version)
     trust.verify(keys, entry, release)
     require(all(entry[k] == item[k] for k in ("author", "repo", "kind"))
-            and all(release[k] == item[k] for k in ("sha256", "aop_min", "aop_below", "permissions")),
+            and release_format.terms(item) == release_format.terms(release)
+            and all(release[k] == item[k] for k in ("sha256", "aop_min", "permissions")),
             "plan differs from signed release")
     scanned = state["checked"][entry["repo"]][tag]
     require(scanned.get("ok") is True and scanned.get("sha256") == digest
