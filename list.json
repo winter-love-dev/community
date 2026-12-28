@@ -16,6 +16,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "operator",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -45,6 +46,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -61,6 +63,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "operator-brief",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -87,6 +90,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -103,6 +107,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "operator-checks",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -129,6 +134,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -145,6 +151,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "operator-triage",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -194,6 +201,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -210,6 +218,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "엄격 작업 방식 (AWC)",
+   "owner_id": 26156815,
    "recommends": [],
    "releases": [
     {
@@ -226,6 +235,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -242,6 +252,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "Rust 고침 레시피",
+   "owner_id": 26156815,
    "recommends": [],
    "releases": [
     {
@@ -258,6 +269,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -274,6 +286,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "claude 러너",
+   "owner_id": 26156815,
    "recommends": [],
    "releases": [
     {
@@ -354,6 +367,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -370,6 +384,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "codex 러너",
+   "owner_id": 26156815,
    "recommends": [],
    "releases": [
     {
@@ -429,6 +444,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -445,6 +461,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "산타",
+   "owner_id": 26156815,
    "recommends": [],
    "releases": [
     {
@@ -503,6 +520,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -519,6 +537,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-github",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -547,6 +566,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -563,6 +583,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-github-activity",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -591,6 +612,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -607,6 +629,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-google",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -633,6 +656,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -649,6 +673,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-jira",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -675,6 +700,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -691,6 +717,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-linear",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -717,6 +744,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -733,6 +761,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-slack",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -759,6 +788,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0
@@ -775,6 +805,7 @@
    "likes": 0,
    "maintainers": [],
    "name": "source-slack-history",
+   "owner_id": 26156815,
    "releases": [
     {
      "aop_below": "0.1.0",
@@ -801,6 +832,7 @@
     }
    ],
    "repo": "winter-love-dev/community",
+   "repo_id": 1504312912,
    "surfaces": [],
    "tier": "official",
    "updated_at": 0

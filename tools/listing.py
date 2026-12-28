@@ -182,6 +182,9 @@ def move(entry, repo, tier):
     past = sum(group["downloads"] for group in earlier)
     earlier.append({"repo": entry["repo"], "author": entry["author"], "releases": entry["releases"],
                     "downloads": max(entry["downloads"] - past, 0)})
+    for field in ("owner_id", "repo_id"):
+        if field in entry:
+            earlier[-1][field] = entry.pop(field)
     entry["maintainers"].append(entry["repo"])
     back = next((group for group in earlier if group["repo"] == repo), None)
     if back:

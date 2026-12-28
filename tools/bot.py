@@ -10,6 +10,7 @@ import hashlib
 from pathlib import Path
 import trust
 import release_format
+import identity
 import awc_review
 import listing
 import pictures
@@ -87,6 +88,9 @@ class GitHub:
 
     def repo(self, full):
         return self.get("repos/" + full)
+
+    def by_number(self, number):
+        return self.get(f"repositories/{number}")
 
     def meta(self, full):
         rows = []
@@ -233,6 +237,7 @@ class Bot:
         self.comments = []
         self.new_issues = []
         self.locks = []
+        self.registry = identity.Registry(api)
 
     def entry(self, ident):
         return next((e for e in self.list["entries"] if e["id"] == ident), None)
@@ -347,9 +352,14 @@ class Bot:
                 and not {"homepage", "link"}.intersection(m)]
 
     def scan(self):
+        self.registry.reconcile(self.list["entries"], self.tier)
         removed = listing.whole(self.list["removed"]) | {e["id"] for e in self.list["entries"]
                                                          if listing.state_of(e) == "deleted"}
         for full in self.api.topic_repos():
+            try:
+                ids = self.registry.register(full)
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
             metas = self.metadata(full)
             seen = self.state["checked"].setdefault(full, {})
             for release in self.api.releases(full):
@@ -370,6 +380,9 @@ class Bot:
                 report.setdefault("version", tag.rsplit("v", 1)[-1])
                 seen[tag] = awc_review.snapshot(report)
                 self.record(full, meta, report, url, release.get("published", self.now))
+                added = self.entry(meta["id"])
+                if added and added["repo"] == full and not identity.numbers(added):
+                    added.update(ids)
 
     def record(self, full, meta, report, url, published=None):
         entry = self.entry(meta["id"])
@@ -426,6 +439,8 @@ class Bot:
         """C64 to C68: what each author's own file says now. A file that is gone changes nothing."""
         stops = [r for r in self.list["removed"] if r.get("by") == "author"]
         for entry in self.list["entries"]:
+            if entry["repo"] in self.registry.blocked:
+                continue
             meta = next((m for m in self.metadata(entry["repo"]) if m["id"] == entry["id"]), None)
             if meta is None:
                 continue
@@ -439,6 +454,8 @@ class Bot:
     def popularity(self, list_repo):
         """C26: downloads from GitHub's own counts, 👍/👎 from the entry's feedback issue; nothing else is read."""
         for entry in self.list["entries"]:
+            if entry["repo"] in self.registry.blocked:
+                continue
             counts = {}
             for release in self.api.releases(entry["repo"]) if self.api.repo(entry["repo"]) else []:
                 counts.update(release.get("downloads", {}))
@@ -461,6 +478,8 @@ class Bot:
         """C28: keep only recommended ids that are listed and not removed, at most 20."""
         listed = {e["id"] for e in self.list["entries"] if listing.state_of(e) == "listed"}
         for entry in self.list["entries"]:
+            if entry["repo"] in self.registry.blocked:
+                continue
             meta = next((m for m in self.metadata(entry["repo"]) if m["id"] == entry["id"]), {})
             entry["recommends"] = [i for i in meta.get("recommends", []) if i in listed and i != entry["id"]][:20]
 
@@ -472,6 +491,8 @@ class Bot:
         if vtuple(self.aop_latest) < vtuple(self.list["aop_latest"]):
             return
         for entry in self.list["entries"]:
+            if entry["repo"] in self.registry.blocked:
+                continue
             meta = {"id": entry["id"], "kind": entry["kind"], "build": "-", "output": "-", "license": "-"}
             for release in entry["releases"]:
                 if not fits(release, self.aop_latest) or self.aop_latest in release["checked_with"]:
@@ -564,6 +585,9 @@ class Bot:
     def move(self, entry, repo):
         """C24, C66: gives the id to `repo` once it holds a passing release and its own file names the id."""
         try:
+            ids = self.registry.register(repo)
+            if identity.numbers(entry) and not ids:
+                return False
             meta = next((m for m in self.metadata(repo) if m["id"] == entry["id"]), None)
             releases = self.api.releases(repo) if meta else []
         except (OSError, ValueError, KeyError):
@@ -581,6 +605,7 @@ class Bot:
         if not passing:
             return False
         listing.move(entry, repo, self.tier(repo))
+        entry.update(ids)
         seen = self.state["checked"].setdefault(repo, {})
         for report, url, release in passing:
             seen[release["tag"]] = awc_review.snapshot(report)
@@ -666,6 +691,8 @@ def validate(path, root="."):
     for entry in data["entries"]:
         assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
         listing.validate(entry, validate_release)
+        if pins and not identity.numbers(entry):
+            raise ValueError("missing_github_identity")
     if any(("version" in r) != ("sha256" in r) for r in data["removed"]):
         raise ValueError("a removal names both a version and its hash, or neither")
     stops = {(r["id"], r["version"], r["sha256"]) for r in data["removed"] if r.get("by") == "author"}

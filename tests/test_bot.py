@@ -28,13 +28,17 @@ class FakeApi:
     def __init__(self, root):
         self.root, self.repos, self.issues, self.list_issues = root, {}, {}, []
         self.reaction_counts = {}
+        self.account_ids = {}
 
     def add_release(self, full, version, aop_min="1.0.0", aop_below="2.0.0", ident="theme-x", marker="", kind="theme", gives=()):
         path = os.path.join(self.root, "src", full)
         if full not in self.repos:
             os.makedirs(path)
             git(path, "init", "-q")
-            self.repos[full] = {"archived": False, "releases": []}
+            login = full.split("/")[0]
+            owner_id = self.account_ids.setdefault(login, len(self.account_ids) + 1)
+            self.repos[full] = dict(archived=False, releases=[], full_name=full, private=False,
+                                    id=len(self.repos) + 1, owner=dict(login=login, id=owner_id))
             meta = {"id": ident, "kind": kind, "build": BUILD, "output": "dist/{id}-{version}.aopx",
                     "license": "MIT"}
             json.dump(meta, open(os.path.join(path, "aop-extension.json"), "w"))

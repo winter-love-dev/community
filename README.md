@@ -182,3 +182,7 @@ Use the `aop-extension` SSH namespace for both formats. Sign the compact UTF-8 J
 ```
 
 New IDs must start with a lowercase letter. Use lowercase letters, digits and single hyphens, up to 40 characters. The strict checker reserves built-in names. The bot also checks names that look alike across repositories, including names already added during the scan.
+
+### GitHub identity
+
+Each entry records GitHub's numeric `owner_id` and `repo_id`. The scanner checks both the repository number and the current name. A failed lookup or a different account or repository stops automatic changes to that entry and records the reason in `last_failed`. A rename with both numbers intact updates the name. Earlier signed releases keep the repository name they were signed for in `earlier`. A new holder needs the existing handover process.

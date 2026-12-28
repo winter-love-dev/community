@@ -45,6 +45,7 @@ class ReviewTest(unittest.TestCase):
         (self.root / "publishers.json").write_text(json.dumps(dict(author_keys=self.keys, legacy={})))
         api = unittest.mock.Mock()
         api.topic_repos.return_value = ["sample/panel"]
+        api.repo.return_value = dict(full_name="sample/panel", private=False, id=1, owner=dict(login="sample", id=2))
         api.meta.return_value = identity
         api.releases.return_value = [dict(tag=self.tag)]
         self.scanner = bot.Bot(api, self.root, "0.2.0", 1, [], [])
