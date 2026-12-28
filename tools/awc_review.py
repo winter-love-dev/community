@@ -37,6 +37,13 @@ def snapshot(report):
     return dict(ok=passed, stages=report["stages"][-1:])
 
 
+def plan_terms(item):
+    """AWC describe gives the manifest fields. Only the package has the outer format number."""
+    if "format" not in item and "api" in item and "aop_below" not in item:
+        return release_format.terms(dict(item, format=2))
+    return release_format.terms(item)
+
+
 def compare(keys, listing, state, plan, proof, host, tag):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
     require(plan["command"] == "aopw extension describe" and plan["exit"] == 0
@@ -51,9 +58,10 @@ def compare(keys, listing, state, plan, proof, host, tag):
     require(not any(row["id"] == ident for row in listing["removed"]), "removed package")
     entry, = (e for e in listing["entries"] if e["id"] == ident)
     release, = (r for r in entry["releases"] if r["version"] == version)
+    terms = release_format.terms(release)
     trust.verify(keys, entry, release)
     require(all(entry[k] == item[k] for k in ("author", "repo", "kind"))
-            and release_format.terms(item) == release_format.terms(release)
+            and plan_terms(item) == terms
             and all(release[k] == item[k] for k in ("sha256", "aop_min", "permissions")),
             "plan differs from signed release")
     scanned = state["checked"][entry["repo"]][tag]

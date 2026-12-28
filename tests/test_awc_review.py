@@ -85,6 +85,29 @@ class ReviewTest(unittest.TestCase):
                     self.verify()
                 record[key] = saved
 
+    def test_format_two_describe_has_manifest_fields_without_package_wrapper(self):
+        item = self.plan["listing"]
+        release = self.scanner.entry("panel")["releases"][0]
+        for row in (item, release):
+            del row["aop_below"]
+            row.update(api=1, needs=[], licence="Apache-2.0", policy="2026-12-29")
+        release["format"] = 2
+        signature = subprocess.run(["ssh-keygen", "-Y", "sign", "-n", "aop-extension",
+                                    "-f", self.root / "owner"], input=trust.release_input(item, release),
+                                   capture_output=True, check=True)
+        release["signature"] = signature.stdout.decode()
+        self.assertEqual(self.verify()["trials"], 10)
+        self.assertNotIn("format", item)
+        for delta in (dict(format=1), dict(aop_below="2.0.0"), dict(api=2), dict(needs=["future"]),
+                      dict(licence="MIT"), dict(policy="2027-01-01")):
+            self.plan["listing"] = dict(item, **delta)
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                self.verify()
+        self.plan["listing"] = item
+        del release["format"]
+        with self.assertRaises(ValueError):
+            self.verify()
+
     def test_no_duplicate_json_keys(self):
         path = self.root / "report.json"
         path.write_text('{"stages":{"hash":"skip","hash":"pass"}}')
