@@ -149,6 +149,67 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
     def entries(self):
         return {e["id"]: e for e in json.load(open(os.path.join(self.root, "list.json")))["entries"]}
 
+    def test_tag_picks_its_own_asset_even_if_head_has_a_fixed_version(self):
+        full = "alice/theme-x"
+        self.api.add_release(full, "1.0.0")
+        release, = self.api.releases(full)
+        release["tag"] = "theme-x-v1.0.0"
+        release["assets"]["theme-x-1.1.0.aopx"] = "file:///must-not-use"
+        meta = self.api.meta(full)
+        meta["output"] = "dist/theme-x-1.1.0.aopx"
+        self.api.meta = lambda _: meta
+        self.run_bot()
+        row, = self.entries()["theme-x"]["releases"]
+        self.assertEqual(row["url"], release["assets"]["theme-x-1.0.0.aopx"])
+        self.assertEqual(row["version"], "1.0.0")
+
+    def test_asset_selection_keeps_custom_outputs_and_does_not_guess(self):
+        meta = {"id": "theme-x", "output": "dist/theme-x-1.2.0.aopx"}
+        self.assertEqual(bot.asset_name(meta, "v1.0.0"), "theme-x-1.0.0.aopx")
+        for output in ("custom.aopx", "other-1.2.0.aopx", "theme-x-1.2.0.debug.aopx"):
+            meta["output"] = "dist/" + output
+            self.assertEqual(bot.asset_name(meta, "v1.0.0"), output)
+        meta["output"] = "dist/{id}-{version}.aopx"
+        self.assertEqual(bot.asset_name(meta, "v1.0.0"), "theme-x-1.0.0.aopx")
+
+    def test_signed_scan_distinguishes_missing_invalid_and_mismatched_assets(self):
+        full = "alice/theme-x"
+        self.api.add_release(full, "1.0.0")
+        release, = self.api.releases(full)
+        assets = release["assets"]
+        package = Path(assets["theme-x-1.0.0.aopx"][len("file://"):])
+        data = json.loads(package.read_bytes())
+        data["manifest"].update(repo=full, author="alice")
+        package.write_text(json.dumps(data))
+        b = bot.Bot(self.api, self.root, "1.0.0", self.now, [], [])
+        b.list["author_keys"] = {}
+        for reason in ("signature_missing", "bad_signature", "identity_mismatch", "asset_missing"):
+            with self.subTest(reason=reason):
+                if reason == "bad_signature":
+                    sig = Path(self.tmp, "wrong.sig")
+                    sig.write_text("not a signature")
+                    assets["theme-x-1.0.0.aopx.sig"] = sig.as_uri()
+                if reason == "identity_mismatch":
+                    data["manifest"]["version"] = "1.1.0"
+                    package.write_text(json.dumps(data))
+                if reason == "asset_missing":
+                    assets.clear()
+                b.scan()
+                result = b.state["checked"][full]["v1.0.0"]
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["stages"][0]["result"], reason)
+                self.assertIsNone(b.entry("theme-x"))
+
+    def test_newest_failure_survives_an_older_failure_and_an_older_success(self):
+        full = "alice/theme-x"
+        self.api.add_release(full, "1.0.0")
+        self.run_bot()
+        for version in ("1.10.0", "1.8.0"):
+            self.api.add_release(full, version, marker="evil")
+        self.api.add_release(full, "1.9.0")
+        self.run_bot()
+        self.assertEqual(self.entries()["theme-x"]["last_failed"], "1.10.0: rebuild not_reproducible")
+
     def test_topic_release_is_listed_community(self):
         self.api.add_release("alice/theme-x", "1.0.0")
         self.run_bot()

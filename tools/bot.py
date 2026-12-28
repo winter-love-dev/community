@@ -149,6 +149,24 @@ def vtuple(text):
     return tuple(int(x) for x in SEMVER.match(text).groups())
 
 
+def asset_name(meta, tag):
+    """HEAD may declare a concrete build output newer than the release being scanned."""
+    ident = meta["id"]
+    version = tag.rsplit("v", 1)[-1]
+    name = os.path.basename(meta["output"])
+    prefix = ident + "-"
+    if (name.startswith(prefix) and name.endswith(".aopx")
+            and SEMVER.fullmatch(name[len(prefix):-len(".aopx")])
+            and SEMVER.fullmatch(version) and tag in ("v" + version, ident + "-v" + version)):
+        return f"{ident}-{version}.aopx"
+    return name.format(id=ident, version=version)
+
+
+def newer_failure(entry, version):
+    last = (entry.get("last_failed") or "").partition(":")[0]
+    return bool(SEMVER.fullmatch(last) and SEMVER.fullmatch(version) and vtuple(last) > vtuple(version))
+
+
 def fits(release, aop):
     end = release.get("broken_from") or release["aop_below"]
     return vtuple(release["aop_min"]) <= vtuple(aop) < vtuple(end)
@@ -189,7 +207,7 @@ class Bot:
     def check_release(self, full, meta, release, url=None, takeover=False, recheck=False):
         """Download the release asset and run aop's own checker (EXT-CATALOG-01 C20) with strict; returns (report, url)."""
         if release is not None:
-            name = os.path.basename(meta["output"]).format(id=meta["id"], version=release["tag"].rsplit("v", 1)[-1])
+            name = asset_name(meta, release["tag"])
             url = release["assets"].get(name)
             if not url:
                 return {"ok": False, "stages": [{"stage": "manifest", "result": "asset_missing", "detail": name}]}, None
@@ -207,10 +225,14 @@ class Bot:
                 manifest = json.loads(Path(dest).read_bytes())["manifest"]
                 owner = full.split("/")[0]
                 if (manifest["repo"] != full or manifest["author"] != owner or manifest["id"] != meta["id"]
-                        or manifest["kind"] != meta["kind"] or meta.get("version", manifest["version"]) != manifest["version"]):
+                        or manifest["kind"] != meta["kind"] or meta.get("version", manifest["version"]) != manifest["version"]
+                        or release["tag"] not in ("v" + manifest["version"], meta["id"] + "-v" + manifest["version"])):
                     raise ValueError("identity_mismatch")
                 signature_file = Path(work) / "publisher.sig"
-                self.api.download(release["assets"][name + ".sig"], signature_file)
+                signature_url = release["assets"].get(name + ".sig")
+                if not signature_url:
+                    raise ValueError("signature_missing")
+                self.api.download(signature_url, signature_file)
                 signature = signature_file.read_text()
                 trust.verify(self.list["author_keys"], manifest, dict(manifest, sha256=digest,
                              size=os.stat(dest).st_size, signature=signature))
@@ -295,8 +317,10 @@ class Bot:
                 meta = matches[0]
                 try:
                     report, url = self.check_release(full, meta, release)
-                except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError):
-                    report = {"ok": False, "stages": [{"stage": "release", "result": "check_failed"}]}
+                except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
+                    known = ("identity_mismatch", "signature_missing", "bad_signature", "invalid_source")
+                    reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
+                    report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
                     url = None
                 report.setdefault("version", tag.rsplit("v", 1)[-1])
                 seen[tag] = awc_review.snapshot(report)
@@ -306,7 +330,7 @@ class Bot:
         entry = self.entry(meta["id"])
         if not report["ok"] or not report.get("complete"):
             last = report["stages"][-1]
-            if entry and entry["repo"] == full:
+            if entry and entry["repo"] == full and not newer_failure(entry, report["version"]):
                 entry["last_failed"] = "%s: %s %s" % (report.get("version"), last["stage"], last["result"])
             return
         if entry is None:
@@ -321,7 +345,8 @@ class Bot:
         gives = report.get("gives", []) if entry["kind"] == "data" else []
         item = not_raised(entry["releases"], gives)
         if item:
-            entry["last_failed"] = "%s: offers release_not_raised %s" % (report["version"], item)
+            if not newer_failure(entry, report["version"]):
+                entry["last_failed"] = "%s: offers release_not_raised %s" % (report["version"], item)
             return
         previous = next((r for r in entry["releases"] if r["version"] == report["version"]), None)
         row = {"version": report["version"], "aop_min": report["aop_min"],
@@ -343,7 +368,7 @@ class Bot:
             entry["releases"].remove(previous)
         entry["releases"].append(row)
         entry["releases"].sort(key=lambda r: vtuple(r["version"]))
-        if entry["last_failed"] and entry["last_failed"].split(":")[0] <= report["version"]:
+        if entry["last_failed"] and not newer_failure(entry, report["version"]):
             entry["last_failed"] = None
 
     def authors(self):
