@@ -167,6 +167,38 @@ def newer_failure(entry, version):
     return bool(SEMVER.fullmatch(last) and SEMVER.fullmatch(version) and vtuple(last) > vtuple(version))
 
 
+def check_opening(package, report, entry):
+    """C75, O8. Require the strict checker's projection before listing an extension point."""
+    files = json.loads(Path(package).read_bytes()).get("files", {})
+    panel = json.loads(files.get("panel.json", "{}"))
+    guide = report.get("opening")
+    if guide is None and not ("opening.json" in files or panel.get("points") or panel.get("addon")):
+        guide = {"en": [], "ko": []}
+
+    def reject(detail):
+        report["ok"] = report["complete"] = False
+        report["stages"].append(dict(stage="kind_rules", result="bad_file", detail=detail))
+
+    if not isinstance(guide, dict) or not all(isinstance(guide.get(lang), list) for lang in ("en", "ko")):
+        return reject("opening.json: the checker did not return a guide")
+    points = {}
+    for lang in ("en", "ko"):
+        for point in guide[lang]:
+            if point["state"] in ("open", "closing"):
+                if point["gaps"]:
+                    return reject(f"opening.json: {point['name']} lacks {', '.join(point['gaps'])}")
+                points[point["name"]] = point["state"]
+    if entry:
+        before = (r for r in entry["releases"] if vtuple(r["version"]) < vtuple(report["version"]))
+        last = max(before, key=lambda r: vtuple(r["version"]), default={})
+        same = next((r for r in entry["releases"] if r["version"] == report["version"]), {})
+        if same.get("opening") and same.get("sha256") != report.get("sha256"):
+            return reject("opening.json: publish a changed guide in a new version")
+        for old in last.get("opening", {}).get("en", []):
+            if old["state"] == "open" and old["name"] not in points:
+                return reject(f"opening.json: publish {old['name']} as closing first")
+
+
 def fits(release, aop):
     end = release.get("broken_from") or release["aop_below"]
     return vtuple(release["aop_min"]) <= vtuple(aop) < vtuple(end)
@@ -252,10 +284,13 @@ class Bot:
                 command += ["--source", source, "--tag", release["tag"]]
             proc = subprocess.run(command, capture_output=True, text=True, timeout=3600)
             unknown = self.pack_unknown(dest) if meta.get("kind") == "pack" else []
-        try:
-            report = json.loads(proc.stdout)
-        except ValueError:
-            report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+            try:
+                report = json.loads(proc.stdout)
+            except ValueError:
+                report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+            if (release and not recheck and meta["kind"] == "panel" and not proc.returncode
+                    and report.get("ok") and report.get("complete")):
+                check_opening(dest, report, None if takeover else entry)
         if signature:
             if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
                     or any(report.get(k) != manifest[k] for k in ("id","version","permissions","aop_min","aop_below"))
@@ -360,6 +395,8 @@ class Bot:
             row["checked_with"] = list(dict.fromkeys(previous["checked_with"] + row["checked_with"]))
             if "images" in previous:
                 row["images"] = previous["images"]
+        if entry["kind"] == "panel" and (report.get("opening", {}).get("en") or report.get("opening", {}).get("addon")):
+            row["opening"] = report["opening"]
         if "images" in report:
             row["images"] = report["images"]
         if gives:
