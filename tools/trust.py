@@ -18,17 +18,38 @@ def release_input(entry, release):
     return json.dumps(values, ensure_ascii=False, separators=(",", ":")).encode()
 
 
+def history(value):
+    """L9: key rows are newest first. A revoked key cannot reappear further down."""
+    rows = [{"key": value}] if isinstance(value, str) else value
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("bad_signature")
+    seen = set()
+    for row in rows:
+        if (not isinstance(row, dict) or not isinstance(row.get("key"), str)
+                or not re.fullmatch(r"ssh-ed25519 [a-zA-Z0-9+/=]{32,256}", row["key"])
+                or type(row.get("revoked", False)) is not bool or row["key"] in seen):
+            raise ValueError("bad_signature")
+        seen.add(row["key"])
+    return rows
+
+
+def active(value):
+    keys = [row["key"] for row in history(value) if not row.get("revoked")]
+    if not keys:
+        raise ValueError("bad_signature")
+    return keys
+
+
 def verify(keys, entry, release):
     owner = entry["author"]
-    key = keys.get(owner, "")
+    allowed_keys = active(keys.get(owner))
     sig = release.get("signature")
-    if (not re.fullmatch(r"ssh-ed25519 [a-zA-Z0-9+/=]{32,256}", key)
-            or not entry["repo"].startswith(owner + "/")
+    if (not entry["repo"].startswith(owner + "/")
             or not isinstance(sig, str) or len(sig) > 4096 or not sig.startswith("-----BEGIN SSH SIGNATURE-----")):
         raise ValueError("bad_signature")
     with tempfile.TemporaryDirectory() as temp:
         allowed, signature = Path(temp)/"allowed", Path(temp)/"signature"
-        allowed.write_text("publisher " + key + "\n")
+        allowed.write_text("".join("publisher " + key + "\n" for key in allowed_keys))
         signature.write_text(sig)
         result = subprocess.run(["ssh-keygen", "-Y", "verify", "-n", "aop-extension", "-I", "publisher",
                                  "-f", allowed, "-s", signature], timeout=10, capture_output=True,

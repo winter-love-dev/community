@@ -87,6 +87,8 @@ ssh-keygen -Y sign -n aoper-publisher -f "$NEW_KEY" < request > proofs/new.sig
 ssh-keygen -Y sign -n aoper-publisher -f "$CURRENT_KEY" < request > proofs/old.sig
 ```
 
+First registration keeps one public key as a string. On renewal the proposal lists the new key first and marks the previous key as revoked. The scanner accepts signatures from any active key. The publisher uses the first active key. Revoked keys remain in the history and cannot register again.
+
 Skip the second signature for first registration. For renewal, sign each existing release again with the new key. Use its approved SHA-256 value as `DIGEST`. Review the release identity, version, compatibility, digest, size and permissions before signing. Leave the release files unchanged.
 
 ```sh

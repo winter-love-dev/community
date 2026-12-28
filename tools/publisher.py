@@ -35,9 +35,11 @@ def request(root, owner, public):
     if trust.migrate(catalog, pins) != catalog:
         raise ValueError("finish the existing catalog transition first")
     keys = pins["author_keys"]
-    if public in keys.values() or any(k.lower() == owner and k != owner for k in keys):
+    registered = {r["key"] for value in keys.values() for r in trust.history(value)}
+    if public in registered or any(k.lower() == owner and k != owner for k in keys):
         raise ValueError("key or account already registered")
-    body = ["aoper-publisher/v1", owner, keys.get(owner), public, hashlib.sha256(raw).hexdigest()]
+    current = trust.active(keys[owner])[0] if owner in keys else None
+    body = ["aoper-publisher/v1", owner, current, public, hashlib.sha256(raw).hexdigest()]
     return json.dumps(body, separators=(",", ":")).encode(), catalog, pins
 
 
@@ -77,8 +79,12 @@ def prepare(root, owner, public, proofs, out):
     proof(public, message, proofs / "new.sig")
     previous = pins["author_keys"].get(owner)
     if previous:
-        proof(previous, message, proofs / "old.sig")
-    pins["author_keys"][owner] = public
+        current = trust.active(previous)[0]
+        proof(current, message, proofs / "old.sig")
+        rows = [dict(row, revoked=True) if row["key"] == current else row for row in trust.history(previous)]
+        pins["author_keys"][owner] = [{"key": public}, *rows]
+    else:
+        pins["author_keys"][owner] = public
     for entry in owned(catalog, owner):
         for release in entry["releases"]:
             digest = release["sha256"]
@@ -88,7 +94,7 @@ def prepare(root, owner, public, proofs, out):
             if not replacement.is_file():
                 raise ValueError("missing " + replacement.name)
             release["signature"] = read(replacement, 4096).decode()
-            trust.verify(pins["author_keys"], entry, release)
+            trust.verify({owner: public}, entry, release)
             if digest in pins["legacy"]:
                 pins["legacy"][digest] = release["signature"]
     updated = trust.migrate(catalog, pins)

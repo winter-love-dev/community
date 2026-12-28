@@ -127,7 +127,33 @@ class ProposalTest(unittest.TestCase):
         updated = json.loads((self.out / "list.json").read_bytes())
         pins = json.loads((self.out / "publishers.json").read_bytes())
         self.assertEqual(trust.migrate(updated, pins), updated)
-        self.assertEqual(pins["author_keys"][self.owner], self.key)
+        self.assertEqual(pins["author_keys"][self.owner],
+                         [{"key": self.key}, {"key": self.public("old"), "revoked": True}])
         self.assertEqual(updated["entries"][0]["releases"][0]["sha256"], "0" * 64)
         self.assertEqual(pins["legacy"]["1" * 64], replacements[1].decode())
         self.assertEqual(json.loads((self.root / "list.json").read_bytes()), self.catalog)
+
+    def test_verify_every_active_key_and_reject_revoked(self):
+        entry = dict(id="test", repo="sample/test", author="sample", kind="panel")
+        release = dict(version="1.0.0", aop_min="0.0.1", aop_below="0.1.0",
+                       sha256="a"*64, size=10, permissions=[])
+        release["signature"] = self.sign("old", trust.release_input(entry, release), "aop-extension").decode()
+        old, new = {"key": self.public("old")}, {"key": self.key}
+        trust.verify({self.owner: [new, old]}, entry, release)
+        revoked = dict(old, revoked=True)
+        for rows in [[new, revoked], [revoked, old], [dict(old, revoked=1)], [revoked], [], [None]]:
+            with self.assertRaisesRegex(ValueError, "bad_signature"):
+                trust.verify({self.owner: rows}, entry, release)
+
+    def test_rotate_twice_and_preserve_history(self):
+        older = {"key": self.public("other"), "revoked": True}
+        keys = {self.owner: [{"key": self.public("old")}, older]}
+        self.pins["author_keys"] = self.catalog["author_keys"] = keys
+        self.write()
+        with self.assertRaisesRegex(ValueError, "already registered"):
+            publisher.statement(self.root, self.owner, older["key"])
+        self.proof(old="old")
+        self.propose()
+        pins = json.loads((self.out / "publishers.json").read_bytes())
+        self.assertEqual(pins["author_keys"][self.owner],
+                         [{"key": self.key}, {"key": self.public("old"), "revoked": True}, older])
