@@ -35,6 +35,23 @@ class Alerts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid_public_names"):
                 self.release(self.sample, names=names)
 
+    def test_korean_alert_name_fits_the_wire_and_preserves_legacy_rows(self):
+        fits = "한" * 10 + "ab"
+        too_long = "한" * 11
+        self.release(dict(self.sample, name=fits), names=["alert:" + fits, "place:event"])
+        with self.assertRaisesRegex(ValueError, "bad_alert_name_bytes"):
+            self.release(dict(self.sample, name=too_long), names=["alert:" + too_long, "place:event"])
+        row = self.release(self.sample)
+        row["about"]["alerts"]["rows"][0]["name"] = too_long
+        row["names"] = ["alert:" + too_long, "place:event"]
+        alert_declarations.preserve(row, row)
+        alert_declarations.check(row, "panel")
+        with self.assertRaisesRegex(ValueError, "bad_alert_name_bytes"):
+            alert_declarations.check(row, "panel", required=True)
+        with self.assertRaisesRegex(ValueError, "bad_alert_name_bytes"):
+            alert_declarations.check(row, "panel", files={
+                "panel.json": json.dumps({"logic": {"uses": [{"point": "alert.post"}]}})})
+
     def test_missing_duplicate_and_unknown_fields(self):
         for part in ([], {}, {"closed": ""}, {"closed": "line\nbreak"}, {"closed": "none", "rows": []},
                      {"rows": []}, {"rows": [self.sample] * 2}, {"rows": [None]}):

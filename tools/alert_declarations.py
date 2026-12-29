@@ -59,8 +59,13 @@ def check(row, kind, requested=None, *, required=False, files=None):
     declared = actions(about)
     if required and kind in ("panel", "tab") and "alerts" not in about:
         raise ValueError("missing_alerts")
-    if not declared and kind == "panel" and files and uses_post(files):
+    sends = kind == "panel" and files and (not required or not declared) and uses_post(files)
+    if not declared and sends:
         raise ValueError("alerts_closed")
+    # PT-ALERT-POST-01 measures the kind on the wire. Leave historical
+    # rows readable for the compatibility comparison in preserve().
+    if (required or sends) and any(len(name.encode("utf-8")) > 32 for name in declared):
+        raise ValueError("bad_alert_name_bytes")
     if "alerts" in about and kind not in ("panel", "tab"):
         raise ValueError("bad_alerts")
     if {"alert:" + key for key in declared} != {n for n in row.get("names", []) if n.startswith("alert:")}:
