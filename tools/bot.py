@@ -387,7 +387,7 @@ class Bot:
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
                     known = ("retention_failed", "identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
                              "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
-                             "bad_sends", "sends_mismatch",
+                             "bad_sends", "sends_mismatch", "bad_shortcuts",
                              "missing_alerts", "alerts_closed", "bad_alerts", "bad_alert_popup", "bad_alert_place", "public_press_changed",
                              "missing_public_names", "public_name_removed", "public_effect_changed")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
@@ -732,6 +732,7 @@ def validate(path, root="."):
                         or group["kind"] in declarations.REQUIRED and "about" not in row):
                     raise ValueError("missing_declarations")
                 declarations.names_of(row)
+                declarations.check_shortcuts(row.get("about", {}), row.get("platforms", []))
                 alert_declarations.check(row, group["kind"], required=release_format.version(row) == 2)
                 if before:
                     declarations.check_names(before, row)

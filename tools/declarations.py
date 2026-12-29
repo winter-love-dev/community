@@ -5,6 +5,7 @@ import re
 import alert_declarations
 import listing
 import release_format
+import shortcut_requests
 
 REQUIRED = {"panel", "tab", "source_connector", "design_bridge", "runner_adapter",
             "transport_adapter", "source_parser", "spec_import"}
@@ -57,6 +58,13 @@ def check_sends(row):
             raise ValueError("sends_mismatch")
 
 
+def check_shortcuts(about, platforms):
+    try:
+        shortcut_requests.check(about, platforms)
+    except ValueError as error:
+        raise ValueError("bad_shortcuts") from error
+
+
 def declaration(package, report):
     report.pop("about", None)
     if release_format.version(package) == 1:
@@ -71,6 +79,7 @@ def declaration(package, report):
     about = json.loads(source)
     if not isinstance(about, dict) or type(about.get("version")) is not int or about["version"] != 1:
         raise ValueError("bad_about")
+    check_shortcuts(about, package["manifest"].get("platforms", []))
     expected = {prefix + ":" + row["name"] for group, prefix in PARTS.items()
                 for row in about.get(group, {}).get("rows", [])}
     actual = {name for name in names_of(report) if name.split(":")[0] in PARTS.values()}
@@ -99,7 +108,9 @@ def check_names(old, new):
 def check(package, report, entry):
     declaration(package, report)
     if release_format.version(package) == 1 and "about.json" in package.get("files", {}):
-        check_sends(dict(report, about=json.loads(package["files"]["about.json"])))
+        about = json.loads(package["files"]["about.json"])
+        check_shortcuts(about, package.get("manifest", {}).get("platforms", []))
+        check_sends(dict(report, about=about))
     else:
         check_sends(report)
     names_of(report)
