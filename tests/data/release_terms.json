@@ -1,0 +1,128 @@
+[
+  {
+    "name": "first_api",
+    "format": 2,
+    "api": 1,
+    "policy": "2026-12-29",
+    "result": "pass"
+  },
+  {
+    "name": "largest_api",
+    "format": 2,
+    "api": 65535,
+    "policy": "2026-12-29",
+    "result": "pass"
+  },
+  {
+    "name": "leap_day",
+    "format": 2,
+    "api": 2,
+    "policy": "2024-02-29",
+    "result": "pass"
+  },
+  {
+    "name": "float_format",
+    "format": 2.0,
+    "api": 1,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "boolean_format",
+    "format": true,
+    "api": 1,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "unknown_format",
+    "format": 3,
+    "api": 1,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "api_as_text",
+    "format": 2,
+    "api": "1",
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "api_as_boolean",
+    "format": 2,
+    "api": true,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "api_as_float",
+    "format": 2,
+    "api": 1.0,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "zero_api",
+    "format": 2,
+    "api": 0,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "negative_api",
+    "format": 2,
+    "api": -1,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "api_overflow",
+    "format": 2,
+    "api": 65536,
+    "policy": "2026-12-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "impossible_day",
+    "format": 2,
+    "api": 1,
+    "policy": "2026-04-31",
+    "result": "bad_format"
+  },
+  {
+    "name": "not_a_leap_year",
+    "format": 2,
+    "api": 1,
+    "policy": "2026-02-29",
+    "result": "bad_format"
+  },
+  {
+    "name": "impossible_month",
+    "format": 2,
+    "api": 1,
+    "policy": "2026-13-01",
+    "result": "bad_format"
+  },
+  {
+    "name": "zero_year",
+    "format": 2,
+    "api": 1,
+    "policy": "0000-01-01",
+    "result": "bad_format"
+  },
+  {
+    "name": "trailing_text",
+    "format": 2,
+    "api": 1,
+    "policy": "2026-12-29Z",
+    "result": "bad_format"
+  },
+  {
+    "name": "missing_policy",
+    "format": 2,
+    "api": 1,
+    "policy": null,
+    "result": "bad_format"
+  }
+]

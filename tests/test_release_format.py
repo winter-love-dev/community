@@ -31,6 +31,22 @@ class Releases(unittest.TestCase):
         self.file = json.dumps(self.package).encode()
         self.row = fmt.signed_file(self.package, hashlib.sha256(self.file).hexdigest(), len(self.file))
 
+    def test_release_format_bounds_match_the_maker_cases(self):
+        cases = json.loads((ROOT / "tests/data/release_terms.json").read_bytes())
+        self.assertEqual({c["result"] for c in cases}, {"pass", "bad_format"})
+        for case in cases:
+            with self.subTest(case=case["name"]):
+                package = fixture()
+                package["format"] = case["format"]
+                package["manifest"].update(api=case["api"], policy=case["policy"])
+                raw = json.dumps(package).encode()
+                try:
+                    fmt.signed_file(package, hashlib.sha256(raw).hexdigest(), len(raw))
+                    result = "pass"
+                except ValueError as error:
+                    result = str(error)
+                self.assertEqual(result, case["result"])
+
     def test_order_is_the_app_order_and_both_formats_stay_distinct(self):
         row = dict(self.row, sha256="h", size=60)
         self.assertEqual(trust.release_input(self.entry, row),
