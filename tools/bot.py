@@ -428,8 +428,13 @@ class Bot:
                "sha256": report["sha256"], "size": report["size"],
                "permissions": report["permissions"], "signature": report.get("signature"),
                "platforms": report.get("platforms", []), "notes": report.get("notes", []),
-               "checked_with": [self.aop_latest], "published": published or self.now}
+               "checked_with": [self.aop_latest], "published": published or self.now, "listed_at": self.now}
         if previous and (previous["sha256"], previous["url"]) == (row["sha256"], url):
+            # C61 starts at first listing, never at the maker's release date.
+            if "listed_at" in previous:
+                row["listed_at"] = previous["listed_at"]
+            else:
+                row.pop("listed_at")  # A legacy release was already visible.
             row["broken_from"] = previous["broken_from"]
             row["checked_with"] = list(dict.fromkeys(previous["checked_with"] + row["checked_with"]))
             if "images" in previous:
