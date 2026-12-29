@@ -1,5 +1,6 @@
 """Compare a signed scan with a reviewer's locally generated AWC plan and host observations."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -91,9 +92,19 @@ def plan_terms(item):
 SYSTEMS = {"linux": "Linux", "macos": "Darwin", "windows": "Windows"}
 
 
-def compare(keys, listing, state, plan, proof, host, tag, platform="linux", additional=()):
+def compare(keys, listing, state, plan, proof, host, tag, platform="linux", additional=(),
+            *, reference=None, host_version=None):
     """Each observation needs an independently supplied host identity, one per platform."""
     rows = [(platform, host, proof), *additional]
+    strict = reference is not None or host_version is not None
+    if strict:
+        require(isinstance(host_version, str), "host_version_mismatch")
+        require(isinstance(reference, dict) and set(reference) == {"en", "ko"}
+                and all(isinstance(body, str) and body.strip() for body in reference.values())
+                and reference == plan.get("reference"), "reference_mismatch")
+        require("aop_below" not in plan["listing"] and plan_terms(plan["listing"]).get("format") == 2,
+                "strict_format_required")
+        digest_plan = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     declared = plan["listing"].get("platforms")
     if declared is not None:
         require(isinstance(declared, list) and declared and all(p in SYSTEMS for p in declared)
@@ -105,12 +116,18 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
     results = {}
     for system, digest, observed in rows:
         identity = observed["host"]
+        if strict:
+            require(identity.get("version") == host_version, "host_version_mismatch")
+            require(observed.get("plan_sha256") == digest_plan, "plan_mismatch")
         require(system in SYSTEMS and identity.get("system") == SYSTEMS[system]
                 and isinstance(identity.get("arch"), str) and identity["arch"].strip(),
                 "observation platform or architecture mismatch")
-        results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag, system)
-    return dict(results[platform], hosts={p: r["host"] for p, r in results.items()},
-                transitions_by_platform={p: r["transitions"] for p, r in results.items()})
+        results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag, system, host_version)
+    review = dict(results[platform], hosts={p: r["host"] for p, r in results.items()},
+                  transitions_by_platform={p: r["transitions"] for p, r in results.items()})
+    if strict:
+        review.update(host_version=host_version, plan_sha256=digest_plan)
+    return review
 
 
 def host_supports(terms, known):
@@ -139,7 +156,16 @@ def release_number(row):
     return tuple(map(int, value.split(".")))
 
 
-def transitions(keys, entry, candidate, plan, proof, system):
+def host_range(row, version):
+    """C7, C23. A legacy rollback may have an upper bound, and any release may be cut short."""
+    host = release_number({"version": version})
+    require(host >= release_number({"version": row["aop_min"]}), "host_version_too_old")
+    for key in ("aop_below", "broken_from"):
+        if row.get(key) is not None:
+            require(host < release_number({"version": row[key]}), "host_version_out_of_range")
+
+
+def transitions(keys, entry, candidate, plan, proof, system, host_version=None):
     """A single-release check cannot attest to a rollback. Review updates against the last signed release."""
     before = [row for row in entry["releases"] if release_number(row) < release_number(candidate)
               and (not row.get("platforms") or system in row["platforms"])]
@@ -150,6 +176,8 @@ def transitions(keys, entry, candidate, plan, proof, system):
     require(sum(r["version"] == previous["version"] for r in before) == 1
             and previous["sha256"] != candidate["sha256"], "need distinct releases for rollback")
     trust.verify(keys, entry, previous)
+    if host_version is not None:
+        host_range(previous, host_version)
     host_supports(release_format.terms(previous), proof.get("understood"))
     required = [dict(name=name, release=which, status="unrun") for name, which in TRANSITIONS]
     require(plan.get("profile", {}).get("lifecycle") == required, "regenerate the complete lifecycle plan")
@@ -160,7 +188,7 @@ def transitions(keys, entry, candidate, plan, proof, system):
     return len(observed)
 
 
-def _compare_one(keys, listing, state, plan, proof, host, tag, system):
+def _compare_one(keys, listing, state, plan, proof, host, tag, system, host_version):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
     require(plan["command"] == "aopw extension describe" and type(plan.get("exit")) is int and plan["exit"] == 0
             and plan["stage"] == "author_description" and plan["template"] == proof["template"] == "26.12.27"
@@ -176,6 +204,9 @@ def _compare_one(keys, listing, state, plan, proof, host, tag, system):
     release, = (r for r in entry["releases"] if r["version"] == version)
     require(release.get("platforms", []) == item.get("platforms", []),
             "plan platform list differs from the scanned release")
+    if host_version is not None:
+        require(release_format.version(release) == 2 and "aop_below" not in release, "strict_format_required")
+        host_range(release, host_version)
     terms = release_format.terms(release)
     trust.verify(keys, entry, release)
     host_supports(terms, proof.get("understood"))
@@ -196,7 +227,7 @@ def _compare_one(keys, listing, state, plan, proof, host, tag, system):
     require(BASE.items() <= expected.items() and len(trials) == len(expected)
             and all(row["status"] == "unrun" for row in trials), "incomplete or altered trial plan")
     require(proof["unrun"] == [] and proof["passed"] == expected, "different trial results")
-    count = transitions(keys, entry, release, plan, proof, system)
+    count = transitions(keys, entry, release, plan, proof, system, host_version)
     return dict(id=ident, version=version, sha256=digest, host=host, stages=len(STAGES),
                 trials=len(trials), transitions=count)
 
@@ -210,12 +241,17 @@ def main():
     cli.add_argument("--host-sha256", required=True)
     cli.add_argument("--platform", choices=sorted(SYSTEMS), default="linux")
     cli.add_argument("--also", nargs=3, action="append", default=[], metavar=("PLATFORM", "HOST_SHA256", "OBSERVED"))
+    cli.add_argument("--strict-reference", type=Path, help="candidate store API reference JSON (en, ko)")
+    cli.add_argument("--host-version", help="independent host release pin for every tested platform")
     a = cli.parse_args()
+    if (a.strict_reference is None) != (a.host_version is None):
+        cli.error("--strict-reference and --host-version must be supplied together")
     try:
         pins = read(Path(__file__).resolve().parents[1] / "publishers.json")
         result = compare(pins["author_keys"], read(a.scan / "list.json"), read(a.scan / "state.json"),
                          read(a.plan), read(a.observed), a.host_sha256, a.tag, a.platform,
-                         [(name, digest, read(Path(path))) for name, digest, path in a.also])
+                         [(name, digest, read(Path(path))) for name, digest, path in a.also],
+                         reference=read(a.strict_reference) if a.strict_reference else None, host_version=a.host_version)
     except ValueError as error:
         cli.error(f"Could not verify review evidence: {error}")
     except (TypeError, KeyError, AttributeError, OSError, RecursionError):

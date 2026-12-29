@@ -189,22 +189,52 @@ def check_opening(package, report, entry):
 
     if not isinstance(guide, dict) or not all(isinstance(guide.get(lang), list) for lang in ("en", "ko")):
         return reject("opening.json: the checker did not return a guide")
-    points = {}
+    try:
+        public_points(guide)
+        if entry:
+            version = vtuple(report["version"])
+            releases = entry["releases"]
+            same = next((r for r in releases if r["version"] == report["version"]), {})
+            if same.get("opening") and same.get("sha256") != report.get("sha256"):
+                return reject("opening.json: publish a changed guide in a new version")
+            # GitHub may return the later release first. Check both new edges.
+            previous = max((r for r in releases if vtuple(r["version"]) < version),
+                           key=lambda r: vtuple(r["version"]), default={})
+            following = min((r for r in releases if vtuple(r["version"]) > version),
+                            key=lambda r: vtuple(r["version"]), default=None)
+            check_closing(previous, report)
+            if following:
+                check_closing(report, following)
+    except ValueError as error:
+        return reject(str(error))
+
+
+def public_points(guide):
+    """Translations may change text, never a point's form or availability."""
+    result = {}
     for lang in ("en", "ko"):
+        points = {}
         for point in guide[lang]:
-            if point["state"] in ("open", "closing"):
-                if point["gaps"]:
-                    return reject(f"opening.json: {point['name']} lacks {', '.join(point['gaps'])}")
-                points[point["name"]] = point["state"]
-    if entry:
-        before = (r for r in entry["releases"] if vtuple(r["version"]) < vtuple(report["version"]))
-        last = max(before, key=lambda r: vtuple(r["version"]), default={})
-        same = next((r for r in entry["releases"] if r["version"] == report["version"]), {})
-        if same.get("opening") and same.get("sha256") != report.get("sha256"):
-            return reject("opening.json: publish a changed guide in a new version")
-        for old in last.get("opening", {}).get("en", []):
-            if old["state"] == "open" and old["name"] not in points:
-                return reject(f"opening.json: publish {old['name']} as closing first")
+            name, state = point["name"], point["state"]
+            if name in points or state not in ("open", "closing", "planned"):
+                raise ValueError("opening.json: duplicate point or unknown state")
+            if state != "planned" and point["gaps"]:
+                raise ValueError(f"opening.json: {name} lacks {', '.join(point['gaps'])}")
+            points[name] = (state, point["form"])
+        if lang == "ko" and points != result:
+            raise ValueError("opening.json: inconsistent translated points")
+        result = points
+    return {name: value for name, value in result.items() if value[0] != "planned"}
+
+
+def check_closing(before, after):
+    prior = public_points(before["opening"]) if "opening" in before else {}
+    current = public_points(after["opening"]) if "opening" in after else {}
+    for name, (state, form) in prior.items():
+        if state == "open" and name not in current:
+            raise ValueError(f"opening.json: publish {name} as closing first")
+        if name in current and current[name][1] != form:
+            raise ValueError(f"opening.json: {name} changed form")
 
 
 def fits(release, aop):
@@ -389,7 +419,7 @@ class Bot:
                              "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
                              "bad_sends", "sends_mismatch", "bad_shortcuts",
                              "missing_alerts", "alerts_closed", "bad_alerts", "bad_alert_popup", "bad_alert_place", "public_press_changed",
-                             "missing_public_names", "public_name_removed", "public_effect_changed")
+                             "missing_public_names", "public_name_removed", "public_effect_changed", "public_meaning_changed")
                     reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
                     report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
                     url = None
@@ -734,6 +764,7 @@ def validate(path, root="."):
                 declarations.names_of(row)
                 declarations.check_shortcuts(row.get("about", {}), row.get("platforms", []))
                 alert_declarations.check(row, group["kind"], required=release_format.version(row) == 2)
+                check_closing(before or {}, row)
                 if before:
                     declarations.check_names(before, row)
                 before = row

@@ -1,4 +1,5 @@
 """A signed scan, an independently generated trial plan and a local host run."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -137,7 +138,7 @@ class ReviewTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "host_format"):
                         awc_review.host_supports(terms, row["host"])
 
-    def test_format_two_describe_has_manifest_fields_without_package_wrapper(self):
+    def format_two(self):
         item = self.plan["listing"]
         release = self.scanner.entry("panel")["releases"][0]
         for row in (item, release):
@@ -148,6 +149,10 @@ class ReviewTest(unittest.TestCase):
                                     "-f", self.root / "owner"], input=trust.release_input(item, release),
                                    capture_output=True, check=True)
         release["signature"] = signature.stdout.decode()
+        return item, release
+
+    def test_format_two_describe_has_manifest_fields_without_package_wrapper(self):
+        item, release = self.format_two()
         with self.assertRaisesRegex(ValueError, "host_format"):
             self.verify()
         self.proof["understood"] = dict(format=2, api=1, api_oldest=1, needs=[],
@@ -163,6 +168,56 @@ class ReviewTest(unittest.TestCase):
         del release["format"]
         with self.assertRaises(ValueError):
             self.verify()
+
+    def test_strict_review_checks_store_copy_host_and_exact_unrun_plan(self):
+        def verify(reference, version="0.2.0"):
+            return awc_review.compare(self.keys, self.scanner.list, self.scanner.state, self.plan,
+                                      self.proof, self.host, self.tag, reference=reference, host_version=version)
+
+        docs = dict(en="### open()", ko="### 열기()")
+        self.plan["reference"] = docs.copy()
+        with self.assertRaisesRegex(ValueError, "strict_format_required"):
+            verify(docs)
+        self.assertEqual(self.verify()["trials"], 10)  # Legacy comparison stays available.
+        self.format_two()
+        self.proof["understood"] = dict(format=2, api=1, api_oldest=1, needs=[],
+                                        licences=["Apache-2.0"], policy="2026-12-29")
+        self.proof["host"]["version"] = "0.2.0"
+        with self.assertRaisesRegex(ValueError, "plan_mismatch"):
+            verify(docs)
+        pin = sha256(json.dumps(self.plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        self.proof["plan_sha256"] = pin
+        self.assertEqual(verify(docs)["plan_sha256"], pin)
+        for changed in (None, {}, dict(en=docs["en"]), dict(docs, ko="changed"), dict(docs, en="")):
+            with self.subTest(docs=changed), self.assertRaisesRegex(ValueError, "reference_mismatch"):
+                verify(changed)
+        with self.assertRaisesRegex(ValueError, "host_version_mismatch"):
+            verify(docs, "0.2.1")
+        release = self.scanner.entry("panel")["releases"][0]
+        for upper in ("0.2.0", "0.3.0", ""):
+            release["aop_below"] = upper
+            with self.assertRaisesRegex(ValueError, "strict_format_required"):
+                verify(docs)
+        del release["aop_below"]
+        release["broken_from"] = "0.2.0"
+        with self.assertRaisesRegex(ValueError, "host_version_out_of_range"):
+            verify(docs)
+        release["broken_from"] = "0.2.1"
+        self.assertEqual(verify(docs)["host_version"], "0.2.0")
+        self.proof["host"]["version"] = "0.0.9"
+        with self.assertRaisesRegex(ValueError, "host_version_too_old"):
+            verify(docs, "0.0.9")
+        self.proof["host"]["version"] = "0.2.0"
+        self.plan["trials"][0]["input"] = {"strict": False}
+        with self.assertRaisesRegex(ValueError, "plan_mismatch"):
+            verify(docs)
+
+    def test_legacy_rollback_range_excludes_both_upper_bounds(self):
+        release = dict(aop_min="0.1.0", aop_below="0.3.0")
+        awc_review.host_range(release, "0.1.0")
+        for delta in ({}, {"broken_from": "0.2.0"}, {"broken_from": "0.4.0"}):
+            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, "host_version_out_of_range"):
+                awc_review.host_range(dict(release, **delta), min(delta.get("broken_from", "0.3.0"), "0.3.0"))
 
     def test_observation_platform_cannot_be_inferred_from_the_digest(self):
         self.proof["host"]["system"] = "Windows"

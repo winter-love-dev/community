@@ -90,3 +90,22 @@ class OpeningTest(unittest.TestCase):
         b.record("alice/board", meta, report, "https://example.org/board")
         self.assertEqual(b.entry("board")["releases"][0]["opening"], report["opening"])
         self.assertNotIn("opening", b.entry("board"))
+
+    def test_newest_first_cannot_skip_the_closing_release(self):
+        entry = {"releases": [dict(version="2.0.0", opening=guide())]}
+        report = dict(ok=True, complete=True, stages=[], version="1.0.0", opening=guide(point()))
+        bot.check_opening(self.package, report, entry)
+        self.assertFalse(report["ok"])
+        self.assertIn("closing", report["stages"][-1]["detail"])
+        entry["releases"].append(dict(version="1.1.0", opening=guide(point("closing"))))
+        report.update(ok=True, complete=True, stages=[])
+        bot.check_opening(self.package, report, entry)
+        self.assertTrue(report["ok"])
+
+    def test_guide_translations_share_one_public_interface(self):
+        for data in (guide(point(), point()), guide(point("unknown")),
+                     dict(guide(point()), ko=[point("planned")]), dict(guide(point()), ko=[]),
+                     dict(guide(point()), ko=[dict(point(), form="service")])):
+            report = dict(ok=True, complete=True, stages=[], opening=data)
+            bot.check_opening(self.package, report, None)
+            self.assertFalse(report["ok"], data)

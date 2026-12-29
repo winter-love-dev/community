@@ -98,11 +98,24 @@ def check_names(old, new):
         return
     if names_of(old) - names_of(new):
         raise ValueError("public_name_removed")
-    def effects(row):
-        return {c["name"]: c["effect"] for c in row.get("about", {}).get("commands", {}).get("rows", [])}
-    past, now = effects(old), effects(new)
-    if any(now.get(name) != effect for name, effect in past.items()):
-        raise ValueError("public_effect_changed")
+
+    def rows(release, part):
+        result = {}
+        for item in release.get("about", {}).get(part, {}).get("rows", []):
+            if item["name"] in result:
+                raise ValueError("invalid_public_names")
+            result[item["name"]] = item
+        return result
+
+    for part, fields in (("commands", ("effect",)), ("auto", ("first", "acts", "waits")),
+                         ("alerts", ("place", "reach", "ends"))):
+        now = rows(new, part)
+        for name, before in rows(old, part).items():
+            after = now.get(name, {})
+            if any(after.get(k) != before.get(k) for k in fields):
+                raise ValueError("public_effect_changed" if part == "commands" else "public_meaning_changed")
+            if before.get("state") == "open" and after.get("state") != "open":
+                raise ValueError("public_meaning_changed")
 
 
 def check(package, report, entry):

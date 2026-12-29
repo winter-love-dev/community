@@ -45,3 +45,19 @@ class Names(unittest.TestCase):
         declarations.check(dict(format=2, manifest=dict(kind="theme"), files={}), dict(version="1.0.0", names=[]), None)
         declarations.check({}, self.row, None)
         self.assertNotIn("about", self.row)
+
+    def test_stable_names_cannot_hide_new_behaviour(self):
+        for part, initial, changed in (
+                ("commands", dict(effect="read", state="open"), dict(state="planned")),
+                ("auto", dict(first="read", acts=["sync"], waits=[]), dict(first="check")),
+                ("auto", dict(first="read", acts=["sync"], waits=[]), dict(acts=[], waits=["sync"])),
+                ("alerts", dict(when_key="at", reach="list", press="go", place="draft", ends="read"),
+                 dict(place="other"))):
+            def release(version, item):
+                about = {part: {"rows": [dict(item, name="item")]},
+                         "places": {"rows": [dict(name="draft"), dict(name="other")]}}
+                return dict(version=version, about=about)
+            older = release("1.0.0", initial)
+            declarations.check_names(older, release("1.1.0", initial))
+            with self.subTest(part=part), self.assertRaisesRegex(ValueError, "public_meaning_changed"):
+                declarations.check_names(older, release("1.1.0", dict(initial, **changed)))

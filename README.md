@@ -276,3 +276,35 @@ For format 2, each observation must include the `understood` object read with
 format and API range, required features, licence and policy against the signed
 release. Regenerate old observations with the current host verifier. Do not
 fill in capabilities by hand or take them from the package.
+
+### Rehearse a format 2 review
+
+Use this opt-in check before enabling the new review policy. Keep the ordinary
+comparison available while the released app and the 16 official entries are
+being migrated. This command reads local files and does not publish anything.
+
+```sh
+python3 tools/awc_review.py out plan.json observed.json \
+  --tag review-log-v1.1.0 --host-sha256 "$DAEMON_SHA256" \
+  --host-version "$DAEMON_VERSION" --strict-reference store-reference.json
+```
+
+Generate the plan from the reviewed contract and package. Obtain the proposed
+store copy independently as the JSON object with `en` and `ko` strings that the
+store will display. Both must exactly match the generated `reference`. Making
+a second copy of the plan only exercises the interface.
+
+Pin the same daemon version on all tested systems and supply the binary digest
+for each system separately. A trusted runner records the version reported by
+the daemon in `host.version` and the digest of the original unfilled plan in
+`plan_sha256`. Use Python's `sha256(json.dumps(plan, sort_keys=True,
+separators=(",", ":"), allow_nan=False).encode()).hexdigest()`. Regenerate
+observations after any change to the plan. These checks bind the observations
+to the review inputs. Only a trusted run can establish that trials executed.
+
+Within a major version keep open commands available, preserve the first
+automation check and command lists, and keep alert destinations, reach and
+end conditions stable. Point translations must describe the same names,
+forms and availability. Publish a separate closing release before removing
+an open point. The checker examines both neighbouring versions when tags
+arrive out of order.
