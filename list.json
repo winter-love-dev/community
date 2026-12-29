@@ -504,6 +504,27 @@
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.8/runner-codex-0.9.8.aopx",
      "version": "0.9.8",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA0fSGlG1wptiJyJzD+LFGPpwAIrzejE/aPrd8MjIA3PUd51wZgQV\ntvZ7ky5Qthn6MJfBVlGCsZjAEmbDLlQMoC\n-----END SSH SIGNATURE-----\n"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Keeps the turn end program of a person's own Codex setup out of aop sessions."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798582286,
+     "sha256": "c581affa6cbfeff7a6d24b15e1c14a613143e5020f1ea66318db834120b6ce6b",
+     "size": 68810,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.9/runner-codex-0.9.9.aopx",
+     "version": "0.9.9",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECfXEPMBHLB9Hy3jiJvOO2+f942hLUiDpiCTyLrEZONRW6+wAlQ1g\nrH65x0khIpbaxZqeNPA6/rXiCUtCj1zycA\n-----END SSH SIGNATURE-----\n"
     }
    ],
    "repo": "winter-love-dev/community",
