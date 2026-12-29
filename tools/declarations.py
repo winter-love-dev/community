@@ -2,6 +2,7 @@
 import json
 import re
 
+import alert_declarations
 import listing
 import release_format
 
@@ -13,7 +14,7 @@ PARTS = {"commands": "command", "auto": "auto", "places": "place"}
 def names_of(row):
     names = row.get("names", [])
     if (not isinstance(names, list)
-            or not all(isinstance(n, str) and re.fullmatch("(setting|point|command|auto|place):.+", n)
+            or not all(isinstance(n, str) and re.fullmatch("(setting|point|command|auto|place|alert):.+", n)
                        for n in names) or sorted(set(names)) != names):
         raise ValueError("invalid_public_names")
     return set(names)
@@ -83,6 +84,7 @@ def major(row):
 
 
 def check_names(old, new):
+    alert_declarations.preserve(old, new)
     if major(old) != major(new):
         return
     if names_of(old) - names_of(new):
@@ -101,6 +103,8 @@ def check(package, report, entry):
     else:
         check_sends(report)
     names_of(report)
+    manifest = package.get("manifest", {})
+    alert_declarations.check(report, manifest.get("kind"), manifest.get("permissions", []))
     current = tuple(map(int, report["version"].split(".")))
     for old in listing.files(entry) if entry else []:
         other = tuple(map(int, old["version"].split(".")))
