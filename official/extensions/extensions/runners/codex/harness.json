@@ -35,6 +35,11 @@
        "why": "Bundled plugins bring their own MCP servers (computer use, 0.177.3) and apps their tools"
       },
       {
+       "key": "`-c notify`",
+       "value": "`[]`",
+       "why": "The program the person's own setup starts at the end of every turn stays out of aop sessions: the computer use of the runner's own app sets one, and macOS asked to let aop use the computer 0.35 s after each first turn (Mac run 12/30, 0.180.0; `exec` with `notify=[]` started none). The hook tells aop a turn ended"
+      },
+      {
        "key": "`-c web_search`",
        "value": "`\"disabled\"`",
        "why": "Hosted web search; hooks do not cover hosted tools, so it must be off at launch"
@@ -668,6 +673,22 @@
      "part": "flag",
      "name": "-c",
      "value": "web_search=\"disabled\"",
+     "when": "—"
+    },
+    {
+     "roles": [
+      "main",
+      "lead",
+      "worker",
+      "reviewer",
+      "check",
+      "resolver",
+      "operator",
+      "front"
+     ],
+     "part": "flag",
+     "name": "-c",
+     "value": "notify=[]",
      "when": "—"
     },
     {

@@ -14,7 +14,7 @@
   "name": "codex 러너",
   "description": "codex를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
   "build": "python3 tools/pack.py",
-  "output": "dist/runner-codex-0.9.8.aopx",
+  "output": "dist/runner-codex-0.9.9.aopx",
   "license": "Apache-2.0"
  },
  {
