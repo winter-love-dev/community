@@ -102,6 +102,26 @@ class OpeningTest(unittest.TestCase):
         bot.check_opening(self.package, report, entry)
         self.assertTrue(report["ok"])
 
+    def test_malformed_projection_is_a_review_failure(self):
+        for invalid in (None, {}, dict(point(), name=[]), dict(point(), name=""),
+                        dict(point(), name="n" * 129), dict(point(), name="bad/id"),
+                        dict(point(), form=""), dict(point(), form="other"), dict(point(), gaps=False),
+                        dict(point(), gaps=[1]), dict(point("planned"), gaps=None)):
+            with self.subTest(invalid=invalid):
+                report = dict(ok=True, complete=True, stages=[], opening=guide(invalid))
+                bot.check_opening(self.package, report, None)
+                self.assertFalse(report["ok"] or report["complete"])
+                self.assertEqual(report["stages"][-1]["result"], "bad_file")
+
+    def test_guide_limits_are_the_hosts(self):
+        forms = ("rows", "formula", "values", "converter", "ui", "service", "api", "shared")
+        rows = [dict(point(), name=str(i) + "." + "x" * (127 - len(str(i))), form=forms[i % 8])
+                for i in range(17)]
+        self.assertEqual(len(bot.public_points(guide(*rows[:16]))), 16)
+        for data in (None, {"en": []}, {"en": [], "ko": {}}, guide(*rows)):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                bot.public_points(data)
+
     def test_guide_translations_share_one_public_interface(self):
         for data in (guide(point(), point()), guide(point("unknown")),
                      dict(guide(point()), ko=[point("planned")]), dict(guide(point()), ko=[]),

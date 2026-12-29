@@ -211,11 +211,21 @@ def check_opening(package, report, entry):
 
 def public_points(guide):
     """Translations may change text, never a point's form or availability."""
+    # EXT-OPENING-01 O2, O8. Check both projections before comparing releases.
+    forms = ("rows", "formula", "values", "converter", "ui", "service", "api", "shared")
     result = {}
     for lang in ("en", "ko"):
+        rows = guide.get(lang) if isinstance(guide, dict) else None
+        if not isinstance(rows, list) or len(rows) > 16:
+            raise ValueError(f"opening.json: expected up to 16 points in {lang}")
         points = {}
-        for point in guide[lang]:
-            name, state = point["name"], point["state"]
+        for index, point in enumerate(rows):
+            if (not isinstance(point, dict) or not isinstance(point.get("name"), str)
+                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", point["name"])
+                    or point.get("form") not in forms or not isinstance(point.get("gaps"), list)
+                    or any(not isinstance(gap, str) or not gap.strip() for gap in point["gaps"])):
+                raise ValueError(f"opening.json: invalid name, form or gaps in {lang}[{index}]")
+            name, state = point["name"], point.get("state")
             if name in points or state not in ("open", "closing", "planned"):
                 raise ValueError("opening.json: duplicate point or unknown state")
             if state != "planned" and point["gaps"]:
