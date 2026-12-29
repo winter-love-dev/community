@@ -12,6 +12,7 @@ NAME = re.compile(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(png|jpg|jpeg)")
 
 def check_alt(alt):
     if (not isinstance(alt, str) or len(alt) > 200 or len(alt.splitlines()) > 1
+            or not any(not c.isspace() and c not in "\u200b\u200c\u200d\u2060\ufeff" for c in alt)
             or any(unicodedata.category(c) in ("Cc", "Cs", "Zl", "Zp") for c in alt)):
         raise ValueError("image_alt")
 

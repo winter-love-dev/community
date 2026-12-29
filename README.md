@@ -22,7 +22,7 @@ List optional screenshots in the release metadata in display order. Attach each 
 {"images": [{"file": "panel.png", "alt": "A compact review log with two entries"}]}
 ```
 
-Use at most six static PNG or JPEG files. Each file must be at most 2 MiB and each side at most 4096 pixels. Use one line of plain text for each description, up to 200 characters. The scanner verifies the actual files and derives sizes, dimensions and hashes. A failed update keeps the last passing release. Omit images or set the list to [] on a new version to publish without screenshots.
+Use at most six static PNG or JPEG files. Each file must be at most 2 MiB and each side at most 4096 pixels. Describe what each picture shows in one nonempty line of plain text, up to 200 characters. A blank description fails review with `image_alt`. The scanner verifies the actual files and derives sizes, dimensions and hashes. A failed update keeps the last passing release. Omit images or set the list to [] on a new version to publish without screenshots.
 
 ### Prepare a public copy
 

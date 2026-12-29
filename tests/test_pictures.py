@@ -13,6 +13,25 @@ import pictures
 
 
 class Pictures(unittest.TestCase):
+    def test_author_and_published_image_descriptions(self):
+        # Shared with AWC's EXT-CATALOG-01 C56 acceptance cases.
+        cases = json.loads((ROOT / "tests/data/image_alt.json").read_text(encoding="utf-8"))
+        self.assertTrue(cases)
+        for case in cases:
+            with self.subTest(case=case["case"]):
+                row = dict(self.meta["images"][0], alt=case["alt"])
+                published = dict(self.row, images=[dict(self.row["images"][0], alt=case["alt"])])
+                if case["result"] == "pass":
+                    pictures.check_alt(case["alt"])
+                    pictures.validate(self.repo, published)
+                else:
+                    read = Mock()
+                    with self.assertRaisesRegex(ValueError, "^image_alt$"):
+                        pictures.collect(self.repo, self.release, [row], read)
+                    read.assert_not_called()
+                    with self.assertRaisesRegex(ValueError, "^image_alt$"):
+                        pictures.validate(self.repo, published)
+
     def setUp(self):
         theme = ROOT / "official/themes"
         self.directory = theme / "themes/santa/images"

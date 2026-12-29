@@ -1,0 +1,62 @@
+[
+  {
+    "case": "one-line",
+    "alt": "A list with two overdue tasks",
+    "result": "pass"
+  },
+  {
+    "case": "korean",
+    "alt": "오래된 메모 두 개가 있는 목록",
+    "result": "pass"
+  },
+  {
+    "case": "limit",
+    "alt": "화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화화",
+    "result": "pass"
+  },
+  {
+    "case": "empty",
+    "alt": "",
+    "result": "image_alt"
+  },
+  {
+    "case": "spaces",
+    "alt": "   ",
+    "result": "image_alt"
+  },
+  {
+    "case": "unicode-space",
+    "alt": " 　",
+    "result": "image_alt"
+  },
+  {
+    "case": "no-glyph",
+    "alt": "​‍﻿",
+    "result": "image_alt"
+  },
+  {
+    "case": "second-line",
+    "alt": "a\nb",
+    "result": "image_alt"
+  },
+  {
+    "case": "separator",
+    "alt": "a b",
+    "result": "image_alt"
+  },
+  {
+    "case": "tab",
+    "alt": "a\tb",
+    "result": "image_alt"
+  },
+  {
+    "case": "too-long",
+    "alt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result": "image_alt"
+  },
+  {
+    "case": "not-text",
+    "alt": false,
+    "result": "image_alt"
+  }
+]
