@@ -214,6 +214,22 @@ print(json.dumps(dict(ok=ok, complete=ok and all(s["result"] == "pass" for s in 
         self.run_bot()
         self.assertEqual(self.entries()["theme-x"]["last_failed"], "1.10.0: rebuild not_reproducible")
 
+    def test_listing_clock_comes_from_store_and_survives_same_file_recheck(self):
+        full = "alice/theme-x"
+        self.api.add_release(full, "1.0.0")
+        self.run_bot(days=2)
+        row, = self.entries()["theme-x"]["releases"]
+        self.assertEqual(row["published"], self.now)
+        self.assertEqual(row["listed_at"], self.now + 2 * DAY)
+        b = bot.Bot(self.api, self.root, "1.0.1", self.now + 3 * DAY, [], [])
+        report = dict(row, ok=True, complete=True, listed_at=1)
+        meta = {"id": "theme-x", "kind": "theme"}
+        b.record(full, meta, report, row["url"], row["published"])
+        self.assertEqual(b.entry("theme-x")["releases"][0]["listed_at"], row["listed_at"])
+        report["sha256"] = "e" * 64
+        b.record(full, meta, report, row["url"], row["published"])
+        self.assertEqual(b.entry("theme-x")["releases"][0]["listed_at"], b.now)
+
     def test_topic_release_is_listed_community(self):
         self.api.add_release("alice/theme-x", "1.0.0")
         self.run_bot()
