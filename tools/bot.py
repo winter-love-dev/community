@@ -403,7 +403,7 @@ class Bot:
     def record(self, full, meta, report, url, published=None):
         entry = self.entry(meta["id"])
         if not report["ok"] or not report.get("complete"):
-            last = report["stages"][-1]
+            last = awc_review.failure(report)
             if entry and entry["repo"] == full and not newer_failure(entry, report["version"]):
                 entry["last_failed"] = "%s: %s %s" % (report.get("version"), last["stage"], last["result"])
             return

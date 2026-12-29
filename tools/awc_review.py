@@ -28,13 +28,37 @@ def read(path):
         return json.load(source, object_pairs_hook=unique)
 
 
+def failure(report):
+    """A skipped scanner may be followed by a passed sandbox. Publish no raw diagnostics."""
+    stages = report.get("stages")
+    fallback = dict(stage="release", result="incomplete")
+    if not isinstance(stages, list):
+        return fallback
+    skipped = None
+    for row in reversed(stages):
+        if not isinstance(row, dict):
+            return fallback
+        stage, result = row.get("stage"), row.get("result")
+        if result == "pass":
+            continue
+        if not all(isinstance(s, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", s) for s in (stage, result)):
+            return fallback
+        public = dict(stage=stage, result=result)
+        if result not in ("skip", "skipped"):
+            return public
+        skipped = public
+    return skipped or fallback
+
+
 def snapshot(report):
     passed = bool(report["ok"] and report.get("complete"))
     if passed and report.get("signature"):
         return dict(ok=True, sha256=report["sha256"], stages=[
             dict(stage=row["stage"], result=row["result"]) for row in report["stages"]
         ])
-    return dict(ok=passed, stages=report["stages"][-1:])
+    if not passed:
+        return dict(ok=False, stages=[failure(report)])
+    return dict(ok=True, stages=[dict(stage=r["stage"], result=r["result"]) for r in report["stages"][-1:]])
 
 
 def plan_terms(item):

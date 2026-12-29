@@ -14,6 +14,23 @@ import bot
 import trust
 
 
+class StageTest(unittest.TestCase):
+    def test_skipped_scan_is_not_a_passing_sandbox(self):
+        rows = [dict(stage=k, result="pass", detail="private-path") for k in awc_review.STAGES]
+        rows[4]["result"] = "skipped"
+        report = dict(ok=False, complete=False, signature="private", stages=rows)
+        self.assertEqual(awc_review.snapshot(report), dict(ok=False, stages=[dict(stage="malware", result="skipped")]))
+        rows[5]["result"] = "scanner_error"
+        self.assertEqual(awc_review.failure(report), dict(stage="vulnerabilities", result="scanner_error"))
+        rows[5]["result"] = "/home/private"
+        self.assertNotIn("private", json.dumps(awc_review.snapshot(report)))
+
+    def test_incomplete_or_missing_stage_has_a_safe_reason(self):
+        for rows in ([], None, [{}], [dict(stage="sandbox", result="pass")]):
+            observed = awc_review.snapshot(dict(ok=False, stages=rows))
+            self.assertEqual(observed, dict(ok=False, stages=[dict(stage="release", result="incomplete")]))
+
+
 class ReviewTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
