@@ -108,6 +108,44 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.verify()
 
+    def test_observation_platform_cannot_be_inferred_from_the_digest(self):
+        self.proof["host"]["system"] = "Windows"
+        with self.assertRaisesRegex(ValueError, "observation platform"):
+            self.verify()
+        self.proof["host"].update(system="Linux", arch=" ")
+        with self.assertRaisesRegex(ValueError, "architecture"):
+            self.verify()
+
+    def test_every_declared_target_has_its_own_trusted_observation(self):
+        from copy import deepcopy
+        release = self.scanner.list["entries"][0]["releases"][0]
+        release["platforms"] = ["linux", "macos", "windows"]
+        with self.assertRaisesRegex(ValueError, "platform list"):
+            self.verify()
+        self.plan["listing"]["platforms"] = release["platforms"]
+        with self.assertRaisesRegex(ValueError, "one observation"):
+            self.verify()
+
+        def observation(name, system, digest):
+            proof = deepcopy(self.proof)
+            proof["host"].update(system=system, sha256=digest)
+            return (name, digest, proof)
+
+        def checked(*others):
+            return awc_review.compare(self.keys, self.scanner.list, self.scanner.state, self.plan,
+                                      self.proof, self.host, self.tag, additional=others)
+
+        mac = observation("macos", "Darwin", "c" * 64)
+        win = observation("windows", "Windows", "d" * 64)
+        self.assertEqual(set(checked(mac, win)["hosts"]), set(release["platforms"]))
+        for others in ((mac, mac), (win,), (mac, win, mac), (mac, observation("windows", "Windows", self.host)),
+                       (mac, observation("windows", "Linux", "e" * 64))):
+            with self.assertRaises(ValueError):
+                checked(*others)
+        win[2]["unrun"] = ["install"]
+        with self.assertRaisesRegex(ValueError, "trial results"):
+            checked(mac, win)
+
     def test_no_duplicate_json_keys(self):
         path = self.root / "report.json"
         path.write_text('{"stages":{"hash":"skip","hash":"pass"}}')

@@ -250,3 +250,15 @@ include both `version` and `sha256` in the same row. This keeps the previous
 list, earlier blocks and forwarding address and only raises the serial and
 appends the new blocks. A normal update can set `--moved https://…/head.json`
 to announce the next address. Use the same signing keys at the destination.
+
+### Reviewing a panel on multiple systems
+
+Use the host digest supplied independently by the reviewer for each system.
+The primary observation defaults to Linux. Set `--platform macos` or
+`--platform windows` to change it. Repeat
+`--also macos "$MAC_DAEMON_SHA256" observed-macos.json` for each additional
+target in the package. The plan and scanned release must list the same
+platforms. A missing observation, a repeated target or a mismatched host
+fails the comparison. A legacy plan without a list covers only the selected
+host. The comparison cannot certify where an untrusted observation came
+from. Obtain observations directly from trusted runners.

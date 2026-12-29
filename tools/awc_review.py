@@ -44,7 +44,31 @@ def plan_terms(item):
     return release_format.terms(item)
 
 
-def compare(keys, listing, state, plan, proof, host, tag):
+SYSTEMS = {"linux": "Linux", "macos": "Darwin", "windows": "Windows"}
+
+
+def compare(keys, listing, state, plan, proof, host, tag, platform="linux", additional=()):
+    """Each observation needs an independently supplied host identity, one per platform."""
+    rows = [(platform, host, proof), *additional]
+    declared = plan["listing"].get("platforms")
+    if declared is not None:
+        require(isinstance(declared, list) and declared and all(p in SYSTEMS for p in declared)
+                and len(set(declared)) == len(declared), "invalid platform list")
+    expected = set(declared or [platform])
+    require(len(rows) == len(expected) and {p for p, _, _ in rows} == expected,
+            "one observation per declared platform required")
+    require(len({digest for _, digest, _ in rows}) == len(rows), "reused host across platforms")
+    results = {}
+    for system, digest, observed in rows:
+        identity = observed["host"]
+        require(system in SYSTEMS and identity.get("system") == SYSTEMS[system]
+                and isinstance(identity.get("arch"), str) and identity["arch"].strip(),
+                "observation platform or architecture mismatch")
+        results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag)
+    return dict(results[platform], hosts={p: r["host"] for p, r in results.items()})
+
+
+def _compare_one(keys, listing, state, plan, proof, host, tag):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
     require(plan["command"] == "aopw extension describe" and plan["exit"] == 0
             and plan["stage"] == "author_description" and plan["template"] == proof["template"] == "26.12.27"
@@ -58,6 +82,8 @@ def compare(keys, listing, state, plan, proof, host, tag):
     require(not any(row["id"] == ident for row in listing["removed"]), "removed package")
     entry, = (e for e in listing["entries"] if e["id"] == ident)
     release, = (r for r in entry["releases"] if r["version"] == version)
+    require(release.get("platforms", []) == item.get("platforms", []),
+            "plan platform list differs from the scanned release")
     terms = release_format.terms(release)
     trust.verify(keys, entry, release)
     require(all(entry[k] == item[k] for k in ("author", "repo", "kind"))
@@ -87,12 +113,17 @@ def main():
     cli.add_argument("observed", type=Path)
     cli.add_argument("--tag", required=True)
     cli.add_argument("--host-sha256", required=True)
+    cli.add_argument("--platform", choices=sorted(SYSTEMS), default="linux")
+    cli.add_argument("--also", nargs=3, action="append", default=[], metavar=("PLATFORM", "HOST_SHA256", "OBSERVED"))
     a = cli.parse_args()
     try:
         pins = read(Path(__file__).resolve().parents[1] / "publishers.json")
         result = compare(pins["author_keys"], read(a.scan / "list.json"), read(a.scan / "state.json"),
-                         read(a.plan), read(a.observed), a.host_sha256, a.tag)
-    except (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError):
+                         read(a.plan), read(a.observed), a.host_sha256, a.tag, a.platform,
+                         [(name, digest, read(Path(path))) for name, digest, path in a.also])
+    except ValueError as error:
+        cli.error(f"Could not verify review evidence: {error}")
+    except (TypeError, KeyError, AttributeError, OSError, RecursionError):
         cli.error("Could not match the signed scan, plan and observations. Check the tag, host and release.")
     print(json.dumps(result))
 
