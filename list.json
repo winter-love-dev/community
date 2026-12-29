@@ -364,6 +364,27 @@
      "size": 71615,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.0/runner-claude-2.8.0.aopx",
      "version": "2.8.0"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Offers every effort the CLI takes: low, medium, high, xhigh and max."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798574626,
+     "sha256": "60d7a7454f9d6e21213ccaed727b5f28fa56b32e417c5a3d932790c3f2126a04",
+     "size": 71741,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.1/runner-claude-2.8.1.aopx",
+     "version": "2.8.1",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDbAwlZdgqMBQh5MC87mIL8HH2GT7J5QAEG93QyqOTKxVOfkNm9/1\nSE7x7d0LK8zQwHCrETWRTJuO5Wj7eoVrAE\n-----END SSH SIGNATURE-----\n"
     }
    ],
    "repo": "winter-love-dev/community",
@@ -441,6 +462,27 @@
      "size": 65468,
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.6/runner-codex-0.9.6.aopx",
      "version": "0.9.6"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Offers the models the installed CLI lists, and the efforts of each."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798574623,
+     "sha256": "81498bf3c08116d0abe0de0cbdf3f1071dcb3f6f34edc38d7a5f0254779897df",
+     "size": 67369,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.7/runner-codex-0.9.7.aopx",
+     "version": "0.9.7",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEA0khdsHndbM2rsr40ATIkl4MAk0POIQfWtRCxFSZPVXRDbIfJZW2\nOgq2ASnNS1X8pi2jSoi9fOmlb8yREy96cC\n-----END SSH SIGNATURE-----\n"
     }
    ],
    "repo": "winter-love-dev/community",
