@@ -108,8 +108,9 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
         require(system in SYSTEMS and identity.get("system") == SYSTEMS[system]
                 and isinstance(identity.get("arch"), str) and identity["arch"].strip(),
                 "observation platform or architecture mismatch")
-        results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag)
-    return dict(results[platform], hosts={p: r["host"] for p, r in results.items()})
+        results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag, system)
+    return dict(results[platform], hosts={p: r["host"] for p, r in results.items()},
+                transitions_by_platform={p: r["transitions"] for p, r in results.items()})
 
 
 def host_supports(terms, known):
@@ -127,7 +128,39 @@ def host_supports(terms, known):
             "host_format: rerun on a host serving this API, features, licence and policy")
 
 
-def _compare_one(keys, listing, state, plan, proof, host, tag):
+TRANSITIONS = (("install_previous", "previous"), ("update", "candidate"), ("rollback", "previous"),
+               ("restart", "previous"), ("update_again", "candidate"))
+
+
+def release_number(row):
+    value = row.get("version")
+    require(isinstance(value, str) and re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", value),
+            "invalid release number")
+    return tuple(map(int, value.split(".")))
+
+
+def transitions(keys, entry, candidate, plan, proof, system):
+    """A single-release check cannot attest to a rollback. Review updates against the last signed release."""
+    before = [row for row in entry["releases"] if release_number(row) < release_number(candidate)
+              and (not row.get("platforms") or system in row["platforms"])]
+    if not before:
+        require("lifecycle" not in proof, "no earlier release for this platform")
+        return 0
+    previous = max(before, key=release_number)
+    require(sum(r["version"] == previous["version"] for r in before) == 1
+            and previous["sha256"] != candidate["sha256"], "need distinct releases for rollback")
+    trust.verify(keys, entry, previous)
+    host_supports(release_format.terms(previous), proof.get("understood"))
+    required = [dict(name=name, release=which, status="unrun") for name, which in TRANSITIONS]
+    require(plan.get("profile", {}).get("lifecycle") == required, "regenerate the complete lifecycle plan")
+    files = dict(previous=previous, candidate=candidate)
+    observed = [dict(name=name, id=entry["id"], kind=entry["kind"], version=files[which]["version"],
+                     sha256=files[which]["sha256"]) for name, which in TRANSITIONS]
+    require(proof.get("lifecycle") == observed, "check installed releases after update, rollback and restart")
+    return len(observed)
+
+
+def _compare_one(keys, listing, state, plan, proof, host, tag, system):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
     require(plan["command"] == "aopw extension describe" and type(plan.get("exit")) is int and plan["exit"] == 0
             and plan["stage"] == "author_description" and plan["template"] == proof["template"] == "26.12.27"
@@ -163,7 +196,9 @@ def _compare_one(keys, listing, state, plan, proof, host, tag):
     require(BASE.items() <= expected.items() and len(trials) == len(expected)
             and all(row["status"] == "unrun" for row in trials), "incomplete or altered trial plan")
     require(proof["unrun"] == [] and proof["passed"] == expected, "different trial results")
-    return dict(id=ident, version=version, sha256=digest, host=host, stages=len(STAGES), trials=len(trials))
+    count = transitions(keys, entry, release, plan, proof, system)
+    return dict(id=ident, version=version, sha256=digest, host=host, stages=len(STAGES),
+                trials=len(trials), transitions=count)
 
 
 def main():

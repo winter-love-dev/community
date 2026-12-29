@@ -202,6 +202,51 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "trial results"):
             checked(mac, win)
 
+    def test_first_release_does_not_attest_to_an_update(self):
+        self.assertEqual(self.verify()["transitions_by_platform"], {"linux": 0})
+        self.proof["lifecycle"] = []
+        with self.assertRaisesRegex(ValueError, "earlier release"):
+            self.verify()
+
+    def test_update_requires_the_installed_previous_and_current_files_in_order(self):
+        entry = self.scanner.entry("panel")
+        candidate = entry["releases"][0]
+        before = dict(candidate, version="1.1.0", sha256="d" * 64)
+        before["signature"] = subprocess.run(
+            ["ssh-keygen", "-Y", "sign", "-n", "aop-extension", "-f", self.root / "owner"],
+            input=trust.release_input(entry, before), capture_output=True, check=True).stdout.decode()
+        entry["releases"].append(before)
+        with self.assertRaisesRegex(ValueError, "lifecycle plan"):
+            self.verify()
+        steps = [("install_previous", "previous"), ("update", "candidate"), ("rollback", "previous"),
+                 ("restart", "previous"), ("update_again", "candidate")]
+        plan = [dict(name=k, release=v, status="unrun") for k, v in steps]
+        self.plan["profile"] = dict(lifecycle=plan)
+        with self.assertRaisesRegex(ValueError, "installed releases"):
+            self.verify()
+        observed = []
+        for name, target in steps:
+            row = before if target == "previous" else candidate
+            observed.append(dict(name=name, id="panel", kind="panel", version=row["version"], sha256=row["sha256"]))
+        self.proof["lifecycle"] = observed
+        self.assertEqual(self.verify()["transitions"], 5)
+        for bad in [plan[:-1], list(reversed(plan)), [dict(row, status="passed") for row in plan]]:
+            self.plan["profile"]["lifecycle"] = bad
+            with self.assertRaisesRegex(ValueError, "lifecycle plan"):
+                self.verify()
+        self.plan["profile"]["lifecycle"] = plan
+        for bad in [observed[:-1], list(reversed(observed)), observed + observed,
+                    observed[:3] + [dict(observed[3], sha256=candidate["sha256"])] + observed[4:],
+                    [dict(observed[0], id="other")] + observed[1:],
+                    observed[:-1] + [dict(observed[-1], version=before["version"])]]:
+            self.proof["lifecycle"] = bad
+            with self.assertRaisesRegex(ValueError, "installed releases"):
+                self.verify()
+        self.proof["lifecycle"] = observed
+        before["signature"] = "bad"
+        with self.assertRaisesRegex(ValueError, "bad_signature"):
+            self.verify()
+
     def test_no_duplicate_json_keys(self):
         path = self.root / "report.json"
         path.write_text('{"stages":{"hash":"skip","hash":"pass"}}')

@@ -139,6 +139,14 @@ python3 tools/awc_review.py out plan.json observed.json \
 
 Use the exact release tag from the scan. The command checks the signature against this checkout's publisher keys, matches the release identity and strict verdicts, then compares every declared trial with the observed outcome. Missing, stale, repeated or skipped results stop the comparison. It prints a summary and makes no changes to the list or publication policy.
 
+For an update, keep the prior release in the trusted scan. The reviewer checks the signature of the
+most recent earlier version for that platform. The locally generated `profile.lifecycle` must include
+all five unrun steps. Each trusted host records `lifecycle` rows with `name`, `id`, `kind`, `version` and
+`sha256` from its installed packages. The steps, in order, are `install_previous`, `update`, `rollback`,
+`restart` and `update_again`. The restart must still show the previous file. The last update must
+show the candidate again. For a first release on a platform the comparison covers only that file.
+A count of zero in `transitions_by_platform` gives no evidence of an update or rollback.
+
 
 
 ## Run a scan
