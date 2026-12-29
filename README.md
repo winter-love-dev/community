@@ -262,3 +262,9 @@ platforms. A missing observation, a repeated target or a mismatched host
 fails the comparison. A legacy plan without a list covers only the selected
 host. The comparison cannot certify where an untrusted observation came
 from. Obtain observations directly from trusted runners.
+
+For format 2, each observation must include the `understood` object read with
+`extension.format.read` from that running daemon. Review checks its supported
+format and API range, required features, licence and policy against the signed
+release. Regenerate old observations with the current host verifier. Do not
+fill in capabilities by hand or take them from the package.

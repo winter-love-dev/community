@@ -85,6 +85,17 @@ class ReviewTest(unittest.TestCase):
                     self.verify()
                 record[key] = saved
 
+    def test_host_format_cases(self):
+        fixture = json.loads((ROOT / "tests/data/host_format.json").read_text())
+        terms = awc_review.plan_terms(fixture["release"])
+        for row in fixture["cases"]:
+            with self.subTest(case=row["name"]):
+                if row["ok"]:
+                    awc_review.host_supports(terms, row["host"])
+                else:
+                    with self.assertRaisesRegex(ValueError, "host_format"):
+                        awc_review.host_supports(terms, row["host"])
+
     def test_format_two_describe_has_manifest_fields_without_package_wrapper(self):
         item = self.plan["listing"]
         release = self.scanner.entry("panel")["releases"][0]
@@ -96,6 +107,10 @@ class ReviewTest(unittest.TestCase):
                                     "-f", self.root / "owner"], input=trust.release_input(item, release),
                                    capture_output=True, check=True)
         release["signature"] = signature.stdout.decode()
+        with self.assertRaisesRegex(ValueError, "host_format"):
+            self.verify()
+        self.proof["understood"] = dict(format=2, api=1, api_oldest=1, needs=[],
+                                        licences=["Apache-2.0"], policy="2026-12-29")
         self.assertEqual(self.verify()["trials"], 10)
         self.assertNotIn("format", item)
         for delta in (dict(format=1), dict(aop_below="2.0.0"), dict(api=2), dict(needs=["future"]),

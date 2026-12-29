@@ -1,0 +1,153 @@
+{
+  "release": {
+    "api": 1,
+    "needs": [],
+    "licence": "Apache-2.0",
+    "policy": "2026-12-29"
+  },
+  "cases": [
+    {
+      "name": "supported",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": true
+    },
+    {
+      "name": "later compatible",
+      "host": {
+        "format": 3,
+        "api_oldest": 1,
+        "api": 2,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": true
+    },
+    {
+      "name": "format",
+      "host": {
+        "format": 1,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "oldest",
+      "host": {
+        "format": 2,
+        "api_oldest": 2,
+        "api": 2,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "api",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 0,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "boolean",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": true,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "licence",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": [],
+        "licences": [
+          "MIT"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "string",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": [],
+        "licences": "Apache-2.0",
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "policy",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": [],
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-28"
+      },
+      "ok": false
+    },
+    {
+      "name": "no features",
+      "host": {
+        "format": 2,
+        "api_oldest": 1,
+        "api": 1,
+        "needs": null,
+        "licences": [
+          "Apache-2.0"
+        ],
+        "policy": "2026-12-29"
+      },
+      "ok": false
+    },
+    {
+      "name": "missing",
+      "host": null,
+      "ok": false
+    }
+  ]
+}

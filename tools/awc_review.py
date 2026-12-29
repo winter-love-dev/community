@@ -68,6 +68,21 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
     return dict(results[platform], hosts={p: r["host"] for p, r in results.items()})
 
 
+def host_supports(terms, known):
+    """EXT-FORMAT-01 F1 to F5 at the time of this strict review."""
+    if "aop_below" in terms:
+        return
+    require(isinstance(known, dict)
+            and all(type(known.get(k)) is int for k in ("format", "api_oldest", "api"))
+            and known["format"] >= terms["format"]
+            and 1 <= known["api_oldest"] <= terms["api"] <= known["api"]
+            and all(isinstance(known.get(k), list) and all(isinstance(s, str) for s in known[k])
+                    for k in ("needs", "licences"))
+            and set(terms["needs"]) <= set(known["needs"])
+            and terms["licence"] in known["licences"] and terms["policy"] == known.get("policy"),
+            "host_format: rerun on a host serving this API, features, licence and policy")
+
+
 def _compare_one(keys, listing, state, plan, proof, host, tag):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
     require(plan["command"] == "aopw extension describe" and plan["exit"] == 0
@@ -86,6 +101,7 @@ def _compare_one(keys, listing, state, plan, proof, host, tag):
             "plan platform list differs from the scanned release")
     terms = release_format.terms(release)
     trust.verify(keys, entry, release)
+    host_supports(terms, proof.get("understood"))
     require(all(entry[k] == item[k] for k in ("author", "repo", "kind"))
             and plan_terms(item) == terms
             and all(release[k] == item[k] for k in ("sha256", "aop_min", "permissions")),
