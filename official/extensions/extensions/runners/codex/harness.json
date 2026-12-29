@@ -683,7 +683,7 @@
      ],
      "part": "flag",
      "name": "-c",
-     "value": "mcp_servers={ aop = { command = \"${aop}\", args = [\"tool\", \"--session\", \"${session}\", \"--role\", \"${role}\"], env_vars = [\"AOP_SESSION\", \"AOP_HOOK_TOKEN\", \"AOP_RUN_DIR\"], default_tools_approval_mode = \"approve\" } }",
+     "value": "mcp_servers={ aop = { command = \"${aop}\", args = [\"tool\", \"--session\", \"${session}\", \"--role\", \"${role}\"], env_vars = [\"AOP_SESSION\", \"AOP_HOOK_TOKEN\", \"AOP_RUN_DIR\"], default_tools_approval_mode = \"approve\" }, node_repl = { command = \"false\", enabled = false } }",
      "when": "—"
     },
     {

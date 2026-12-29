@@ -1,7 +1,7 @@
 {
  "id": "runner-codex",
  "kind": "runner_adapter",
- "version": "0.9.7",
+ "version": "0.9.8",
  "aop_min": "0.0.0",
  "aop_below": "0.1.0",
  "permissions": [],
