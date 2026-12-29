@@ -5,7 +5,7 @@
   "name": "claude 러너",
   "description": "claude를 aop 세션으로 띄워. 하네스(훅·실행 옵션)가 같이 들어와.",
   "build": "python3 tools/pack.py",
-  "output": "dist/runner-claude-2.8.0.aopx",
+  "output": "dist/runner-claude-2.8.1.aopx",
   "license": "Apache-2.0"
  },
  {
