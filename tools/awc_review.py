@@ -18,14 +18,32 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def read(path):
-    def unique(items):
-        obj = dict(items)
-        require(len(items) == len(obj), "duplicate field")
-        return obj
+def unique(items):
+    obj = dict(items)
+    require(len(items) == len(obj), "duplicate field")
+    return obj
 
+
+def read(path):
     with path.open("rb") as source:
         return json.load(source, object_pairs_hook=unique)
+
+
+def scan_report(text, exit_code):
+    """Never treat a malformed or unsuccessful checker response as a completed scan."""
+    result = json.loads(text, object_pairs_hook=unique)
+    require(isinstance(result, dict) and type(result.get("ok")) is bool, "invalid scan result")
+    if result["ok"]:
+        require(exit_code == 0 and type(result.get("complete")) is bool, "invalid scan status")
+    return result
+
+
+def full_scan(report):
+    stages = report.get("stages")
+    return (report.get("ok") is True and report.get("complete") is True
+            and isinstance(stages, list) and len(stages) == len(STAGES)
+            and all(isinstance(row, dict) and row.get("stage") == name and row.get("result") == "pass"
+                    for name, row in zip(STAGES, stages)))
 
 
 def failure(report):
@@ -51,7 +69,9 @@ def failure(report):
 
 
 def snapshot(report):
-    passed = bool(report["ok"] and report.get("complete"))
+    passed = report.get("ok") is True and report.get("complete") is True
+    if report.get("signature"):
+        passed = full_scan(report)
     if passed and report.get("signature"):
         return dict(ok=True, sha256=report["sha256"], stages=[
             dict(stage=row["stage"], result=row["result"]) for row in report["stages"]
@@ -109,7 +129,7 @@ def host_supports(terms, known):
 
 def _compare_one(keys, listing, state, plan, proof, host, tag):
     require(re.fullmatch("[a-f0-9]{64}", host) and proof["host"]["sha256"] == host, "host mismatch")
-    require(plan["command"] == "aopw extension describe" and plan["exit"] == 0
+    require(plan["command"] == "aopw extension describe" and type(plan.get("exit")) is int and plan["exit"] == 0
             and plan["stage"] == "author_description" and plan["template"] == proof["template"] == "26.12.27"
             and type(plan["version"]) is int and type(proof["version"]) is int
             and plan["version"] == proof["version"] == 1, "unsupported plan")

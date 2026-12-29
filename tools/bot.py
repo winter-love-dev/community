@@ -303,7 +303,7 @@ class Bot:
             proc = subprocess.run(command, capture_output=True, text=True, timeout=3600)
             unknown = self.pack_unknown(dest) if meta.get("kind") == "pack" else []
             try:
-                report = json.loads(proc.stdout)
+                report = awc_review.scan_report(proc.stdout, proc.returncode)
             except ValueError:
                 report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
             if (release and report.get("ok") and report.get("complete")
@@ -315,9 +315,7 @@ class Bot:
             if release and not proc.returncode and report.get("ok") and report.get("complete"):
                 declarations.check(package, report, entry)
             if signature:
-                if (proc.returncode or not report.get("complete") or report.get("sha256") != digest
-                        or tuple(s["stage"] for s in report["stages"]) != awc_review.STAGES
-                        or any(s["result"] != "pass" for s in report["stages"])):
+                if not awc_review.full_scan(report) or report.get("sha256") != digest:
                     report["ok"] = report["complete"] = False
                 report.update(signature=signature, platforms=manifest.get("platforms", []),
                               notes=[line[:200] for line in release.get("body", "").splitlines() if line.strip()][:10])

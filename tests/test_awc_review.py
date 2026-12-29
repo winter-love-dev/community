@@ -15,6 +15,29 @@ import trust
 
 
 class StageTest(unittest.TestCase):
+    def test_checker_report_is_unambiguous_and_matches_process_status(self):
+        success = '{"ok":true,"complete":true}'
+        self.assertTrue(awc_review.scan_report(success, 0)["ok"])
+        failure = '{"ok":false,"stages":[{"stage":"sandbox","result":"crash"}]}'
+        self.assertEqual(awc_review.failure(awc_review.scan_report(failure, 1))["result"], "crash")
+        for data, code in ((success, 1), ('{"ok":0}', 0), ('{"ok":1,"complete":true}', 0),
+                           ('{"ok":true,"complete":"false"}', 0), ('[]', 0),
+                           ('{"ok":true,"complete":true,"stages":[{"result":"skip","result":"pass"}]}', 0)):
+            with self.subTest(data=data, code=code), self.assertRaises(ValueError):
+                awc_review.scan_report(data, code)
+
+    def test_signed_snapshot_requires_every_stage_once_and_in_order(self):
+        rows = [dict(stage=k, result="pass") for k in awc_review.STAGES]
+        report = dict(ok=True, complete=True, signature="private", stages=rows, sha256="a" * 64)
+        self.assertTrue(awc_review.snapshot(report)["ok"])
+        for delta in (dict(ok="false"), dict(complete=1), dict(stages=rows[::-1]),
+                      dict(stages=rows[:-1]), dict(stages=rows + rows), dict(stages=[{}]),
+                      dict(stages=rows[:-1] + [dict(stage="sandbox", result="skipped")])):
+            with self.subTest(delta=delta):
+                result = awc_review.snapshot(dict(report, **delta))
+                self.assertFalse(result["ok"])
+                self.assertNotIn("sha256", result)
+
     def test_skipped_scan_is_not_a_passing_sandbox(self):
         rows = [dict(stage=k, result="pass", detail="private-path") for k in awc_review.STAGES]
         rows[4]["result"] = "skipped"
@@ -91,6 +114,7 @@ class ReviewTest(unittest.TestCase):
             (self.proof["catalog"]["stages"], "malware", "skip"), (self.proof, "template", "older"),
             (self.proof, "host", dict(sha256="d" * 64)), (self.proof, "release", "1.0.0"),
             (self.proof, "unrun", ["remove"]), (self.proof["passed"], "deny_unapproved", "ok"),
+            (self.plan, "exit", False), (self.plan, "exit", 0.0),
             (self.plan, "trials", []), (self.plan, "trials", self.plan["trials"] * 2),
             (self.plan["trials"][0], "status", "passed"), (self.plan["listing"], "id", "other"),
             (self.scanner.entry("panel")["releases"][0], "signature", "invalid"),
