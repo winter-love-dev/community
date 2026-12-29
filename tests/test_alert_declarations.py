@@ -82,3 +82,25 @@ class Alerts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_public_names"):
             declarations.check(dict(format=2, manifest=dict(kind="theme"), files={}),
                                dict(version="1.0.0", names=["alert:fake"]), None)
+
+    def test_required_parts_and_only_real_use(self):
+        row = dict(version="1.0.0", names=[])
+        files = {"about.json": json.dumps({"version": 1})}
+        for kind in ("panel", "tab"):
+            package = dict(format=2, manifest=dict(kind=kind), files=files)
+            with self.assertRaisesRegex(ValueError, "missing_alerts"):
+                declarations.check(package, row.copy(), None)
+            with self.assertRaisesRegex(ValueError, "missing_alerts"):
+                alert_declarations.check(row, kind, required=True)
+            declarations.check(dict(package, format=1), row.copy(), None)
+        files["about.json"] = json.dumps(dict(version=1, alerts=dict(closed="No alert.post calls")))
+        files["panel.json"] = json.dumps(dict(title_key="alert.post", logic=dict(uses=[dict(point="goal.items")])))
+        package = dict(format=2, manifest=dict(kind="panel"), files=files)
+        declarations.check(package, row.copy(), None)
+        files["panel.json"] = json.dumps(dict(logic=dict(uses=[dict(point="alert.post", version=1)])))
+        for version in (1, 2):
+            with self.assertRaisesRegex(ValueError, "alerts_closed"):
+                declarations.check(dict(package, format=version), row.copy(), None)
+        files["about.json"] = json.dumps(dict(version=1, alerts=dict(rows=[self.sample]),
+                                              places=dict(rows=[dict(name="event")])))
+        declarations.check(package, dict(row, names=["alert:reminder", "place:event"]), None)

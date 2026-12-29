@@ -1,4 +1,5 @@
 """EXT-ABOUT-01 B14. Bind a press to the alert in the checked file, including older releases."""
+import json
 import re
 
 
@@ -41,9 +42,25 @@ def actions(about):
     return result
 
 
-def check(row, kind, requested=None):
+def uses_post(files):
+    """S22 limits the module to its declared points. Never infer a call from prose or raw Wasm."""
+    if "panel.json" not in files:
+        return False
+    panel = json.loads(files["panel.json"])
+    logic = panel.get("logic", {}) if isinstance(panel, dict) else None
+    uses = logic.get("uses", []) if isinstance(logic, dict) else None
+    if not isinstance(uses, list) or any(not isinstance(use, dict) for use in uses):
+        raise ValueError("bad_alerts")
+    return any(use.get("point") == "alert.post" for use in uses)
+
+
+def check(row, kind, requested=None, *, required=False, files=None):
     about = row.get("about", {})
     declared = actions(about)
+    if required and kind in ("panel", "tab") and "alerts" not in about:
+        raise ValueError("missing_alerts")
+    if not declared and kind == "panel" and files and uses_post(files):
+        raise ValueError("alerts_closed")
     if "alerts" in about and kind not in ("panel", "tab"):
         raise ValueError("bad_alerts")
     if {"alert:" + key for key in declared} != {n for n in row.get("names", []) if n.startswith("alert:")}:

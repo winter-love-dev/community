@@ -104,7 +104,8 @@ def check(package, report, entry):
         check_sends(report)
     names_of(report)
     manifest = package.get("manifest", {})
-    alert_declarations.check(report, manifest.get("kind"), manifest.get("permissions", []))
+    alert_declarations.check(report, manifest.get("kind"), manifest.get("permissions", []),
+                             required=release_format.version(package) == 2, files=package.get("files"))
     current = tuple(map(int, report["version"].split(".")))
     for old in listing.files(entry) if entry else []:
         other = tuple(map(int, old["version"].split(".")))

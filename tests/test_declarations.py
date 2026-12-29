@@ -9,7 +9,8 @@ import declarations
 
 class Names(unittest.TestCase):
     def setUp(self):
-        self.about = {"version": 1, "commands": {"rows": [{"name": "open", "effect": "read"}]}}
+        self.about = {"version": 1, "alerts": {"closed": "No alerts"},
+                      "commands": {"rows": [{"name": "open", "effect": "read"}]}}
         self.package = dict(format=2, manifest=dict(kind="panel"), files={"about.json": json.dumps(self.about)})
         self.row = dict(version="1.1.0", names=["command:open", "setting:day"], about={"spoofed": True})
         self.entry = dict(releases=[dict(version="1.0.0", names=self.row["names"], about=self.about)])
