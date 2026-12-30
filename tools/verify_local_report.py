@@ -130,7 +130,9 @@ def expected(package, host, trials):
     require(re.fullmatch(r"[a-z][a-z0-9-]{0,95}", info["id"]) and info["kind"].strip()
             and re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", info["version"]))
     target, system = SYSTEMS[sys.platform]
-    targets = info.get("platforms", [target])
+    targets = info.get("platforms")
+    if targets is None or targets == []:
+        targets = [target]
     require(isinstance(targets, list) and target in targets and set(targets) <= {"linux", "macos", "windows"}
             and len(set(targets)) == len(targets))
     grants = info["permissions"]

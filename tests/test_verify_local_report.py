@@ -128,13 +128,17 @@ class LocalReport(unittest.TestCase):
             self.row["arch"] = arch
             self.save()
             self.check(0)
+        for portable in (None, []):
+            self.manifest["platforms"] = portable
+            self.save()
+            self.check(0)
         del self.manifest["platforms"]
         self.save()
         self.check(0)
         for edit in (dict(arch="arm64"), dict(os_release="25.3.0")):
             self.report.write_bytes(encode(dict(self.row, **edit)))
             self.check()
-        self.assertEqual(self.run_command.call_count, 5)
+        self.assertEqual(self.run_command.call_count, 7)
 
     @patch.object(sys, "platform", "darwin")
     def test_mac_cannot_use_a_linux_only_package_or_wrong_observation(self):
