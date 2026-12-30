@@ -457,6 +457,7 @@
     "skill_wiring": ".claude/skills/<name>/SKILL.md",
     "cache_ttl": "1h",
     "rule_files": "CLAUDE.md",
+    "account": "$CLAUDE_CONFIG_DIR/.claude.json#/oauthAccount/accountUuid`, `~/.claude.json#/oauthAccount/accountUuid",
     "own_paths": "~/.claude/` · `~/.claude.json` · `keychain:Claude Code-credentials",
     "wake": "—"
    },
