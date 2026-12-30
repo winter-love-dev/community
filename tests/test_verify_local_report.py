@@ -1,4 +1,4 @@
-"""Linux W179 receipts. All executables and measurements in these tests are synthetic."""
+"""Linux and macOS W179 receipts. All executables and measurements in these tests are synthetic."""
 from contextlib import redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
@@ -26,6 +26,9 @@ def encode(obj):
 
 class LocalReport(unittest.TestCase):
     def setUp(self):
+        platform = patch.object(local.sys, "platform", "linux")
+        platform.start()
+        self.addCleanup(platform.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
@@ -71,12 +74,17 @@ class LocalReport(unittest.TestCase):
         self.report.write_bytes(encode(wrapper(self.row)))
 
     def fake_run(self, command, **kwargs):
-        self.assertEqual(command[:3], [self.aopw, "extension", "verify"])
+        self.assertEqual(kwargs["env"]["PATH"], "/usr/bin:/bin")
+        self.assertNotIn("PYTHONPATH", kwargs["env"])
+        if sys.platform == "darwin":
+            self.assertEqual(command[:3], [sys.executable, "-I", "-B"])
+            command = command[3:]
+        self.assertEqual(command[:3], [self.aopw.resolve(), "extension", "verify"])
         self.assertEqual(command[3], "package" if self.row["scope"] == "install" else "panel")
         self.assertEqual(command[4], "--file")
         self.assertNotEqual(command[5], self.package)
         self.assertEqual(command[5].read_bytes(), self.package.read_bytes())
-        self.assertEqual(command[6:8], ["--aop", self.host])
+        self.assertEqual(command[6:8], ["--aop", self.host.resolve()])
         if self.row["scope"] == "scenario":
             self.assertEqual(command[8], "--trials")
             self.assertEqual(command[9].read_bytes(), self.plan.read_bytes())
@@ -110,6 +118,39 @@ class LocalReport(unittest.TestCase):
         self.assertFalse(self.run_command.call_args.args[0][5].exists())
         self.report.write_bytes(encode(self.row))
         self.assertIn("store_approval", self.check(0)["not_run"])
+
+    @patch.object(sys, "platform", "darwin")
+    def test_mac_receipt_matches_the_target_and_the_fresh_kernel_and_cpu(self):
+        self.aopw.write_bytes(b"#!/usr/bin/env python3\n")
+        self.manifest["platforms"] = ["macos"]
+        self.row.update(system="Darwin", os_release="25.2.0")
+        for arch in ("arm64", "x86_64"):
+            self.row["arch"] = arch
+            self.save()
+            self.check(0)
+        del self.manifest["platforms"]
+        self.save()
+        self.check(0)
+        for edit in (dict(arch="arm64"), dict(os_release="25.3.0")):
+            self.report.write_bytes(encode(dict(self.row, **edit)))
+            self.check()
+        self.assertEqual(self.run_command.call_count, 5)
+
+    @patch.object(sys, "platform", "darwin")
+    def test_mac_cannot_use_a_linux_only_package_or_wrong_observation(self):
+        self.row.update(system="Darwin", arch="arm64", os_release="24.0.0")
+        self.save()
+        self.check()
+        self.manifest["platforms"] = ["macos", "linux"]
+        self.save()
+        for edit in (dict(arch="aarch64"), dict(arch="other"), dict(system="Linux", arch="x86_64"),
+                     dict(os_release="24.0.0-private"), dict(os_release=None)):
+            self.report.write_bytes(encode(dict(self.row, **edit)))
+            self.check()
+        self.save()
+        with patch.object(sys, "platform", "linux"):
+            self.check()
+        self.run_command.assert_not_called()
 
     def test_requires_same_bytes_and_no_following_symlinks(self):
         for path in (self.package, self.host, self.plan):

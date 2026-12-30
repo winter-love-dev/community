@@ -150,7 +150,7 @@ python3 -B awc/aopw/verify_community.py --community ../community --compare-pairs
 
 For new signed scans, `state.json` keeps the release SHA-256 and the seven verdicts in order. It omits scanner diagnostics on success. The signed package format and existing list entries are unchanged. Older scan summaries remain useful as history. Run a fresh isolated scan to collect missing evidence.
 
-A reviewer can compare a scan with the v1 panel plan and the results from a trusted Linux host. Generate `plan.json` locally with `aopw extension describe … --json`. Use the host trial output for `observed.json` and obtain the expected daemon digest independently. The fixed review-page example uses `awc/aopw/verify_review_page.py`. The example covers just that package. Keep the inputs under reviewer control. A publisher-supplied file cannot establish that the host ran the tests.
+A reviewer can compare a scan with the v1 panel plan and the results from a trusted Linux or macOS host. Generate `plan.json` locally with `aopw extension describe … --json`. Use the host trial output for `observed.json` and obtain the expected daemon digest independently. The fixed review-page example uses `awc/aopw/verify_review_page.py`. The example covers just that package. Keep the inputs under reviewer control. A publisher-supplied file cannot establish that the host ran the tests.
 
 ```sh
 python3 tools/awc_review.py out plan.json observed.json \
@@ -281,6 +281,8 @@ to announce the next address. Use the same signing keys at the destination.
 
 ### Reviewing a panel on multiple systems
 
+For an unsigned local receipt, follow [Check a local Linux or macOS receipt](tools/verify_local_report.md). A signed review also requires the scan and host observations described below.
+
 Use the host digest supplied independently by the reviewer for each system.
 The primary observation defaults to Linux. Set `--platform macos` or
 `--platform windows` to change it. Repeat
@@ -310,7 +312,9 @@ python3 tools/awc_review.py out plan.json observed.json \
   --package review-log-1.1.0.aopx
 ```
 
-The last three options are required together. Keep the original release file.
+For a primary Mac observation, add `--platform macos` and use the Mac daemon's digest. The observation must record `host.system` as `Darwin` and `host.arch` as `arm64` or `x86_64`. Use a release whose trial declarations cover macOS. A Linux-only trial does not establish Mac coverage.
+
+The last three options in the example are required together. Keep the original release file.
 The reviewer checks its size and SHA-256 against the signed scan, compares
 the manifest and `about.json` with that scan, and reads `panel.json` to
 check which actions and storage locations the panel declares. It never

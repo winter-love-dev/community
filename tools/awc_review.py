@@ -243,7 +243,8 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
             require(identity.get("version") == host_version, "host_version_mismatch")
             require(observed.get("plan_sha256") == digest_plan, "plan_mismatch")
         require(system in SYSTEMS and identity.get("system") == SYSTEMS[system]
-                and isinstance(identity.get("arch"), str) and identity["arch"].strip(),
+                and isinstance(identity.get("arch"), str) and identity["arch"].strip()
+                and (system != "macos" or identity["arch"] in ("arm64", "x86_64")),
                 "observation platform or architecture mismatch")
         results[system] = _compare_one(keys, listing, state, plan, observed, digest, tag, system, host_version)
     review = dict(results[platform], hosts={p: r["host"] for p, r in results.items()},

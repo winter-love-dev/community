@@ -1,4 +1,4 @@
-"""Verify a Linux W179 receipt against local files. Never grant store approval."""
+"""Verify a Linux or macOS W179 receipt against local files. Never grant store approval."""
 import argparse
 from hashlib import sha256
 import json
@@ -17,8 +17,12 @@ MAX_TRIALS = 256 << 10
 MAX_REPORT = 64 << 10
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
 PEAK = dict(memory_bytes=32 << 20, fuel=50_000_000, answer_bytes=1 << 20)
-ARCHES = {"x86_64", "aarch64", "armv7l", "armv6l", "i386", "i686", "ppc64", "ppc64le",
-          "riscv64", "s390x", "loongarch64", "other"}
+SYSTEMS = {"linux": ("linux", "Linux"), "darwin": ("macos", "Darwin")}
+ARCHES = {
+    "Linux": {"x86_64", "aarch64", "armv7l", "armv6l", "i386", "i686", "ppc64", "ppc64le",
+              "riscv64", "s390x", "loongarch64", "other"},
+    "Darwin": {"arm64", "x86_64"},
+}
 
 
 def require(condition):
@@ -125,14 +129,15 @@ def expected(package, host, trials):
     info = release_format.signed_file(release, digest, len(package))
     require(re.fullmatch(r"[a-z][a-z0-9-]{0,95}", info["id"]) and info["kind"].strip()
             and re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", info["version"]))
-    targets = info.get("platforms", ["linux"])
-    require(isinstance(targets, list) and "linux" in targets and set(targets) <= {"linux", "macos", "windows"}
+    target, system = SYSTEMS[sys.platform]
+    targets = info.get("platforms", [target])
+    require(isinstance(targets, list) and target in targets and set(targets) <= {"linux", "macos", "windows"}
             and len(set(targets)) == len(targets))
     grants = info["permissions"]
     require(isinstance(grants, list) and all(isinstance(s, str) and s.strip() for s in grants)
             and len(set(grants)) == len(grants))
     scope = "install" if info["kind"] != "panel" else "panel" if trials is None else "scenario"
-    row = dict(system="Linux", mode="external", scope=scope, release_sha256=digest, host_sha256=host_digest(host),
+    row = dict(system=system, mode="external", scope=scope, release_sha256=digest, host_sha256=host_digest(host),
                steps=["install"], denials=len(grants), intents=0, bad_arguments=0,
                not_run=["screen_render", "store_approval"], display="headless", screen_scale=None)
     storage = 0
@@ -185,7 +190,7 @@ def checked(raw, row, storage, *, wrapper=False):
         doc = doc["verification"]
     require(doc.pop("ok") is True and doc.pop("approval") is False)
     require(all(integer(doc[k], 0, 64) for k in ("intents", "bad_arguments", "denials"))
-            and integer(doc["writes"], 1 if storage else 0, storage) and doc["arch"] in ARCHES
+            and integer(doc["writes"], 1 if storage else 0, storage) and doc["arch"] in ARCHES[row["system"]]
             and re.fullmatch(r"[0-9]{1,6}(?:\.[0-9]{1,6}){1,3}", doc["os_release"])
             and re.fullmatch(r"[0-9]{1,8}(?:\.[0-9]{1,8}){2}", doc["aop_version"]))
     # The two wall-clock intervals must be measured on each run, but can vary.
@@ -208,22 +213,30 @@ def rerun(aopw, host, package, trials, scope):
         folder = Path(tmp)
         file = folder / "release.aopx"
         file.write_bytes(package)
-        command = [executable(aopw), "extension", "verify", "package" if scope == "install" else "panel",
+        tool = executable(aopw)
+        command = [tool, "extension", "verify", "package" if scope == "install" else "panel",
                    "--file", file, "--aop", host]
+        if sys.platform == "darwin":
+            # Apple's /usr/bin/python3 may lack the verifier's standard-library
+            # APIs. Reuse our trusted interpreter without extending PATH.
+            with tool.open("rb") as source:
+                if source.readline(64).rstrip() == b"#!/usr/bin/env python3":
+                    command[:0] = [sys.executable, "-I", "-B"]
         if trials is not None:
             plan = folder / "trials.json"
             plan.write_bytes(trials)
             command.extend(["--trials", plan])
         command.append("--json")
+        language = "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"
         result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 cwd=tmp, timeout=270, check=True,
-                                env=dict(PATH="/usr/bin:/bin", HOME=tmp, LANG="C.UTF-8", PYTHONNOUSERSITE="1"))
+                                env=dict(PATH="/usr/bin:/bin", HOME=tmp, LANG=language, PYTHONNOUSERSITE="1"))
         require(result.returncode == 0)
         return result.stdout
 
 
 def verify(package, report, host, *, trials=None, aopw=None, inspect_only=False):
-    require(sys.platform == "linux" and (aopw is None) == inspect_only)
+    require(sys.platform in SYSTEMS and (aopw is None) == inspect_only)
     host = executable(host)
     raw = read(package, MAX_RELEASE)
     plan = None if trials is None else read(trials, MAX_TRIALS)

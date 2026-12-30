@@ -311,6 +311,23 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "plan_mismatch"):
             verify(docs)
 
+    def test_mac_strict_primary_requires_a_supported_arch_and_complete_mac_scope(self):
+        self.scope_fixture(["macos"])
+        for arch in ("arm64", "x86_64"):
+            self.proof["host"].update(system="Darwin", arch=arch)
+            result = self.strict(platform="macos")
+            self.assertEqual(result["hosts"], {"macos": self.host})
+        for arch in ("aarch64", "other", "arm64/private", None):
+            self.proof["host"]["arch"] = arch
+            with self.assertRaisesRegex(ValueError, "architecture"):
+                self.strict(platform="macos")
+        self.proof["host"]["arch"] = "arm64"
+        with self.assertRaisesRegex(ValueError, "one observation"):
+            self.strict(platform="linux")
+        self.proof["scope"]["trials"].remove("keyboard")
+        with self.assertRaisesRegex(ValueError, "scope_mismatch"):
+            self.strict(platform="macos")
+
     def test_strict_requires_original_package_and_complete_scope_on_each_host(self):
         self.scope_fixture(["linux", "macos"])
         other = deepcopy(self.proof)
