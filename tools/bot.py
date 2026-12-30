@@ -14,6 +14,7 @@ import identity
 import retention
 import alert_declarations
 import declarations
+import opening_review
 import awc_review
 import listing
 import pictures
@@ -177,7 +178,7 @@ def newer_failure(entry, version):
 
 def check_opening(package, report, entry):
     """C75, O8. Require the strict checker's projection before listing an extension point."""
-    files = json.loads(Path(package).read_bytes()).get("files", {})
+    files = package.get("files", {})
     panel = json.loads(files.get("panel.json", "{}"))
     guide = report.get("opening")
     if guide is None and not ("opening.json" in files or panel.get("points") or panel.get("addon")):
@@ -191,6 +192,7 @@ def check_opening(package, report, entry):
         return reject("opening.json: the checker did not return a guide")
     try:
         public_points(guide)
+        opening_review.check(files, panel, guide)
         if entry:
             version = vtuple(report["version"])
             releases = entry["releases"]
@@ -376,7 +378,7 @@ class Bot:
                 release_format.confirm(manifest, report)
             if (release and not recheck and meta["kind"] == "panel" and not proc.returncode
                     and report.get("ok") and report.get("complete")):
-                check_opening(dest, report, None if takeover else entry)
+                check_opening(package, report, None if takeover else entry)
             if release and not proc.returncode and report.get("ok") and report.get("complete"):
                 declarations.check(package, report, entry)
             if signature:

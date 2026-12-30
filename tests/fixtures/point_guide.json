@@ -1,0 +1,398 @@
+{
+  "files": {
+    "opening.json": "{\"version\": 1, \"points\": [{\"name\": \"checks\", \"form\": \"rows\", \"state\": \"open\", \"versions\": \"1-2\", \"permissions\": [\"local\"], \"title_key\": \"title\", \"about_key\": \"about\", \"gives_key\": \"gives\", \"takes_key\": \"takes\", \"absent\": {\"not_installed\": \"not_installed\", \"off\": \"off\", \"failed\": \"failed\", \"older\": \"older\", \"newer\": \"newer\", \"not_there\": \"not_there\"}, \"example\": \"read checks\", \"changes\": [{\"version\": \"1.0.0\", \"about_key\": \"first\"}]}, {\"name\": \"info\", \"form\": \"service\", \"state\": \"planned\", \"versions\": \"1\", \"calls\": [{\"name\": \"read\", \"way\": \"ask\", \"refusals\": [\"offline\"], \"about_key\": \"read\"}], \"refusals\": [{\"reason\": \"offline\", \"retry\": true, \"about_key\": \"retry\"}]}]}",
+    "panel.json": "{\"type\": \"list\", \"points\": [\"checks\"]}",
+    "i18n/en.ftl": "not_installed = Check not_installed\noff = Check off\nfailed = Check failed\nolder = Check older\nnewer = Check newer\nnot_there = Check not_there\ntitle = Check title\nabout = Check about\ngives = Check gives\ntakes = Check takes\nfirst = Check first\nread = Check read\nretry = Check retry\n",
+    "i18n/ko.ftl": "not_installed = 확인 not_installed\noff = 확인 off\nfailed = 확인 failed\nolder = 확인 older\nnewer = 확인 newer\nnot_there = 확인 not_there\ntitle = 확인 title\nabout = 확인 about\ngives = 확인 gives\ntakes = 확인 takes\nfirst = 확인 first\nread = 확인 read\nretry = 확인 retry\n"
+  },
+  "guide": {
+    "addon": null,
+    "en": [
+      {
+        "about": "Check about",
+        "absent": [
+          {
+            "about": "Check not_installed",
+            "name": "not_installed"
+          },
+          {
+            "about": "Check off",
+            "name": "off"
+          },
+          {
+            "about": "Check failed",
+            "name": "failed"
+          },
+          {
+            "about": "Check older",
+            "name": "older"
+          },
+          {
+            "about": "Check newer",
+            "name": "newer"
+          },
+          {
+            "about": "Check not_there",
+            "name": "not_there"
+          }
+        ],
+        "calls": [],
+        "changes": [
+          {
+            "about": "Check first",
+            "name": "1.0.0"
+          }
+        ],
+        "example": "read checks",
+        "form": "rows",
+        "gaps": [],
+        "gives": "Check gives",
+        "name": "checks",
+        "permissions": [
+          "local"
+        ],
+        "refusals": [],
+        "size": "",
+        "state": "open",
+        "takes": "Check takes",
+        "title": "Check title",
+        "versions": "1-2"
+      },
+      {
+        "about": "",
+        "absent": [],
+        "calls": [
+          {
+            "about": "Check read",
+            "name": "read",
+            "rate": "",
+            "refusals": [
+              "offline"
+            ],
+            "time": "",
+            "way": "ask"
+          }
+        ],
+        "changes": [],
+        "example": "",
+        "form": "service",
+        "gaps": [
+          "title",
+          "about",
+          "gives",
+          "takes",
+          "calls",
+          "absent",
+          "example",
+          "changes"
+        ],
+        "gives": "",
+        "name": "info",
+        "permissions": [],
+        "refusals": [
+          {
+            "about": "Check retry",
+            "reason": "offline",
+            "retry": true
+          }
+        ],
+        "size": "",
+        "state": "planned",
+        "takes": "",
+        "title": "",
+        "versions": "1"
+      }
+    ],
+    "ko": [
+      {
+        "about": "확인 about",
+        "absent": [
+          {
+            "about": "확인 not_installed",
+            "name": "not_installed"
+          },
+          {
+            "about": "확인 off",
+            "name": "off"
+          },
+          {
+            "about": "확인 failed",
+            "name": "failed"
+          },
+          {
+            "about": "확인 older",
+            "name": "older"
+          },
+          {
+            "about": "확인 newer",
+            "name": "newer"
+          },
+          {
+            "about": "확인 not_there",
+            "name": "not_there"
+          }
+        ],
+        "calls": [],
+        "changes": [
+          {
+            "about": "확인 first",
+            "name": "1.0.0"
+          }
+        ],
+        "example": "read checks",
+        "form": "rows",
+        "gaps": [],
+        "gives": "확인 gives",
+        "name": "checks",
+        "permissions": [
+          "local"
+        ],
+        "refusals": [],
+        "size": "",
+        "state": "open",
+        "takes": "확인 takes",
+        "title": "확인 title",
+        "versions": "1-2"
+      },
+      {
+        "about": "",
+        "absent": [],
+        "calls": [
+          {
+            "about": "확인 read",
+            "name": "read",
+            "rate": "",
+            "refusals": [
+              "offline"
+            ],
+            "time": "",
+            "way": "ask"
+          }
+        ],
+        "changes": [],
+        "example": "",
+        "form": "service",
+        "gaps": [
+          "title",
+          "about",
+          "gives",
+          "takes",
+          "calls",
+          "absent",
+          "example",
+          "changes"
+        ],
+        "gives": "",
+        "name": "info",
+        "permissions": [],
+        "refusals": [
+          {
+            "about": "확인 retry",
+            "reason": "offline",
+            "retry": true
+          }
+        ],
+        "size": "",
+        "state": "planned",
+        "takes": "",
+        "title": "",
+        "versions": "1"
+      }
+    ]
+  },
+  "fallback": {
+    "addon": null,
+    "en": [
+      {
+        "about": "Check about",
+        "absent": [
+          {
+            "about": "Check not_installed",
+            "name": "not_installed"
+          },
+          {
+            "about": "Check off",
+            "name": "off"
+          },
+          {
+            "about": "Check failed",
+            "name": "failed"
+          },
+          {
+            "about": "Check older",
+            "name": "older"
+          },
+          {
+            "about": "Check newer",
+            "name": "newer"
+          },
+          {
+            "about": "Check not_there",
+            "name": "not_there"
+          }
+        ],
+        "calls": [],
+        "changes": [
+          {
+            "about": "Check first",
+            "name": "1.0.0"
+          }
+        ],
+        "example": "read checks",
+        "form": "rows",
+        "gaps": [],
+        "gives": "Check gives",
+        "name": "checks",
+        "permissions": [
+          "local"
+        ],
+        "refusals": [],
+        "size": "",
+        "state": "open",
+        "takes": "Check takes",
+        "title": "Check title",
+        "versions": "1-2"
+      },
+      {
+        "about": "",
+        "absent": [],
+        "calls": [
+          {
+            "about": "Check read",
+            "name": "read",
+            "rate": "",
+            "refusals": [
+              "offline"
+            ],
+            "time": "",
+            "way": "ask"
+          }
+        ],
+        "changes": [],
+        "example": "",
+        "form": "service",
+        "gaps": [
+          "title",
+          "about",
+          "gives",
+          "takes",
+          "calls",
+          "absent",
+          "example",
+          "changes"
+        ],
+        "gives": "",
+        "name": "info",
+        "permissions": [],
+        "refusals": [
+          {
+            "about": "Check retry",
+            "reason": "offline",
+            "retry": true
+          }
+        ],
+        "size": "",
+        "state": "planned",
+        "takes": "",
+        "title": "",
+        "versions": "1"
+      }
+    ],
+    "ko": [
+      {
+        "about": "Check about",
+        "absent": [
+          {
+            "about": "Check not_installed",
+            "name": "not_installed"
+          },
+          {
+            "about": "Check off",
+            "name": "off"
+          },
+          {
+            "about": "Check failed",
+            "name": "failed"
+          },
+          {
+            "about": "Check older",
+            "name": "older"
+          },
+          {
+            "about": "Check newer",
+            "name": "newer"
+          },
+          {
+            "about": "Check not_there",
+            "name": "not_there"
+          }
+        ],
+        "calls": [],
+        "changes": [
+          {
+            "about": "Check first",
+            "name": "1.0.0"
+          }
+        ],
+        "example": "read checks",
+        "form": "rows",
+        "gaps": [],
+        "gives": "Check gives",
+        "name": "checks",
+        "permissions": [
+          "local"
+        ],
+        "refusals": [],
+        "size": "",
+        "state": "open",
+        "takes": "Check takes",
+        "title": "Check title",
+        "versions": "1-2"
+      },
+      {
+        "about": "",
+        "absent": [],
+        "calls": [
+          {
+            "about": "Check read",
+            "name": "read",
+            "rate": "",
+            "refusals": [
+              "offline"
+            ],
+            "time": "",
+            "way": "ask"
+          }
+        ],
+        "changes": [],
+        "example": "",
+        "form": "service",
+        "gaps": [
+          "title",
+          "about",
+          "gives",
+          "takes",
+          "calls",
+          "absent",
+          "example",
+          "changes"
+        ],
+        "gives": "",
+        "name": "info",
+        "permissions": [],
+        "refusals": [
+          {
+            "about": "Check retry",
+            "reason": "offline",
+            "retry": true
+          }
+        ],
+        "size": "",
+        "state": "planned",
+        "takes": "",
+        "title": "",
+        "versions": "1"
+      }
+    ]
+  }
+}

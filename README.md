@@ -320,7 +320,10 @@ to the review inputs. Only a trusted run can establish that trials executed.
 
 Within a major version keep open commands available, preserve the first
 automation check and command lists, and keep alert destinations, reach and
-end conditions stable. Point translations must describe the same names,
+end conditions stable. The store checks the English and Korean point guides against the package
+read before invoking the host. This includes the English fallback, call
+signatures, refusals, examples, changes, attachment and missing-tool cases.
+The host supplies the published text. Point translations must describe the same names,
 forms, availability, API version ranges and permissions. Only rows may be
 open or closing. Within one package major version, an offered point may
 widen its API range or drop permissions. It cannot withdraw supported
