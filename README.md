@@ -334,3 +334,15 @@ widen its API range or drop permissions. It cannot withdraw supported
 versions or introduce a new permission. Publish a separate closing release before removing
 an open point. The checker examines both neighbouring versions when tags
 arrive out of order.
+
+### Retiring a public name
+
+Keep the name and its meaning throughout the current major version. To remove
+a name in a later major version, list a release that still provides it. Include
+one line such as `Closing: command:open` per name in the first ten nonempty
+lines of its release notes (200 characters per line). Use the exact public
+name from the checker. For a point, publish its checked `closing` state.
+Keep the warning in intervening releases. The 30-day period starts at first
+listing, independent of tag dates. Removing a warning resets the period.
+An edit to an already listed release cannot add or remove its warnings.
+The bot checks the timeline in version order during scanning and publication.

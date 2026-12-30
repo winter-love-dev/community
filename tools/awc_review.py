@@ -55,6 +55,7 @@ RELEASE_ERRORS = frozenset("""
     manifest_mismatch bad_about invalid_public_names bad_sends sends_mismatch bad_shortcuts
     missing_alerts alerts_closed bad_alerts bad_alert_popup bad_alert_place public_press_changed
     missing_public_names public_name_removed public_effect_changed public_meaning_changed
+    missing_closing_notice invalid_closing_notice closing_period
 """.split())
 PUBLIC_ERRORS = RELEASE_ERRORS | frozenset("""
     incomplete skip skipped check_failed aop_error asset_missing invalid_id id_taken id_like agent_refused

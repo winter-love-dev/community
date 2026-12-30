@@ -265,6 +265,74 @@ def public_points(guide):
     return {name: value for name, value in result.items() if value[0] != "planned"}
 
 
+NOTICE_SECONDS = 30 * DAY
+
+
+def notices(row):
+    """B7. Only public, listed text and checked point states start the clock."""
+    names = declarations.names_of(row)
+    result = set()
+    for line in row.get("notes", []):
+        if line.startswith("Closing: "):
+            name = line[len("Closing: "):]
+            if name not in names or name in result or name.startswith("point:"):
+                raise ValueError("invalid_closing_notice")
+            result.add(name)
+    if "opening" in row:
+        for point, (state, *_) in public_points(row["opening"]).items():
+            if state == "closing":
+                result.add("point:" + point)
+    return result
+
+
+def check_retirements(releases):
+    """An intervening release without the warning cancels a running notice."""
+    before, since = set(), {}
+    for row in sorted(releases, key=lambda r: vtuple(r["version"])):
+        names = declarations.names_of(row)
+        if "opening" in row:
+            names.update("point:" + p for p in public_points(row["opening"]))
+        listed = row.get("listed_at")
+        for name in before - names:
+            if name not in since:
+                raise ValueError("missing_closing_notice")
+            if type(listed) is not int or listed - since[name] < NOTICE_SECONDS:
+                raise ValueError("closing_period")
+        warned = notices(row)
+        since = {name: since[name] for name in warned if name in since}
+        if type(listed) is int and listed > 0:
+            for name in warned:
+                since.setdefault(name, listed)
+        before = names
+
+
+def verify_notice_history(previous, current, now):
+    """A scan cannot backdate a new warning or rewrite an already listed one."""
+    old = {row["version"]: row for row in previous}
+    for row in current:
+        prior = old.get(row["version"])
+        if prior is None:
+            listed = row.get("listed_at")
+            if notices(row) and (type(listed) is not int or not now - DAY <= listed <= now):
+                raise ValueError("invalid_closing_notice")
+        elif notices(row) != notices(prior) or (
+                notices(row) and row.get("listed_at") != prior.get("listed_at")):
+            raise ValueError("invalid_closing_notice")
+
+
+def check_candidate(releases, candidate):
+    # A new scan cannot retroactively add a warning to a previously listed version.
+    others = []
+    for old in releases:
+        if old["version"] != candidate["version"]:
+            others.append(old)
+        elif notices(old) != notices(candidate):
+            raise ValueError("invalid_closing_notice")
+        else:
+            candidate = dict(candidate, listed_at=old.get("listed_at"))
+    check_retirements([*others, candidate])
+
+
 def check_closing(before, after):
     prior = public_points(before["opening"]) if "opening" in before else {}
     current = public_points(after["opening"]) if "opening" in after else {}
@@ -408,6 +476,9 @@ class Bot:
                     report["ok"] = report["complete"] = False
                 report.update(signature=signature, platforms=manifest.get("platforms", []),
                               notes=[line[:200] for line in release.get("body", "").splitlines() if line.strip()][:10])
+            if release and report.get("ok") and report.get("complete"):
+                history = listing.files(entry) if entry else []
+                check_candidate(history, dict(report, listed_at=self.now))
             if unknown and report.get("ok"):
                 report["ok"] = report["complete"] = False
                 report["stages"].append({"stage": "pack", "result": "pack_unknown_item", "detail": ",".join(unknown)})
@@ -542,6 +613,7 @@ class Bot:
             row["images"] = report["images"]
         if gives:
             row["gives"] = gives
+        check_candidate(listing.files(entry), row)
         if previous:
             entry["releases"].remove(previous)
         entry["releases"].append(row)
@@ -811,6 +883,8 @@ def validate(path, root="."):
     if pins:
         if data.get("author_keys") != pins["author_keys"] or trust.migrate(data, pins) != data:
             raise ValueError("incomplete signature transition")
+    original = load(os.path.join(root, "list.json"), {"entries": []})
+    earlier = {e["id"]: listing.files(e) for e in original["entries"]}
     for entry in data["entries"]:
         assert ID.match(entry["id"]) and entry["tier"] in ("official", "community")
         listing.validate(entry, validate_release)
@@ -828,6 +902,8 @@ def validate(path, root="."):
                 if before:
                     declarations.check_names(before, row)
                 before = row
+        check_retirements(listing.files(entry))
+        verify_notice_history(earlier.get(entry["id"], []), listing.files(entry), int(time.time()))
         if pins and not identity.numbers(entry):
             raise ValueError("missing_github_identity")
     if any(("version" in r) != ("sha256" in r) for r in data["removed"]):
