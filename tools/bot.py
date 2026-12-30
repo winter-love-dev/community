@@ -792,7 +792,7 @@ def validate(path, root="."):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="bot")
-    parser.add_argument("command", choices=["scan", "validate"])
+    parser.add_argument("command", choices=["scan", "validate", "maker-cases"])
     parser.add_argument("--root", default=".")
     parser.add_argument("--out", default="out")
     parser.add_argument("--aop-latest", default="0.0.0")
@@ -801,6 +801,10 @@ def main(argv=None):
                         help="private, persistent storage for passed signed files and tagged source")
     parser.add_argument("--list-repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     args = parser.parse_args(argv)
+    if args.command == "maker-cases":
+        # Read only the supplied projections. No catalog, credentials or publisher code.
+        import maker_cases
+        return maker_cases.main()
     if args.command == "validate":
         path = os.path.join(args.out, "list.json")
         validate(path, args.root)

@@ -126,6 +126,22 @@ python3 -m unittest discover tests
 python3 tools/bot.py validate --out .
 ```
 
+### Compare maker declaration examples
+
+Run the 43 pairs of declaration examples locally. The bot reads JSON on standard input. Each pair changes one field and must produce an acceptance and a numbered refusal. A missing pair, a duplicate key or a different outcome fails the run.
+
+```sh
+python3 -B tools/bot.py maker-cases < tests/data/maker_cases.json
+```
+
+To compare both checkers, run the following from the app checkout with a trusted community checkout next to it.
+
+```sh
+python3 -B awc/aopw/verify_community.py --community ../community --compare-pairs
+```
+
+[The checker](tools/maker_cases.py) uses the store's version, licence, listing, host name, shortcut, image description and public command compatibility checks on the relevant fields. Other questions cover supplied declarations or the shape of reported results. For example, question 4 checks that pictures are named. The release scanner still checks actual image files. Matching these examples establishes no signature, runtime behaviour, platform support or publishing approval. Neither command publishes anything.
+
 ### Compare a signed scan with AWC observations
 
 For new signed scans, `state.json` keeps the release SHA-256 and the seven verdicts in order. It omits scanner diagnostics on success. The signed package format and existing list entries are unchanged. Older scan summaries remain useful as history. Run a fresh isolated scan to collect missing evidence.
