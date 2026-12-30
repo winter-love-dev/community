@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from zlib import crc32
 
 from PIL import Image, PngImagePlugin
 
@@ -30,6 +31,66 @@ class Screenshot(unittest.TestCase):
 
     def prepare(self, **kwargs):
         return screenshot.prepare(self.source, self.public, "Dark", **kwargs)
+
+    def test_jpeg_requires_framed_headers_across_progressive_scans(self):
+        frame = Image.linear_gradient("L").resize((80, 48))
+        for mode, options in (("RGB", {}), ("L", {"progressive": True}),
+                              ("RGB", {"progressive": True, "restart_marker_blocks": 1}), ("CMYK", {})):
+            out = BytesIO()
+            frame.convert(mode).save(out, format="JPEG", **options)
+            data = out.getvalue()
+            with self.subTest(mode=mode, options=options):
+                self.assertEqual(pictures.dimensions(data, "preview.jpg"), frame.size)
+        out = BytesIO()
+        frame.convert("RGB").save(out, format="JPEG", progressive=True)
+        data = out.getvalue()
+        after_jfif = 4 + int.from_bytes(data[4:6], "big")
+        last_scan = data.rindex(b"\xff\xda")
+        self.assertGreater(last_scan, data.index(b"\xff\xda"))
+        private = b"/home/fixture-person/source"
+        for insert, extra in ((after_jfif, private), (last_scan, b"\xff\x01" + private)):
+            with self.subTest(insert=insert), self.assertRaises(ValueError):
+                pictures.dimensions(data[:insert] + extra + data[insert:], "preview.jpg")
+        for marker in (0, 1, 2, 0xc8, 0xd0, 0xd8, 0xf0, 0xfd):
+            extra = bytes((0xff, marker)) + (len(private) + 2).to_bytes(2, "big") + private
+            with self.subTest(marker=marker):
+                self.assertFalse(pictures.clean_jpeg(data[:after_jfif] + extra + data[after_jfif:]))
+        # A legal fill byte between segments is not a private payload.
+        self.assertTrue(pictures.clean_jpeg(data[:after_jfif] + b"\xff" + data[after_jfif:]))
+
+    def test_png_numeric_fields_have_exact_lengths(self):
+        def insert(data, offset, kind, body):
+            chunk = len(body).to_bytes(4, "big") + kind + body + crc32(kind + body).to_bytes(4, "big")
+            return data[:offset] + chunk + data[offset:]
+
+        out = BytesIO()
+        Image.new("RGB", (16, 12), "green").save(out, "PNG")
+        rgb = out.getvalue()
+        private = b"/home/fixture-person/source"
+        for kind, body in ((b"gAMA", b"\x00\x00\xb1\x8f"), (b"cHRM", bytes(32)), (b"pHYs", bytes(9)),
+                           (b"sRGB", bytes(1)), (b"sBIT", b"\x08" * 3), (b"bKGD", bytes(6)), (b"tRNS", bytes(6))):
+            with self.subTest(kind=kind):
+                self.assertEqual(pictures.dimensions(insert(rgb, 33, kind, body), "view.png"), (16, 12))
+                with self.assertRaises(ValueError):
+                    pictures.dimensions(insert(rgb, 33, kind, body + private), "view.png")
+                self.assertFalse(pictures.clean_png(insert(rgb, 33, kind, body[:-1])))
+        self.assertFalse(pictures.clean_png(insert(rgb, 33, b"hIST", private)))
+        self.assertFalse(pictures.clean_png(insert(rgb, 33, b"PLTE", b"1234")))
+        self.assertFalse(pictures.clean_png(insert(rgb, 33, b"sRGB", b"\x05")))
+        self.assertFalse(pictures.clean_png(insert(rgb, 33, b"pHYs", bytes(8) + b"\x02")))
+        tagged = insert(rgb, 33, b"sRGB", bytes(1))
+        self.assertFalse(pictures.clean_png(insert(tagged, 33, b"sRGB", bytes(1))))
+        palette = Image.new("P", (16, 12))
+        palette.putpalette([0, 0, 0, 255, 255, 255])
+        stream = BytesIO()
+        palette.save(stream, "PNG", bits=1)
+        indexed = stream.getvalue()
+        after_palette = indexed.index(b"IDAT") - 4
+        for kind, body in ((b"hIST", bytes(4)), (b"tRNS", b"\x00\xff"), (b"bKGD", b"\x01")):
+            with self.subTest(kind=kind):
+                valid = insert(indexed, after_palette, kind, body)
+                self.assertEqual(pictures.dimensions(valid, "view.png"), (16, 12))
+                self.assertFalse(pictures.clean_png(insert(indexed, after_palette, kind, body + private)))
 
     def test_original_asset_cannot_retain_private_profiles_chunks_or_a_second_payload(self):
         secret = b"/home/fixture-person/draft.png?token=fixture"

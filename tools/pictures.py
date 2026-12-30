@@ -23,28 +23,72 @@ def check_rows(rows):
 
 
 def clean_png(data):
-    """Check the original file, including private chunks Pillow discards and bytes after IEND."""
-    # Pixel data, palette, transparency and numeric colour or density information only.
-    permitted = {b"IHDR", b"IDAT", b"PLTE", b"tRNS", b"gAMA", b"cHRM", b"pHYs", b"sRGB",
-                 b"sBIT", b"bKGD", b"hIST"}
-    offset = 8
+    """Only image data and the defined numeric fields may enter the published file."""
+    if len(data) < 33 or data[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR":
+        return False
+    depth, colour = data[24:26]
+    # Significant bits and background colour depend on the IHDR colour type.
+    channels = {0: (1, 2), 2: (3, 6), 3: (3, 1), 4: (2, 2), 6: (4, 6)}
+    if colour not in channels or depth not in (1, 2, 4, 8, 16):
+        return False
+    bits, background = channels[colour]
+    sizes = {b"gAMA": 4, b"cHRM": 32, b"pHYs": 9, b"sRGB": 1, b"sBIT": bits, b"bKGD": background}
+    palette = 0
+    seen = set()
+    offset = 33
     while offset + 12 <= len(data):
         size = int.from_bytes(data[offset:offset + 4], "big")
         kind = data[offset + 4:offset + 8]
+        start = offset + 8
         offset += size + 12
-        if kind == b"IEND":
-            return not size and offset == len(data)
-        if kind not in permitted:
+        if offset > len(data):
             return False
+        if kind == b"IEND":
+            return not size and offset == len(data) and b"IDAT" in seen
+        if kind == b"IDAT":
+            if colour == 3 and not palette:
+                return False
+        elif kind in seen or b"IDAT" in seen:
+            return False
+        elif kind == b"PLTE":
+            palette = size // 3
+            if colour in (0, 4) or size % 3 or not 1 <= palette <= (1 << depth if colour == 3 else 256):
+                return False
+        elif kind == b"hIST":
+            if not palette or size != 2 * palette:
+                return False
+        elif kind == b"tRNS":
+            if colour == 3:
+                if not 1 <= size <= palette:
+                    return False
+            elif size != {0: 2, 2: 6}.get(colour):
+                return False
+        elif size != sizes.get(kind):
+            return False
+        elif kind == b"bKGD" and colour == 3 and data[start] >= palette:
+            return False
+        elif kind == b"pHYs" and data[start + 8] > 1:
+            return False
+        elif kind == b"sRGB" and data[start] > 3:
+            return False
+        seen.add(kind)
     return False
 
 
+# JPEG frame markers exclude DHT, the JPG extension marker and DAC.
+FRAMES = frozenset(range(0xc0, 0xd0)) - {0xc4, 0xc8, 0xcc}
+SEGMENTS = FRAMES | {0xc4, 0xcc, 0xda, 0xdb, 0xdc, 0xdd, 0xde, 0xdf, 0xe0, 0xee}
+
+
 def clean_jpeg(data):
-    """Skip segment payloads and entropy-coded bytes. A second picture after EOI is still private."""
+    """Only entropy data after SOS may contain unframed bytes. Progressive files have multiple scans."""
+    if not data.startswith(b"\xff\xd8"):
+        return False
     offset = 2
+    scanning = saw_scan = False
     while offset < len(data):
-        pos = data.find(b"\xff", offset)
-        if pos < 0:
+        pos = data.find(b"\xff", offset) if scanning else offset
+        if pos < 0 or data[pos] != 0xff:
             return False
         while pos < len(data) and data[pos] == 0xff:
             pos += 1
@@ -53,19 +97,31 @@ def clean_jpeg(data):
         marker = data[pos]
         offset = pos + 1
         if marker == 0xd9:
-            return offset == len(data)
-        if marker in (0, 1) or 0xd0 <= marker <= 0xd7:  # stuffed byte, TEM or restart
+            return saw_scan and offset == len(data)
+        if scanning and (marker == 0 or 0xd0 <= marker <= 0xd7):
             continue
+        if marker not in SEGMENTS:
+            return False
         length = int.from_bytes(data[offset:offset + 2], "big")
         if length < 2 or offset + length > len(data):
             return False
-        if 0xe0 <= marker <= 0xef or marker == 0xfe:
-            payload = data[offset + 2:offset + length]
-            # Keep the fixed JFIF header without a thumbnail and Adobe colour transform.
-            jfif = marker == 0xe0 and len(payload) == 14 and payload.startswith(b"JFIF\0") and payload[-2:] == b"\0\0"
-            adobe = marker == 0xee and len(payload) == 12 and payload.startswith(b"Adobe")
-            if not (jfif or adobe):
+        payload = data[offset + 2:offset + length]
+        if marker == 0xe0:  # fixed JFIF header, no thumbnail
+            if len(payload) != 14 or not payload.startswith(b"JFIF\0") or payload[-2:] != b"\0\0":
                 return False
+        elif marker == 0xee:  # Adobe colour transform
+            if len(payload) != 12 or not payload.startswith(b"Adobe"):
+                return False
+        elif marker in FRAMES or marker == 0xde:
+            if length < 8 or length != 8 + 3 * payload[5]:
+                return False
+        elif marker == 0xda:
+            if length < 6 or length != 6 + 2 * payload[0]:
+                return False
+            saw_scan = True
+        elif marker in (0xdc, 0xdd, 0xdf) and length != (3 if marker == 0xdf else 4):
+            return False
+        scanning = marker == 0xda
         offset += length
     return False
 
