@@ -306,8 +306,39 @@ being migrated. This command reads local files and does not publish anything.
 ```sh
 python3 tools/awc_review.py out plan.json observed.json \
   --tag review-log-v1.1.0 --host-sha256 "$DAEMON_SHA256" \
-  --host-version "$DAEMON_VERSION" --strict-reference store-reference.json
+  --host-version "$DAEMON_VERSION" --strict-reference store-reference.json \
+  --package review-log-1.1.0.aopx
 ```
+
+The last three options are required together. Keep the original release file.
+The reviewer checks its size and SHA-256 against the signed scan, compares
+the manifest and `about.json` with that scan, and reads `panel.json` to
+check which actions and storage locations the panel declares. It never
+runs the package, its build command or its WebAssembly. The ordinary
+comparison above remains available for older records and does not check
+package bytes.
+
+Each host observation must include a `scope` object. For the review log
+on Linux it looks like this.
+
+```json
+{
+  "commands": [],
+  "permissions": [],
+  "keeps": [{"name": "records", "place": "project"}],
+  "trials": ["install", "keyboard", "narrow", "off", "other_project", "remove"]
+}
+```
+
+Use sorted lists without duplicates. Include every open command, requested
+permission, and stored item with its location. Include every declared trial
+on that system, including any extra cases. When the manifest omits platforms,
+supply one observation for each system in the trial rows. For a panel with
+logic, the plan and observed results must include the valid and invalid
+input cases for each intent and a refusal for each requested permission.
+For `package_mismatch`, check the exact release bytes, scan, declarations
+and generated plan. For `scope_mismatch`, regenerate the host observations
+on the same release.
 
 Generate the plan from the reviewed contract and package. Obtain the proposed
 store copy independently as the JSON object with `en` and `ko` strings that the
@@ -319,8 +350,11 @@ for each system separately. A trusted runner records the version reported by
 the daemon in `host.version` and the digest of the original unfilled plan in
 `plan_sha256`. Use Python's `sha256(json.dumps(plan, sort_keys=True,
 separators=(",", ":"), allow_nan=False).encode()).hexdigest()`. Regenerate
-observations after any change to the plan. These checks bind the observations
-to the review inputs. Only a trusted run can establish that trials executed.
+observations after any change to the plan. The scope describes coverage.
+A maker can supply matching declarations and results without running a trial.
+Only observations collected independently on trusted hosts can establish
+execution. The comparison grants no approval and changes no signed catalog.
+`bot.py scan` does not read maker observations as approval evidence.
 
 Within a major version keep open commands available, preserve the first
 automation check and command lists, and keep alert destinations, reach and

@@ -116,13 +116,108 @@ def plan_terms(item):
 
 
 SYSTEMS = {"linux": "Linux", "macos": "Darwin", "windows": "Windows"}
+PANEL_TRIALS = {"install", "off", "remove", "other_project", "narrow", "keyboard"}
+
+
+def check_logic(panel, commands, permissions, trials):
+    """W180. Account for every intent, including actions unavailable to an agent."""
+    logic = panel.get("logic")
+    intents = {} if logic is None else {row["name"]: row.get("args", {}) for row in logic["intents"]}
+    require(logic is None or 1 <= len(intents) == len(logic["intents"]) <= 16, "package_mismatch")
+    require(set(commands) <= intents.keys() and (not permissions or logic is not None), "package_mismatch")
+    expected = {}
+    samples = {"count": "0", "flag": "false", "text": "sample"}
+    for name, args in intents.items():
+        call = dict(instance="$opened", intent=name)
+        expected["intent_ok_" + name] = (dict(call, args={k: samples[v] for k, v in args.items()}), "ok")
+        expected["intent_bad_" + name] = (dict(call, args={} if args else {"extra": "1"}), "bad_args")
+    for permission in permissions:
+        expected["deny_" + permission] = (dict(permission=permission, consent=False, effect="none"), "denied")
+    seen = {row["name"]: (row.get("input"), row["expected"]) for row in trials
+            if row["name"].startswith(("intent_ok_", "intent_bad_")) or
+            (row["name"].startswith("deny_") and "permission" in row.get("input", {}))}
+    # JSON types matter for the consent flag (zero must not stand in for false).
+    require(json.dumps(expected, sort_keys=True) == json.dumps(seen, sort_keys=True), "package_mismatch")
+
+
+def panel_scopes(package, plan, release, platforms):
+    """Reconstruct the submitted scope from the actual bytes. Do not execute package code."""
+    def check(ok):
+        require(ok, "package_mismatch")
+
+    def text(value):
+        return isinstance(value, str) and value.strip() and value.isprintable()
+
+    def rows(part):
+        group = about[part]
+        check(isinstance(group, dict))
+        if part != "trials" and set(group) == {"closed"}:
+            check(text(group["closed"]))
+            return []
+        check(set(group) == {"rows"} and isinstance(group["rows"], list) and 1 <= len(group["rows"]) <= 32)
+        seen = set()
+        for row in group["rows"]:
+            check(isinstance(row, dict) and text(row["name"]))
+            key = (row["name"], row["platform"]) if part == "trials" else row["name"]
+            check(key not in seen)
+            seen.add(key)
+        return group["rows"]
+
+    try:
+        item = plan["listing"]
+        path = Path(package)
+        check(path.is_file() and path.stat().st_size == release["size"])
+        raw = path.read_bytes()
+        digest = sha256(raw).hexdigest()
+        check(digest == release["sha256"] and len(raw) == release["size"])
+        body = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+        check(set(body) == {"manifest", "files", "format"})
+        manifest = release_format.signed_file(body, digest, len(raw))
+        release_format.confirm(manifest, dict(release, id=item["id"]))
+        check(all(manifest[key] == item[key] for key in ("kind", "repo", "author")))
+        check(manifest.get("platforms", []) == item.get("platforms", []))
+        permissions = manifest["permissions"]
+        check(isinstance(permissions, list) and all(map(text, permissions)) and len(set(permissions)) == len(permissions))
+        source = body["files"]["about.json"]
+        check(isinstance(source, str) and len(source.encode()) <= 256 * 1024)
+        about = json.loads(source, object_pairs_hook=unique)
+        check(type(about["version"]) is int and about["version"] == 1)
+        # C20 records the checked declarations in the listing. Never use a second,
+        # publisher-supplied copy of them to decide which observations are due.
+        check(json.dumps(about, sort_keys=True, allow_nan=False) ==
+              json.dumps(release["about"], sort_keys=True, allow_nan=False))
+        commands = []
+        for row in rows("commands"):
+            check(row["state"] in ("open", "planned"))
+            if row["state"] == "open":
+                check(row["effect"] == "read")
+                commands.append(row["name"])
+        kept = sorted((row["name"], row["place"]) for row in rows("keeps"))
+        check(all(place in ("project", "pc") for _, place in kept))
+        panel = json.loads(body["files"]["panel.json"], object_pairs_hook=unique)
+        check_logic(panel, commands, permissions, plan["trials"])
+        stored = {key for key in ("page", "records") if panel.get(key) is not None}
+        if "storage" in permissions:
+            stored.add("saved")
+        check(stored == {name for name, _ in kept})
+        trials = {platform: set() for platform in platforms}
+        for row in rows("trials"):
+            check(row["platform"] in trials and row["result"] == "pass" and text(row["proof"]))
+            trials[row["platform"]].add(row["name"])
+        check(all(PANEL_TRIALS <= names for names in trials.values()))
+        return {platform: dict(commands=sorted(commands), permissions=sorted(permissions),
+                               keeps=[dict(name=name, place=place) for name, place in kept], trials=sorted(names))
+                for platform, names in trials.items()}
+    except (TypeError, KeyError, ValueError, AttributeError, OSError, RecursionError):
+        # No private paths, malformed data or declaration text in review output.
+        raise ValueError("package_mismatch") from None
 
 
 def compare(keys, listing, state, plan, proof, host, tag, platform="linux", additional=(),
-            *, reference=None, host_version=None):
+            *, reference=None, host_version=None, package=None):
     """Each observation needs an independently supplied host identity, one per platform."""
     rows = [(platform, host, proof), *additional]
-    strict = reference is not None or host_version is not None
+    strict = reference is not None or host_version is not None or package is not None
     if strict:
         require(isinstance(host_version, str), "host_version_mismatch")
         require(isinstance(reference, dict) and set(reference) == {"en", "ko"}
@@ -135,7 +230,9 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
     if declared is not None:
         require(isinstance(declared, list) and declared and all(p in SYSTEMS for p in declared)
                 and len(set(declared)) == len(declared), "invalid platform list")
-    expected = set(declared or [platform])
+    # B6. With no manifest list a strict review still needs a host for every
+    # system in about.json. panel_scopes checks this exact set against the bytes.
+    expected = set(declared or ([p for p, _, _ in rows] if strict else [platform]))
     require(len(rows) == len(expected) and {p for p, _, _ in rows} == expected,
             "one observation per declared platform required")
     require(len({digest for _, digest, _ in rows}) == len(rows), "reused host across platforms")
@@ -152,6 +249,14 @@ def compare(keys, listing, state, plan, proof, host, tag, platform="linux", addi
     review = dict(results[platform], hosts={p: r["host"] for p, r in results.items()},
                   transitions_by_platform={p: r["transitions"] for p, r in results.items()})
     if strict:
+        # Only read a local candidate after every signed scan, host and plan
+        # check above. The independently obtained observations remain essential.
+        item = plan["listing"]
+        entry, = (e for e in listing["entries"] if e["id"] == item["id"])
+        release, = (r for r in entry["releases"] if r["version"] == item["version"])
+        scopes = panel_scopes(package, plan, release, expected)
+        for system, _, observed in rows:
+            require(observed.get("scope") == scopes[system], "scope_mismatch")
         review.update(host_version=host_version, plan_sha256=digest_plan)
     return review
 
@@ -269,15 +374,17 @@ def main():
     cli.add_argument("--also", nargs=3, action="append", default=[], metavar=("PLATFORM", "HOST_SHA256", "OBSERVED"))
     cli.add_argument("--strict-reference", type=Path, help="candidate store API reference JSON (en, ko)")
     cli.add_argument("--host-version", help="independent host release pin for every tested platform")
+    cli.add_argument("--package", type=Path, help="original format 2 panel .aopx reviewed on the trusted hosts")
     a = cli.parse_args()
-    if (a.strict_reference is None) != (a.host_version is None):
-        cli.error("--strict-reference and --host-version must be supplied together")
+    if len({value is None for value in (a.strict_reference, a.host_version, a.package)}) != 1:
+        cli.error("--strict-reference, --host-version and --package must be supplied together")
     try:
         pins = read(Path(__file__).resolve().parents[1] / "publishers.json")
         result = compare(pins["author_keys"], read(a.scan / "list.json"), read(a.scan / "state.json"),
                          read(a.plan), read(a.observed), a.host_sha256, a.tag, a.platform,
                          [(name, digest, read(Path(path))) for name, digest, path in a.also],
-                         reference=read(a.strict_reference) if a.strict_reference else None, host_version=a.host_version)
+                         reference=read(a.strict_reference) if a.strict_reference else None,
+                         host_version=a.host_version, package=a.package)
     except ValueError as error:
         cli.error(f"Could not verify review evidence: {error}")
     except (TypeError, KeyError, AttributeError, OSError, RecursionError):

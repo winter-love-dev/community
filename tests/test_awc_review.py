@@ -1,4 +1,5 @@
 """A signed scan, an independently generated trial plan and a local host run."""
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -192,6 +193,64 @@ class ReviewTest(unittest.TestCase):
         release["signature"] = signature.stdout.decode()
         return item, release
 
+    def scope_fixture(self, platforms=None):
+        """Data only. Exercise the real signature checks without running a package."""
+        item, release = self.format_two()
+        self.plan["reference"] = dict(en="### open()", ko="### 열기()")
+        if platforms:
+            item["platforms"] = release["platforms"] = platforms
+        item["permissions"] = release["permissions"] = ["storage"]
+        names = ["install", "keyboard", "narrow", "off", "other_project", "remove"]
+        about = dict(version=1, commands=dict(rows=[
+            dict(name="search", state="open", effect="read", does_key="search.does", gives_key="search.result"),
+            dict(name="write", state="planned", effect="change", does_key="write.does", gives_key="write.result")]),
+            keeps=dict(rows=[dict(name="saved", place="project", leaves=False, what_key="saved.what", after_key="saved.after")]),
+            trials=dict(rows=[dict(platform=os, name=name, result="pass", proof="maker claim")
+                              for os in platforms or ["linux"] for name in names]))
+        panel = dict(type="list", rows=[], logic=dict(module="logic.wasm.hex", intents=[
+            dict(name="search", label_key="search.label", args=dict(limit="count"))]))
+        manifest = {k: v for k, v in item.items() if k not in ("size", "sha256")}
+        self.body = dict(format=2, manifest=manifest,
+                         files={"about.json": json.dumps(about), "panel.json": json.dumps(panel)})
+        self.package = self.root / "panel.aopx"
+        self.proof["understood"] = dict(format=2, api=1, api_oldest=1, needs=[],
+                                        licences=["Apache-2.0"], policy="2026-12-29")
+        self.proof["host"]["version"] = "0.2.0"
+        self.proof["scope"] = dict(commands=["search"], permissions=["storage"],
+                                    keeps=[dict(name="saved", place="project")], trials=names)
+        call = dict(instance="$opened", intent="search")
+        for name, args, expected in (
+            ("intent_ok_search", dict(call, args=dict(limit="0")), "ok"),
+            ("intent_bad_search", dict(call, args={}), "bad_args"),
+            ("deny_storage", dict(permission="storage", consent=False, effect="none"), "denied"),
+        ):
+            self.plan["trials"].append(dict(name=name, input=args, expected=expected, status="unrun"))
+            self.proof["passed"][name] = expected
+        self.sign_fixture()
+
+    def sign_fixture(self):
+        release = self.scanner.entry("panel")["releases"][0]
+        item = self.plan["listing"]
+        raw = json.dumps(self.body).encode()
+        self.package.write_bytes(raw)
+        item["sha256"] = release["sha256"] = self.check["sha256"] = self.proof["sha256"] = sha256(raw).hexdigest()
+        item["size"] = release["size"] = self.proof["catalog"]["size"] = len(raw)
+        release["about"] = json.loads(self.body["files"]["about.json"])
+        signature = subprocess.run(["ssh-keygen", "-Y", "sign", "-n", "aop-extension",
+                                    "-f", self.root / "owner"], input=trust.release_input(item, release),
+                                   capture_output=True, check=True)
+        release["signature"] = signature.stdout.decode()
+        self.pin_plan()
+
+    def pin_plan(self):
+        self.proof["plan_sha256"] = sha256(json.dumps(self.plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def strict(self, **changes):
+        options = dict(reference=self.plan["reference"], host_version="0.2.0", package=self.package)
+        options.update(changes)
+        return awc_review.compare(self.keys, self.scanner.list, self.scanner.state, self.plan,
+                                  self.proof, self.host, self.tag, **options)
+
     def test_format_two_describe_has_manifest_fields_without_package_wrapper(self):
         item, release = self.format_two()
         with self.assertRaisesRegex(ValueError, "host_format"):
@@ -213,17 +272,16 @@ class ReviewTest(unittest.TestCase):
     def test_strict_review_checks_store_copy_host_and_exact_unrun_plan(self):
         def verify(reference, version="0.2.0"):
             return awc_review.compare(self.keys, self.scanner.list, self.scanner.state, self.plan,
-                                      self.proof, self.host, self.tag, reference=reference, host_version=version)
+                                      self.proof, self.host, self.tag, reference=reference, host_version=version,
+                                      package=self.root / "panel.aopx")
 
         docs = dict(en="### open()", ko="### 열기()")
         self.plan["reference"] = docs.copy()
         with self.assertRaisesRegex(ValueError, "strict_format_required"):
             verify(docs)
         self.assertEqual(self.verify()["trials"], 10)  # Legacy comparison stays available.
-        self.format_two()
-        self.proof["understood"] = dict(format=2, api=1, api_oldest=1, needs=[],
-                                        licences=["Apache-2.0"], policy="2026-12-29")
-        self.proof["host"]["version"] = "0.2.0"
+        self.scope_fixture()
+        del self.proof["plan_sha256"]
         with self.assertRaisesRegex(ValueError, "plan_mismatch"):
             verify(docs)
         pin = sha256(json.dumps(self.plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -252,6 +310,117 @@ class ReviewTest(unittest.TestCase):
         self.plan["trials"][0]["input"] = {"strict": False}
         with self.assertRaisesRegex(ValueError, "plan_mismatch"):
             verify(docs)
+
+    def test_strict_requires_original_package_and_complete_scope_on_each_host(self):
+        self.scope_fixture(["linux", "macos"])
+        other = deepcopy(self.proof)
+        other["host"].update(system="Darwin", sha256="c" * 64)
+        hosts = [("macos", "c" * 64, other)]
+        self.assertEqual(self.strict(additional=hosts)["trials"], 13)
+        with self.assertRaisesRegex(ValueError, "one observation"):
+            self.strict()
+        for package in (None, self.root / "missing"):
+            with self.assertRaisesRegex(ValueError, "package_mismatch"):
+                self.strict(additional=hosts, package=package)
+        correct = other.pop("scope")
+        with self.assertRaisesRegex(ValueError, "scope_mismatch"):
+            self.strict(additional=hosts)
+        for delta in (dict(commands=[]), dict(commands=["write"]), dict(permissions=[]),
+                      dict(permissions=["storage", "storage"]), dict(keeps=[dict(name="saved", place="pc")]),
+                      dict(trials=correct["trials"][:-1]), dict(trials=["pass"]), dict(result="pass")):
+            with self.subTest(delta=delta), self.assertRaisesRegex(ValueError, "scope_mismatch"):
+                other["scope"] = dict(correct, **delta)
+                self.strict(additional=hosts)
+        other["scope"] = correct
+        raw = self.package.read_bytes()
+        self.package.write_bytes(raw.replace(b"search", b"switch"))
+        self.assertEqual(self.package.stat().st_size, len(raw))
+        with self.assertRaisesRegex(ValueError, "package_mismatch"):
+            self.strict(additional=hosts)
+
+    def test_matching_claims_cannot_remove_or_change_required_host_actions(self):
+        self.scope_fixture()
+        self.assertEqual(self.strict()["trials"], 13)
+        for name in ("intent_bad_search", "intent_ok_search", "deny_storage"):
+            with self.subTest(name=name), patch.dict(self.proof["passed"]):
+                self.proof["passed"].pop(name)
+                short = [row for row in self.plan["trials"] if row["name"] != name]
+                with patch.dict(self.plan, trials=short), self.assertRaisesRegex(ValueError, "package_mismatch"):
+                    self.pin_plan()
+                    self.strict()
+        denied = self.plan["trials"][-1]
+        for value in (True, 0):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "package_mismatch"):
+                denied["input"]["consent"] = value
+                self.pin_plan()
+                self.strict()
+
+    def test_panel_with_no_logic_or_manifest_platforms_needs_all_reported_systems(self):
+        self.scope_fixture()
+        self.plan["trials"] = self.plan["trials"][:-3]
+        self.proof["passed"] = dict(awc_review.BASE)
+        self.plan["listing"]["permissions"] = self.scanner.entry("panel")["releases"][0]["permissions"] = []
+        self.body["manifest"]["permissions"] = []
+        self.body["files"]["panel.json"] = json.dumps(dict(type="list", records=dict(version=1)))
+        about = json.loads(self.body["files"]["about.json"])
+        about["commands"] = {"closed": "No actions"}
+        about["keeps"]["rows"][0]["name"] = "records"
+        tests = about["trials"]["rows"]
+        tests.extend([dict(row, platform="macos") for row in tests])
+        tests.append(dict(name="extra", platform="macos", result="pass", proof="another claim"))
+        self.body["files"]["about.json"] = json.dumps(about)
+        self.proof["scope"].update(commands=[], permissions=[], keeps=[dict(name="records", place="project")])
+        self.sign_fixture()
+        with self.assertRaisesRegex(ValueError, "package_mismatch"):
+            self.strict()
+        other = deepcopy(self.proof)
+        other["host"].update(system="Darwin", sha256="c" * 64)
+        hosts = [("macos", "c" * 64, other)]
+        with self.assertRaisesRegex(ValueError, "scope_mismatch"):
+            self.strict(additional=hosts)
+        other["scope"]["trials"].insert(0, "extra")
+        self.assertEqual(self.strict(additional=hosts)["hosts"], {"macos": "c" * 64, "linux": self.host})
+
+    def test_strict_cli_rejects_partial_flags_before_reading_any_artifact(self):
+        base = [sys.executable, "-B", ROOT / "tools/awc_review.py", "missing", "plan", "observed",
+                "--host-sha256", self.host, "--tag", self.tag]
+        for flags in (["--host-version", "0.2.0", "--strict-reference", "ref"],
+                      ["--package", "release.aopx", "--strict-reference", "ref"],
+                      ["--package", "release.aopx", "--host-version", "0.2.0"]):
+            result = subprocess.run(base + flags, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("must be supplied together", result.stderr)
+
+    def test_scanned_declarations_must_match_real_bytes_and_required_trials(self):
+        self.scope_fixture()
+        self.scanner.entry("panel")["releases"][0]["about"]["commands"] = {"closed": "hidden"}
+        with self.assertRaisesRegex(ValueError, "package_mismatch"):
+            self.strict()
+        source = self.body["files"]["about.json"]
+        for change in ("missing", "duplicate", "failed", "different_os", "no_storage", "other_intent"):
+            about = json.loads(source)
+            rows = about["trials"]["rows"]
+            if change == "missing":
+                rows.pop()
+            elif change == "duplicate":
+                rows.append(rows[0])
+            elif change == "failed":
+                rows[0]["result"] = "fail"
+            elif change == "different_os":
+                rows[0]["platform"] = "macos"
+            elif change == "no_storage":
+                about["keeps"] = {"closed": "none"}
+            else:
+                about["commands"]["rows"][0]["name"] = "missing"
+            self.body["files"]["about.json"] = json.dumps(about)
+            self.sign_fixture()
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "package_mismatch"):
+                self.strict()
+        self.body["files"]["about.json"] = '{"version":1,' + source[1:]
+        self.sign_fixture()
+        with self.assertRaisesRegex(ValueError, "package_mismatch"):
+            self.strict()
 
     def test_legacy_rollback_range_excludes_both_upper_bounds(self):
         release = dict(aop_min="0.1.0", aop_below="0.3.0")
