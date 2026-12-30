@@ -176,6 +176,14 @@ def newer_failure(entry, version):
     return bool(SEMVER.fullmatch(last) and SEMVER.fullmatch(version) and vtuple(last) > vtuple(version))
 
 
+def require_connection_trials(*kinds):
+    """EXT-TRANSPORT-ADAPTER-01 T14. The store has no trusted host trial input yet."""
+    # Neither the maker's package nor a passing strict scan proves the transport
+    # and room trials for this archive on each supported host and platform.
+    if "transport_adapter" in kinds:
+        raise ValueError("connection_trials")
+
+
 def check_opening(package, report, entry):
     """C75, O8. Require the strict checker's projection before listing an extension point."""
     files = package.get("files", {})
@@ -314,12 +322,19 @@ class Bot:
 
     def check_release(self, full, meta, release, url=None, takeover=False, recheck=False):
         """Download the release asset and run aop's own checker (EXT-CATALOG-01 C20) with strict; returns (report, url)."""
+        # Only C23 reads an already listed URL without a release. Never
+        # consume a sandbox recheck as a new release or a handoff.
+        if (not recheck and not release) or (recheck and (release is not None or takeover or not url)):
+            raise ValueError("invalid_source")
         if release is not None:
             name = asset_name(meta, release["tag"])
             url = release["assets"].get(name)
             if not url:
                 return {"ok": False, "stages": [{"stage": "manifest", "result": "asset_missing", "detail": name}]}, None
         entry = self.entry(meta["id"])
+        if recheck and (not entry or entry["repo"] != full
+                        or not any(row["url"] == url for row in entry["releases"])):
+            raise ValueError("invalid_source")
         if entry and entry["repo"] != full and not takeover:
             return {"ok": False, "stages": [{"stage": "manifest", "result": "id_taken", "detail": entry["repo"]}]}, url
         if not entry and not recheck:
@@ -334,8 +349,12 @@ class Bot:
             self.api.download(url, dest)
             digest = hashlib.sha256(Path(dest).read_bytes()).hexdigest()
             signature = None
-            if release:
-                package = awc_review.read(Path(dest))
+            package = awc_review.read(Path(dest))
+            if recheck:
+                if not isinstance(package, dict) or not isinstance(package.get("manifest"), dict):
+                    raise ValueError("bad_format")
+                manifest = package["manifest"]
+            else:
                 manifest = release_format.signed_file(package, digest, os.stat(dest).st_size)
             if release and "author_keys" in self.list:
                 owner = full.split("/")[0]
@@ -350,6 +369,7 @@ class Bot:
                 self.api.download(signature_url, signature_file)
                 signature = signature_file.read_text()
                 trust.verify(self.list["author_keys"], manifest, dict(manifest, signature=signature))
+            require_connection_trials(meta.get("kind"), manifest.get("kind"), (entry or {}).get("kind"))
             command = [self.aop_bin or "aop", "extension", "check", dest, "--json", "--sha256", digest] + ([] if recheck else ["--strict"])
             if not recheck:
                 source = self.api.source(full)
@@ -373,6 +393,8 @@ class Bot:
                 report = awc_review.scan_report(proc.stdout, proc.returncode)
             except ValueError:
                 report = {"ok": False, "stages": [{"stage": "aop", "result": "aop_error", "detail": proc.stderr[-400:]}]}
+            if report.get("ok"):
+                require_connection_trials(report.get("kind"))
             if (release and report.get("ok") and report.get("complete")
                     and (signature or manifest["format"] == 2 or release_format.version(report) == 2)):
                 release_format.confirm(manifest, report)
@@ -472,6 +494,7 @@ class Bot:
                 last = awc_review.failure(report)
                 entry["last_failed"] = "%s: %s %s" % (version, last["stage"], last["result"])
             return
+        require_connection_trials(meta.get("kind"), report.get("kind"), (entry or {}).get("kind"))
         if entry is None:
             owner = full.split("/")[0]
             entry = {"id": meta["id"], "name": meta.get("name", meta["id"]), "description": meta.get("description", ""),
@@ -590,8 +613,9 @@ class Bot:
                     continue
                 try:
                     report, _ = self.check_release(entry["repo"], meta, None, url=release["url"], recheck=True)
-                except (OSError, subprocess.SubprocessError):
-                    entry["last_failed"] = release["version"] + ": recheck unavailable"
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    result = "connection_trials" if str(error) == "connection_trials" else "unavailable"
+                    entry["last_failed"] = release["version"] + ": recheck " + result
                     continue
                 if report.get("sha256") != release["sha256"]:
                     entry["last_failed"] = release["version"] + ": recheck hash mismatch"
@@ -793,6 +817,7 @@ def validate(path, root="."):
         for group in listing.groups(entry):
             before = None
             for row in sorted(group["releases"], key=lambda r: vtuple(r["version"])):
+                require_connection_trials(entry.get("kind"), group.get("kind"), row.get("kind"))
                 if release_format.version(row) == 2 and ("names" not in row
                         or group["kind"] in declarations.REQUIRED and "about" not in row):
                     raise ValueError("missing_declarations")

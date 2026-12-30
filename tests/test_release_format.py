@@ -104,6 +104,127 @@ class Releases(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "manifest_mismatch"):
                 service.check_release(self.entry["repo"], meta, release)
 
+    def test_adapter_scan_and_handoff_need_independent_connection_trials(self):
+        repo, tag, name = "alice/weather", "v1.2.3", "weather.aopx"
+        url = "https://github.com/" + repo + "/releases/download/" + tag + "/" + name
+        release = dict(tag=tag, assets={name: url})
+        api = Mock()
+        api.topic_repos.return_value = [repo]
+        api.repo.return_value = dict(full_name=repo, private=False, id=1, owner=dict(login="alice", id=2))
+        api.releases.return_value = [release]
+        claimed = [dict(suite=s, result="pass") for s in ("transport", "room")]
+        adapter = "transport_adapter"
+        for fmt, kind, declared in ((1, adapter, adapter), (2, adapter, adapter),
+                                    (2, "theme", adapter), (2, adapter, "theme")):
+            with self.subTest(fmt=fmt, kind=kind, declared=declared):
+                service = bot.Bot(api, self.root, "1.1.1", 1, [], [])
+                package = fixture()
+                if fmt == 1:
+                    package.pop("format")
+                    for key in ("api", "needs", "licence", "policy"):
+                        package["manifest"].pop(key)
+                    package["manifest"]["aop_below"] = "2.0.0"
+                package["manifest"]["kind"] = kind
+                package["files"]["connection_trials.json"] = json.dumps(claimed)
+                meta = dict(package["manifest"], output=name, kind=declared, connection_trials=claimed)
+                api.meta.return_value = meta
+                api.download.side_effect = lambda url, path: Path(path).write_bytes(json.dumps(package).encode())
+                service.scan()
+                self.assertIsNone(service.entry("weather"))
+                self.assertEqual(service.state["checked"][repo][tag], dict(ok=False, stages=[
+                    dict(stage="release", result="connection_trials")]))
+                with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+                    service.check_release(repo, meta, release, takeover=True)
+                api.source.assert_not_called()
+
+    def test_adapter_cannot_bypass_trials_by_recording_success_or_editing_the_list(self):
+        repo = "alice/weather"
+        url = "https://github.com/alice/weather/releases/download/v1.2.3/weather.aopx"
+        service = bot.Bot(Mock(), self.root, "1.1.1", 1, [], [])
+        report = dict(ok=True, complete=True, stages=[dict(stage=s, result="pass") for s in awc_review.STAGES])
+        with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+            service.record(repo, dict(self.entry, kind="transport_adapter"), report, url)
+        self.assertIsNone(service.entry("weather"))
+        row = dict(version="1.2.3", aop_min="0.0.2", aop_below="2.0.0", url=url, sha256="a"*64,
+                   connection_trials=[dict(suite=s, result="pass") for s in ("transport", "room")])
+        entry = dict(id="weather", kind="theme", repo=repo, author="alice", tier="community", releases=[row])
+        catalog = dict(entries=[entry], removed=[], official_owners=[], aop_latest="1.1.1")
+        path = self.root / "list.json"
+        path.write_text(json.dumps(catalog))
+        self.assertEqual(bot.validate(path, self.root), 0)
+        for holder in ("current", "earlier"):
+            with self.subTest(holder=holder):
+                entry["kind"] = "transport_adapter" if holder == "current" else "theme"
+                if holder == "earlier":
+                    entry["earlier"] = [dict(kind="transport_adapter", releases=[row])]
+                path.write_text(json.dumps(catalog))
+                with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+                    bot.validate(path, self.root)
+
+    def test_recheck_cannot_hide_adapter_behind_meta_or_missing_release(self):
+        repo = self.entry["repo"]
+        url = "https://github.com/alice/weather/releases/download/v1.2.3/weather.aopx"
+        adapter = "transport_adapter"
+        api = Mock()
+        service = bot.Bot(api, self.root, "1.1.1", 1, [], [])
+        report = dict(self.row, ok=True, complete=True, stages=[dict(stage=s, result="pass") for s in awc_review.STAGES])
+        service.record(repo, self.entry, report, url)
+        listed = service.entry("weather")
+        row, = listed["releases"]
+        service.aop_latest = "1.1.2"
+        with patch("bot.subprocess.run", return_value=Mock(returncode=0, stdout=json.dumps(report))) as run:
+            api.download.side_effect = lambda url, path: Path(path).write_bytes(self.file)
+            with self.assertRaisesRegex(ValueError, "^invalid_source$"):
+                service.check_release(repo, self.entry, None, url=url)
+            with self.assertRaisesRegex(ValueError, "^invalid_source$"):
+                service.check_release(repo, self.entry, None, url=url, recheck=True, takeover=True)
+            with self.assertRaisesRegex(ValueError, "^invalid_source$"):
+                service.check_release(repo, self.entry, None, url=url + ".other", recheck=True)
+            with self.assertRaisesRegex(ValueError, "^invalid_source$"):
+                service.check_release(repo, self.entry, dict(tag="v1.2.3"), url=url, recheck=True)
+            api.download.assert_not_called()
+            for current, meta, package in ((adapter, "theme", "theme"), ("theme", adapter, "theme"),
+                                           ("theme", "theme", adapter)):
+                with self.subTest(current=current, meta=meta, package=package):
+                    listed["kind"] = current
+                    raw = json.dumps(dict(self.package, manifest=dict(self.entry, kind=package))).encode()
+                    api.download.side_effect = lambda url, path: Path(path).write_bytes(raw)
+                    with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+                        service.check_release(repo, dict(self.entry, kind=meta), None, url=url, recheck=True)
+            # A replaced package must not receive a new checked_with through C23.
+            service.recheck()
+            self.assertEqual(listed["last_failed"], "1.2.3: recheck connection_trials")
+            self.assertNotIn("1.1.2", row["checked_with"])
+            run.assert_not_called()
+            api.download.side_effect = lambda url, path: Path(path).write_bytes(self.file)
+            run.return_value.stdout = json.dumps(dict(report, kind=adapter))
+            service.recheck()
+            self.assertNotIn("1.1.2", row["checked_with"])
+            run.return_value.stdout = json.dumps(report)
+            service.recheck()
+            self.assertIn("1.1.2", row["checked_with"])
+
+    def test_mismatched_kind_in_direct_report_or_earlier_holder_never_grants_trials(self):
+        repo = self.entry["repo"]
+        url = "https://github.com/alice/weather/releases/download/v1.2.3/weather.aopx"
+        service = bot.Bot(Mock(), self.root, "1.1.1", 1, [], [])
+        with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+            service.record(repo, self.entry, dict(self.row, kind="transport_adapter", ok=True, complete=True), url)
+        self.assertIsNone(service.entry("weather"))
+        row = dict(version="1.2.3", aop_min="0.0.2", aop_below="2.0.0", url=url, sha256="a"*64)
+        entry = dict(id="weather", kind="transport_adapter", repo=repo, author="alice", tier="community",
+                     releases=[], earlier=[dict(kind="theme", releases=[row])])
+        catalog = dict(entries=[entry], removed=[], official_owners=[], aop_latest="1.1.1")
+        path = self.root / "list.json"
+        for place in ("current", "release"):
+            with self.subTest(place=place):
+                if place == "release":
+                    entry["kind"] = "theme"
+                    row["kind"] = "transport_adapter"
+                path.write_text(json.dumps(catalog))
+                with self.assertRaisesRegex(ValueError, "^connection_trials$"):
+                    bot.validate(path, self.root)
+
     def test_confusables_only_for_new_ids(self):
         catalog = dict(entries=[dict(id="mowl-s", repo="me/a")], removed=[dict(id="gone")])
         self.assertEqual(fmt.conflict(catalog, "rn0vv15", "you/b"), ("id_like", "mowl-s"))

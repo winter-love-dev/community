@@ -126,6 +126,10 @@ python3 -m unittest discover tests
 python3 tools/bot.py validate --out .
 ```
 
+### Transport adapter releases
+
+The bot refuses `transport_adapter` releases with `connection_trials` until it can receive independently verified transport and room trial records from the host for the exact package hash and each supported host version and platform. An author signature, a passing package scan and test results in the author's files cannot replace these records. This check also applies to handoffs and catalog publication. It leaves the bundled SSH transport unchanged.
+
 ### Compare maker declaration examples
 
 Run the 43 pairs of declaration examples locally. The bot reads JSON on standard input. Each pair changes one field and must produce an acceptance and a numbered refusal. A missing pair, a duplicate key or a different outcome fails the run.

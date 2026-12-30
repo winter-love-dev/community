@@ -51,7 +51,7 @@ def full_scan(report):
 # even when they look like an identifier, are private to the run.
 PUBLIC_STAGES = frozenset((*STAGES, "aop", "pack", "images", "release"))
 RELEASE_ERRORS = frozenset("""
-    retention_failed identity_mismatch signature_missing bad_signature invalid_source bad_format
+    retention_failed identity_mismatch signature_missing bad_signature invalid_source bad_format connection_trials
     manifest_mismatch bad_about invalid_public_names bad_sends sends_mismatch bad_shortcuts
     missing_alerts alerts_closed bad_alerts bad_alert_popup bad_alert_place public_press_changed
     missing_public_names public_name_removed public_effect_changed public_meaning_changed
