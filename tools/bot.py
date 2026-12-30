@@ -209,6 +209,19 @@ def check_opening(package, report, entry):
         return reject(str(error))
 
 
+def point_versions(point):
+    """EXT-OPENING-01 O2, as in the host's positive u32 parser."""
+    text = point.get("versions")
+    if isinstance(text, str) and re.fullmatch(r"\+?[0-9]+(?:-\+?[0-9]+)?", text):
+        first, _, last = text.partition("-")
+        values = [n.lstrip("+0") for n in (first, last or first)]
+        if all(1 <= len(n) <= 10 for n in values):
+            low, high = map(int, values)
+            if 0 < low <= high <= 0xffffffff:
+                return low, high
+    raise ValueError(f"opening.json: {point['name']} needs versions such as 1 or 1-2")
+
+
 def public_points(guide):
     """Translations may change text, never a point's form or availability."""
     # EXT-OPENING-01 O2, O8. Check both projections before comparing releases.
@@ -230,7 +243,12 @@ def public_points(guide):
                 raise ValueError("opening.json: duplicate point or unknown state")
             if state != "planned" and point["gaps"]:
                 raise ValueError(f"opening.json: {name} lacks {', '.join(point['gaps'])}")
-            points[name] = (state, point["form"])
+            if state != "planned" and point["form"] != "rows":
+                raise ValueError(f"opening.json: {name} can only offer rows")
+            permissions = point.get("permissions")
+            if not isinstance(permissions, list) or not all(isinstance(p, str) for p in permissions):
+                raise ValueError(f"opening.json: {name} needs a permissions list")
+            points[name] = (state, point["form"], point_versions(point), frozenset(permissions))
         if lang == "ko" and points != result:
             raise ValueError("opening.json: inconsistent translated points")
         result = points
@@ -240,11 +258,17 @@ def public_points(guide):
 def check_closing(before, after):
     prior = public_points(before["opening"]) if "opening" in before else {}
     current = public_points(after["opening"]) if "opening" in after else {}
-    for name, (state, form) in prior.items():
+    for name, (state, form, versions, permissions) in prior.items():
         if state == "open" and name not in current:
             raise ValueError(f"opening.json: publish {name} as closing first")
         if name in current and current[name][1] != form:
             raise ValueError(f"opening.json: {name} changed form")
+        if name in current and declarations.major(before) == declarations.major(after):
+            _, _, (low, high), required = current[name]
+            if low > versions[0] or high < versions[1]:
+                raise ValueError(f"opening.json: {name} must retain versions {versions[0]}-{versions[1]}")
+            if not required <= permissions:
+                raise ValueError(f"opening.json: {name} needs a new major version to add permissions")
 
 
 def fits(release, aop):

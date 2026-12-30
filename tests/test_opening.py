@@ -10,7 +10,7 @@ import bot
 
 
 def point(state="open", gaps=()):
-    return dict(name="checks", form="rows", state=state, gaps=list(gaps))
+    return dict(name="checks", form="rows", state=state, gaps=list(gaps), versions="1", permissions=[])
 
 
 def guide(*points):
@@ -115,8 +115,10 @@ class OpeningTest(unittest.TestCase):
 
     def test_guide_limits_are_the_hosts(self):
         forms = ("rows", "formula", "values", "converter", "ui", "service", "api", "shared")
-        rows = [dict(point(), name=str(i) + "." + "x" * (127 - len(str(i))), form=forms[i % 8])
+        rows = [dict(point(), name=str(i) + "." + "x" * (127 - len(str(i))))
                 for i in range(17)]
+        for form in forms:
+            bot.public_points(guide(dict(point("planned"), form=form)))
         self.assertEqual(len(bot.public_points(guide(*rows[:16]))), 16)
         for data in (None, {"en": []}, {"en": [], "ko": {}}, guide(*rows)):
             with self.subTest(data=data), self.assertRaises(ValueError):
@@ -129,3 +131,34 @@ class OpeningTest(unittest.TestCase):
             report = dict(ok=True, complete=True, stages=[], opening=data)
             bot.check_opening(self.package, report, None)
             self.assertFalse(report["ok"], data)
+
+    def test_only_rows_can_be_offered(self):
+        for state in ("open", "closing"):
+            with self.subTest(state=state), self.assertRaisesRegex(ValueError, "rows"):
+                bot.public_points(guide(dict(point(state), form="service")))
+        self.assertEqual(bot.public_points(guide(dict(point("planned"), form="service"))), {})
+
+    def test_host_version_range_and_language_parity(self):
+        for bad in (None, False, "", "0", "2-1", "1-", "1-2-3", "１", "4294967296", "1-4294967296"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "versions"):
+                bot.public_points(guide(dict(point(), versions=bad)))
+        for fields in (dict(permissions=["net"]), dict(versions="1-2")):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "translated"):
+                bot.public_points(dict(guide(point()), ko=[dict(point(), **fields)]))
+        bot.public_points(guide(dict(point(), versions="1-4294967295")))
+
+    def test_no_narrowing_or_new_rights_in_either_order(self):
+        def release(version, versions, rights):
+            return dict(ok=True, complete=True, stages=[], version=version,
+                        opening=guide(dict(point(), versions=versions, permissions=rights)))
+        first = release("1.0.0", "2-3", ["local"])
+        for versions, rights in (("3", []), ("1-2", []), ("2-3", ["net"])):
+            for reverse in (False, True):
+                old = release("1.0.0", "2-3", ["local"])
+                new = release("1.1.0", versions, rights)
+                candidate, listed = (old, new) if reverse else (new, old)
+                bot.check_opening(self.package, candidate, {"releases": [listed]})
+                self.assertFalse(candidate["ok"] or candidate["complete"])
+                self.assertIn("checks", candidate["stages"][-1]["detail"])
+        bot.check_closing(first, release("1.1.0", "1-4", []))
+        bot.check_closing(first, release("2.0.0", "4", ["net"]))

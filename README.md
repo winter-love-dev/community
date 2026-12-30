@@ -321,6 +321,9 @@ to the review inputs. Only a trusted run can establish that trials executed.
 Within a major version keep open commands available, preserve the first
 automation check and command lists, and keep alert destinations, reach and
 end conditions stable. Point translations must describe the same names,
-forms and availability. Publish a separate closing release before removing
+forms, availability, API version ranges and permissions. Only rows may be
+open or closing. Within one package major version, an offered point may
+widen its API range or drop permissions. It cannot withdraw supported
+versions or introduce a new permission. Publish a separate closing release before removing
 an open point. The checker examines both neighbouring versions when tags
 arrive out of order.
