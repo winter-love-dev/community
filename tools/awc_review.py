@@ -47,6 +47,29 @@ def full_scan(report):
                     for name, row in zip(STAGES, stages)))
 
 
+# Only published reason codes may reach state.json and last_failed. Scanner diagnostics,
+# even when they look like an identifier, are private to the run.
+PUBLIC_STAGES = frozenset((*STAGES, "aop", "pack", "images", "release"))
+RELEASE_ERRORS = frozenset("""
+    retention_failed identity_mismatch signature_missing bad_signature invalid_source bad_format
+    manifest_mismatch bad_about invalid_public_names bad_sends sends_mismatch bad_shortcuts
+    missing_alerts alerts_closed bad_alerts bad_alert_popup bad_alert_place public_press_changed
+    missing_public_names public_name_removed public_effect_changed public_meaning_changed
+""".split())
+PUBLIC_ERRORS = RELEASE_ERRORS | frozenset("""
+    incomplete skip skipped check_failed aop_error asset_missing invalid_id id_taken id_like agent_refused
+    hash_mismatch tag_mismatch kind_mismatch no_source_file bad_source_file id_not_in_source no_source_entry
+    not_reproducible build_failed build_timeout no_sh no_python3 no_output copy_failed
+    malware_found scanner_error vulnerable crash sandbox_crash pack_unknown_item
+    image_unavailable image_release image_size image_metadata image_alt image_hash image_fields
+    image_name image_decode image_width image_height image_dimensions images_count
+    list_unavailable unknown_extension no_range newer_app no_fit ext_bad_signature ext_kind_mismatch kind_later
+    preset_invalid forbidden literal_text not_agreed ext_not_installed collision bad_tab bad_preset bad_offer
+    release_not_raised out_of_range no_file bad_file ext_too_large person_only community_off gh_missing
+    not_signed_in react_consent removed not_offered own_copy save_failed download_failed
+""".split())
+
+
 def failure(report):
     """A skipped scanner may be followed by a passed sandbox. Publish no raw diagnostics."""
     stages = report.get("stages")
@@ -60,7 +83,8 @@ def failure(report):
         stage, result = row.get("stage"), row.get("result")
         if result == "pass":
             continue
-        if not all(isinstance(s, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", s) for s in (stage, result)):
+        if (not isinstance(stage, str) or stage not in PUBLIC_STAGES
+                or not isinstance(result, str) or result not in PUBLIC_ERRORS):
             return fallback
         public = dict(stage=stage, result=result)
         if result not in ("skip", "skipped"):
@@ -70,16 +94,17 @@ def failure(report):
 
 
 def snapshot(report):
-    passed = report.get("ok") is True and report.get("complete") is True
     if report.get("signature"):
-        passed = full_scan(report)
-    if passed and report.get("signature"):
-        return dict(ok=True, sha256=report["sha256"], stages=[
-            dict(stage=row["stage"], result=row["result"]) for row in report["stages"]
-        ])
-    if not passed:
-        return dict(ok=False, stages=[failure(report)])
-    return dict(ok=True, stages=[dict(stage=r["stage"], result=r["result"]) for r in report["stages"][-1:]])
+        digest = report.get("sha256")
+        if full_scan(report) and isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest):
+            return dict(ok=True, sha256=digest, stages=[dict(stage=name, result="pass") for name in STAGES])
+    elif report.get("ok") is True and report.get("complete") is True:
+        # Legacy releases only record the final sandbox result. Never copy arbitrary labels.
+        rows = report.get("stages")
+        if isinstance(rows, list) and rows and isinstance(rows[-1], dict):
+            if rows[-1].get("stage") == "sandbox" and rows[-1].get("result") == "pass":
+                return dict(ok=True, stages=[dict(stage="sandbox", result="pass")])
+    return dict(ok=False, stages=[failure(report)])
 
 
 def plan_terms(item):

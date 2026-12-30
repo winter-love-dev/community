@@ -1,9 +1,11 @@
 """EXT-CATALOG-01 C56. Only synthetic images and temporary files."""
-from io import BytesIO
+from contextlib import redirect_stderr
+from io import BytesIO, StringIO
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image, PngImagePlugin
 
@@ -28,6 +30,45 @@ class Screenshot(unittest.TestCase):
 
     def prepare(self, **kwargs):
         return screenshot.prepare(self.source, self.public, "Dark", **kwargs)
+
+    def test_original_asset_cannot_retain_private_profiles_chunks_or_a_second_payload(self):
+        secret = b"/home/fixture-person/draft.png?token=fixture"
+        pixels = Image.new("RGB", (19, 15), "navy")
+
+        def encoded(fmt, **kwargs):
+            out = BytesIO()
+            pixels.save(out, format=fmt, **kwargs)
+            return out.getvalue()
+
+        extra = PngImagePlugin.PngInfo()
+        extra.add(b"prIV", secret)
+        for fmt, name in (("PNG", "sample.png"), ("JPEG", "sample.jpg")):
+            safe = encoded(fmt)
+            self.assertEqual(pictures.dimensions(safe, name), pixels.size)
+            unsafe = [encoded(fmt, icc_profile=secret), safe + secret, safe + secret + safe]
+            if fmt == "PNG":
+                unsafe.append(encoded(fmt, pnginfo=extra))
+            else:
+                self.assertEqual(pictures.dimensions(encoded(fmt, progressive=True), name), pixels.size)
+                unsafe.append(safe[:2] + b"\xff\xec" + (len(secret) + 2).to_bytes(2, "big") + secret + safe[2:])
+            tag = "demo-v1.0.0"
+            url = f"https://github.com/sample/panel/releases/download/{tag}/{name}"
+            release = dict(tag=tag, assets={name: url})
+            for index, payload in enumerate(unsafe):
+                with self.subTest(fmt=fmt, index=index), self.assertRaisesRegex(ValueError, "^image_metadata$"):
+                    pictures.collect("sample/panel", release, [dict(file=name, alt="Example")],
+                                     lambda location, limit: payload)
+
+    def test_private_file_errors_do_not_reveal_paths(self):
+        absent = self.source.parent / "fixture-person" / "auth-token.png"
+        with redirect_stderr(StringIO()) as output, patch.object(
+                sys, "argv", ["screenshot.py", str(absent), str(self.public), "--alt", "Example", "--confirm-rights"]):
+            with self.assertRaises(SystemExit) as stopped:
+                screenshot.main()
+            self.assertEqual(stopped.exception.code, 2)
+        self.assertNotIn("fixture-person", output.getvalue())
+        self.assertNotIn("auth-token", output.getvalue())
+        self.assertFalse(self.public.exists())
 
     def test_metadata_removed_hidden_pixels_dropped_and_solid_cover(self):
         listing = self.prepare(rights=True, hide=[(0, 1, 8, 9)], excluded="wallpaper")

@@ -22,6 +22,54 @@ def check_rows(rows):
         raise ValueError("images_count")
 
 
+def clean_png(data):
+    """Check the original file, including private chunks Pillow discards and bytes after IEND."""
+    # Pixel data, palette, transparency and numeric colour or density information only.
+    permitted = {b"IHDR", b"IDAT", b"PLTE", b"tRNS", b"gAMA", b"cHRM", b"pHYs", b"sRGB",
+                 b"sBIT", b"bKGD", b"hIST"}
+    offset = 8
+    while offset + 12 <= len(data):
+        size = int.from_bytes(data[offset:offset + 4], "big")
+        kind = data[offset + 4:offset + 8]
+        offset += size + 12
+        if kind == b"IEND":
+            return not size and offset == len(data)
+        if kind not in permitted:
+            return False
+    return False
+
+
+def clean_jpeg(data):
+    """Skip segment payloads and entropy-coded bytes. A second picture after EOI is still private."""
+    offset = 2
+    while offset < len(data):
+        pos = data.find(b"\xff", offset)
+        if pos < 0:
+            return False
+        while pos < len(data) and data[pos] == 0xff:
+            pos += 1
+        if pos == len(data):
+            return False
+        marker = data[pos]
+        offset = pos + 1
+        if marker == 0xd9:
+            return offset == len(data)
+        if marker in (0, 1) or 0xd0 <= marker <= 0xd7:  # stuffed byte, TEM or restart
+            continue
+        length = int.from_bytes(data[offset:offset + 2], "big")
+        if length < 2 or offset + length > len(data):
+            return False
+        if 0xe0 <= marker <= 0xef or marker == 0xfe:
+            payload = data[offset + 2:offset + length]
+            # Keep the fixed JFIF header without a thumbnail and Adobe colour transform.
+            jfif = marker == 0xe0 and len(payload) == 14 and payload.startswith(b"JFIF\0") and payload[-2:] == b"\0\0"
+            adobe = marker == 0xee and len(payload) == 12 and payload.startswith(b"Adobe")
+            if not (jfif or adobe):
+                return False
+        offset += length
+    return False
+
+
 def dimensions(data, name):
     # Only the read-only scanner decodes untrusted assets.
     from PIL import Image
@@ -33,6 +81,8 @@ def dimensions(data, name):
             if (not all(0 < n <= MAX_SIDE for n in image.size)
                     or getattr(image, "is_animated", False)):
                 raise ValueError("image_dimensions")
+            if not (clean_png(data) if image.format == "PNG" else clean_jpeg(data)):
+                raise ValueError("image_metadata")
             image.verify()
         with Image.open(BytesIO(data), formats=formats) as image:
             image.load()

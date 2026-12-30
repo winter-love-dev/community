@@ -66,7 +66,9 @@ def main():
     args = parser.parse_args()
     try:
         row = prepare(**vars(args))
-    except (ValueError, OSError, Image.DecompressionBombError) as exc:
+    except (OSError, Image.DecompressionBombError):
+        parser.error("cannot read the screenshot or create the public copy. Check the input and choose a new output file")
+    except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps({"images": [row]}, ensure_ascii=False))
 

@@ -451,12 +451,9 @@ class Bot:
                 try:
                     report, url = self.check_release(full, meta, release)
                 except (OSError, ValueError, subprocess.SubprocessError, KeyError, TypeError) as error:
-                    known = ("retention_failed", "identity_mismatch", "signature_missing", "bad_signature", "invalid_source",
-                             "bad_format", "manifest_mismatch", "bad_about", "invalid_public_names",
-                             "bad_sends", "sends_mismatch", "bad_shortcuts",
-                             "missing_alerts", "alerts_closed", "bad_alerts", "bad_alert_popup", "bad_alert_place", "public_press_changed",
-                             "missing_public_names", "public_name_removed", "public_effect_changed", "public_meaning_changed")
-                    reason = str(error) if isinstance(error, ValueError) and str(error) in known else "check_failed"
+                    reason = "check_failed"
+                    if isinstance(error, ValueError) and str(error) in awc_review.RELEASE_ERRORS:
+                        reason = str(error)
                     report = {"ok": False, "stages": [{"stage": "release", "result": reason}]}
                     url = None
                 report.setdefault("version", tag.rsplit("v", 1)[-1])
@@ -469,9 +466,11 @@ class Bot:
     def record(self, full, meta, report, url, published=None):
         entry = self.entry(meta["id"])
         if not report["ok"] or not report.get("complete"):
-            last = awc_review.failure(report)
-            if entry and entry["repo"] == full and not newer_failure(entry, report["version"]):
-                entry["last_failed"] = "%s: %s %s" % (report.get("version"), last["stage"], last["result"])
+            version = report.get("version")
+            if (entry and entry["repo"] == full and isinstance(version, str)
+                    and SEMVER.fullmatch(version) and not newer_failure(entry, version)):
+                last = awc_review.failure(report)
+                entry["last_failed"] = "%s: %s %s" % (version, last["stage"], last["result"])
             return
         if entry is None:
             owner = full.split("/")[0]

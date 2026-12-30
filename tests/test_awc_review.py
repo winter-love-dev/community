@@ -27,6 +27,47 @@ class StageTest(unittest.TestCase):
             with self.subTest(data=data, code=code), self.assertRaises(ValueError):
                 awc_review.scan_report(data, code)
 
+    def test_only_public_reason_codes_can_enter_release_history(self):
+        for stage, result in (("fixture_user", "skipped"), ("sandbox", "fixture_token_123"),
+                              ("private_stage", "private_result"), ("images", "image_private_key"),
+                              ([], "skip"), ("release", {})):
+            report = dict(ok=False, stages=[dict(stage=stage, result=result, detail="/home/private")])
+            with self.subTest(stage=stage, result=result):
+                self.assertEqual(awc_review.snapshot(report), dict(
+                    ok=False, stages=[dict(stage="release", result="incomplete")]))
+        for stage, result in (("rebuild", "no_sh"), ("release", "bad_signature"), ("images", "image_metadata")):
+            pair = dict(stage=stage, result=result)
+            self.assertEqual(awc_review.failure(dict(stages=[pair])), pair)
+
+    def test_snapshot_does_not_publish_free_form_success_fields(self):
+        private = "/home/fixture_user/token"
+        good = dict(stage="sandbox", result="pass")
+        unsigned = dict(ok=True, complete=True, stages=[dict(good, detail=private)])
+        self.assertEqual(awc_review.snapshot(unsigned), dict(ok=True, stages=[good]))
+        for rows in ([], None, [None], [dict(good, stage=private)], [dict(good, result=private)]):
+            saved = awc_review.snapshot(dict(unsigned, stages=rows))
+            self.assertFalse(saved["ok"])
+            self.assertNotIn(private, json.dumps(saved))
+        signed = dict(ok=True, complete=True, signature=private,
+                      stages=[dict(stage=stage, result="pass") for stage in awc_review.STAGES])
+        for bad in (None, private, True, "a" * 63):
+            saved = awc_review.snapshot(dict(signed, sha256=bad))
+            self.assertFalse(saved["ok"])
+            self.assertNotIn("sha256", saved)
+            self.assertNotIn(private, json.dumps(saved))
+
+    def test_status_text_does_not_echo_unverified_versions(self):
+        scanner = bot.Bot.__new__(bot.Bot)
+        entry = dict(id="item", repo="demo/show", last_failed="1.2.3: rebuild build_failed")
+        scanner.list = dict(entries=[entry])
+        for version in (None, "/home/fixture_user/tmp", "1.2.4 token=private", {}):
+            scanner.record(entry["repo"], {"id": "item"},
+                           dict(ok=False, version=version, stages=[dict(stage="sandbox", result="crash")]), None)
+            self.assertEqual(entry["last_failed"], "1.2.3: rebuild build_failed")
+        scanner.record(entry["repo"], {"id": "item"},
+                       dict(ok=False, version="1.2.4", stages=[dict(stage="fixture_user", result="crash")]), None)
+        self.assertEqual(entry["last_failed"], "1.2.4: release incomplete")
+
     def test_signed_snapshot_requires_every_stage_once_and_in_order(self):
         rows = [dict(stage=k, result="pass") for k in awc_review.STAGES]
         report = dict(ok=True, complete=True, signature="private", stages=rows, sha256="a" * 64)
