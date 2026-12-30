@@ -385,6 +385,27 @@
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.1/runner-claude-2.8.1.aopx",
      "version": "2.8.1",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEDbAwlZdgqMBQh5MC87mIL8HH2GT7J5QAEG93QyqOTKxVOfkNm9/1\nSE7x7d0LK8zQwHCrETWRTJuO5Wj7eoVrAE\n-----END SSH SIGNATURE-----\n"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Tells aop which Claude account is signed in, so a conversation is not continued under another account."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798633699,
+     "sha256": "7bc1d71dff5c49294c30f9e7347ce128aa9454306840f50f54929551abe4294a",
+     "size": 72192,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.2/runner-claude-2.8.2.aopx",
+     "version": "2.8.2",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECcdtzbaXZlyjuRjKMbfS96EVdiyc9TE14ob/KBT8qUHWs6PmLJ1n\nlu3Y8YOozUyOqBvHxJRZbPZ/FhdRT1y4oH\n-----END SSH SIGNATURE-----\n"
     }
    ],
    "repo": "winter-love-dev/community",
