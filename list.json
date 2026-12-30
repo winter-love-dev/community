@@ -525,6 +525,27 @@
      "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.9/runner-codex-0.9.9.aopx",
      "version": "0.9.9",
      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECfXEPMBHLB9Hy3jiJvOO2+f942hLUiDpiCTyLrEZONRW6+wAlQ1g\nrH65x0khIpbaxZqeNPA6/rXiCUtCj1zycA\n-----END SSH SIGNATURE-----\n"
+    },
+    {
+     "aop_below": "0.1.0",
+     "aop_min": "0.0.0",
+     "broken_from": null,
+     "checked_with": [],
+     "notes": [
+      "Offers the fast speed of the Codex models that have it."
+     ],
+     "permissions": [],
+     "platforms": [
+      "macos",
+      "linux",
+      "windows"
+     ],
+     "published": 1798623327,
+     "sha256": "de09e69e0fea8a7e0791f6240a661c4c67c7e1943f0276c2f5c6e664ea228f44",
+     "size": 69088,
+     "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.10/runner-codex-0.9.10.aopx",
+     "version": "0.9.10",
+     "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgDfMX0hqUUdOzgQxjyhfzRkayrH\n8o+qX7qL66ljzy4yAAAAANYW9wLWV4dGVuc2lvbgAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEBPYA2A58fzEDckY/kokb6sWosR/xThPakOKOpA3XxrJ/Z4+l0dWf\nP2XNMqgn9jAyWIdbb3oqo866YjykoE0+MF\n-----END SSH SIGNATURE-----\n"
     }
    ],
    "repo": "winter-love-dev/community",
