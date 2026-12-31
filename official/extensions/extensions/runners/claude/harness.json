@@ -443,6 +443,8 @@
    },
    "adapter": {
     "command": "claude",
+    "login_status": "claude auth status",
+    "login": "claude auth login",
     "version": "--version",
     "update": "update",
     "config_env": "CLAUDE_CONFIG_DIR",

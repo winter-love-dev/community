@@ -10,12 +10,12 @@
   "flagged": false,
   "releases": [
    {
-    "version": "2.8.2",
+    "version": "2.8.3",
     "aop_min": "0.0.0",
     "aop_below": "0.1.0",
-    "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.2/runner-claude-2.8.2.aopx",
-    "sha256": "7bc1d71dff5c49294c30f9e7347ce128aa9454306840f50f54929551abe4294a",
-    "size": 72192,
+    "url": "https://github.com/winter-love-dev/community/releases/download/runner-claude-v2.8.3/runner-claude-2.8.3.aopx",
+    "sha256": "9391f49bb42119bd290ca5fe6f080ecd0d22d76834bb14157b99122379ffec85",
+    "size": 72469,
     "permissions": [],
     "signature": null
    }
@@ -32,12 +32,12 @@
   "flagged": false,
   "releases": [
    {
-    "version": "0.9.10",
+    "version": "0.9.11",
     "aop_min": "0.0.0",
     "aop_below": "0.1.0",
-    "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.10/runner-codex-0.9.10.aopx",
-    "sha256": "de09e69e0fea8a7e0791f6240a661c4c67c7e1943f0276c2f5c6e664ea228f44",
-    "size": 69088,
+    "url": "https://github.com/winter-love-dev/community/releases/download/runner-codex-v0.9.11/runner-codex-0.9.11.aopx",
+    "sha256": "66f2773a1c6ef192a9b66de150e009475e45dc95a9618753d04aee7002a865f4",
+    "size": 69353,
     "permissions": [],
     "signature": null
    }

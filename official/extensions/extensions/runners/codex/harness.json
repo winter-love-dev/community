@@ -368,6 +368,8 @@
    },
    "adapter": {
     "command": "codex",
+    "login_status": "codex login status",
+    "login": "codex login",
     "version": "--version",
     "update": "update",
     "config_env": "CODEX_HOME",
